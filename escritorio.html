@@ -1,23 +1,26 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Escritórios</title>
-    <link rel="stylesheet" href="escritorio.js">
-    <link rel="stylesheet" href="escritorio.css">
-    <link rel="icon" type="image/x-icon" href="logos/transparente.png" />
+    <title>Escritórios - Móveis Planejados Tubarão</title>
+    <meta name="description" content="Escritórios planejados sob medida pela Móveis Planejados Tubarão, em Tubarão - SC.">
+    <meta name="theme-color" content="#1f2d3a">
+    <link rel="icon" type="image/png" href="logos/transparente.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&family=Itim&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/site.css">
 </head>
-
 <body>
-    <nav class="navbar">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <nav class="navbar" aria-label="Principal">
         <div class="nav-container">
-            <a href="index.html" class="logo-link">
-                <img src="logos/transparente.png" alt="Móveis Planejados Tubarão" class="nav-logo">
+            <a href="index.html" class="logo-link" aria-label="Móveis Planejados Tubarão, página inicial">
+                <img src="logos/transparente.png" alt="Móveis Planejados Tubarão" class="nav-logo" width="160" height="54">
             </a>
-            <button class="mobile-menu-toggle" aria-label="Abrir menu">☰</button>
-            <div class="nav-links">
+            <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+            <div class="nav-links" id="menu">
                 <a href="index.html">Home</a>
                 <a href="cosinhas.html">Cozinhas</a>
                 <a href="quartos.html">Quartos</a>
@@ -29,90 +32,57 @@
         </div>
     </nav>
 
-    <main class="gallery-section">
-        <h2>Nossos Escritórios</h2>
+    <main class="gallery-section" id="conteudo">
+        <header class="page-head">
+            <h1>Nossos Escritórios</h1>
+        </header>
         <div class="gallery-container">
-            <div class="gallery-item">
-                <img src="escritorio/1.jpg" alt="Projeto de cozinha">
-            </div>
-            <div class="gallery-item">
-                <img src="escritorio/2.jpg" alt="Projeto de cozinha">
-            </div>
-            <div class="gallery-item">
-                <img src="escritorio/3.jpg" alt="Projeto de cozinha">
-            </div>
-            <div class="gallery-item">
-                <img src="escritorio/4.jpg" alt="Projeto de cozinha">
-            </div>
-            <div class="gallery-item">
-                <img src="escritorio/5.jpg" alt="Projeto de cozinha">
-            </div>
+            <button class="gallery-item" type="button" aria-label="Ampliar foto 1">
+                <img src="escritorio/1.jpg" alt="Projeto de escritório planejado" loading="eager" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" aria-label="Ampliar foto 2">
+                <img src="escritorio/2.jpg" alt="Projeto de escritório planejado" loading="eager" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" aria-label="Ampliar foto 3">
+                <img src="escritorio/3.jpg" alt="Projeto de escritório planejado" loading="eager" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" aria-label="Ampliar foto 4">
+                <img src="escritorio/4.jpg" alt="Projeto de escritório planejado" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" aria-label="Ampliar foto 5">
+                <img src="escritorio/5.jpg" alt="Projeto de escritório planejado" loading="lazy" decoding="async">
+            </button>
         </div>
     </main>
 
     <footer class="footer">
         <div class="footer-container">
             <div class="footer-logo">
-                <img src="logos/transparente.png" alt="Móveis Planejados Tubarão">
+                <img src="logos/transparente.png" alt="Móveis Planejados Tubarão" loading="lazy">
             </div>
-            
-            <div class="footer-contact">
-                <div class="contact-item">
-                    <img src="https://cdn-icons-png.flaticon.com/512/561/561127.png" alt="Email">
-                    <span>tubarão_moveis@hotmail.com</span>
-                </div>
-                <div class="contact-item">
-                    <img src="https://cdn-icons-png.flaticon.com/512/126/126341.png" alt="Telefone">
-                    <span>+55 (48) 98443-0815</span>
-                </div>
-                <div class="contact-item">
-                    <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" alt="Localização">
-                    <span>Rua Antônia Goulart Pereira, nº4241 - São Martinho, Tubarão - SC, 88708-736</span>
-                </div>
-            </div>
-            
+
+            <address class="footer-contact" style="font-style:normal">
+                <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:tubarão_moveis@hotmail.com">tubarão_moveis@hotmail.com</a></div>
+                <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><a href="tel:+5548984430815">+55 (48) 98443-0815</a></div>
+                <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><a href="https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.4466792,-49.1080888,31720m/data=!3m1!1e3!4m8!4m7!1m0!1m5!1m1!1s0x952143ddc2f0c8c1:0xb59d3b8cc2bae31c!2m2!1d-49.0256874!2d-28.446704?entry=ttu&amp;g_ep=EgoyMDI1MDQyMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">Rua Antônia Goulart Pereira, nº4241 - São Martinho, Tubarão - SC, 88708-736</a></div>
+            </address>
+
             <div class="footer-social">
-                <a href="https://www.instagram.com/moveisplanejadostubarao/" aria-label="Instagram">
-                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram">
-                </a>
-                <a href="https://www.facebook.com/MoveisTubarao" aria-label="Facebook">
-                    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
-                </a>
-                <a href="https://wa.me/+5548984430815" aria-label="WhatsApp">
-                    <img src="https://cdn-icons-png.flaticon.com/512/220/220236.png" alt="WhatsApp">
-                </a>
-                <a href="https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.4466792,-49.1080888,31720m/data=!3m1!1e3!4m8!4m7!1m0!1m5!1m1!1s0x952143ddc2f0c8c1:0xb59d3b8cc2bae31c!2m2!1d-49.0256874!2d-28.446704?entry=ttu&g_ep=EgoyMDI1MDQyMi4wIKXMDSoASAFQAw%3D%3D" aria-label="Localização">
-                    <img src="https://cdn-icons-png.flaticon.com/512/684/684908.png" alt="Localização">
-                </a>
+                <a href="https://www.instagram.com/moveisplanejadostubarao/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+                <a href="https://www.facebook.com/MoveisTubarao" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5z"/></svg></a>
+                <a href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
+                <a href="https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.4466792,-49.1080888,31720m/data=!3m1!1e3!4m8!4m7!1m0!1m5!1m1!1s0x952143ddc2f0c8c1:0xb59d3b8cc2bae31c!2m2!1d-49.0256874!2d-28.446704?entry=ttu&amp;g_ep=EgoyMDI1MDQyMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" aria-label="Como chegar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
             </div>
         </div>
-        
+
         <div class="footer-bottom">
-            <p>&copy; 2025 Móveis Planejados Tubarão. Todos os direitos reservados.</p>
+            <p>&copy; <span data-year>2025</span> Móveis Planejados Tubarão. Todos os direitos reservados.</p>
             <p>Desenvolvido por Érick Ferreira Corrêa</p>
         </div>
     </footer>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Mobile menu toggle
-            const menuToggle = document.querySelector('.mobile-menu-toggle');
-            const navLinks = document.querySelector('.nav-links');
-            
-            menuToggle.addEventListener('click', function() {
-                navLinks.classList.toggle('active');
-                this.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
-            });
-            
-            // Update active link
-            const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-            document.querySelectorAll('.nav-links a').forEach(link => {
-                const linkPage = link.getAttribute('href');
-                if (currentPage === linkPage) {
-                    link.classList.add('active');
-                }
-            });
-        });
-    </script>
+    <a class="whatsapp-float" href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
+
+    <script src="assets/js/site.js" defer></script>
 </body>
 </html>
