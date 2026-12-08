@@ -49,6 +49,85 @@ def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = Fa
             f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
 
 
+def dados_estruturados() -> str:
+    """Schema.org de empresa local: ajuda o site a aparecer em buscas como 'móveis planejados Tubarão'."""
+    e = DADOS["empresa"]
+    dados = {
+        "@context": "https://schema.org",
+        "@type": "FurnitureStore",
+        "name": DADOS["nome"],
+        "description": DADOS["descricao"],
+        "url": DADOS["url"] + "/",
+        "image": f'{DADOS["url"]}/{IMG}/marca/og.jpg',
+        "logo": f'{DADOS["url"]}/{IMG}/marca/logo.png',
+        "telephone": C["telefone_link"],
+        "email": C["email"],
+        "address": {"@type": "PostalAddress", **e["endereco"], "addressCountry": "BR"},
+        "geo": {"@type": "GeoCoordinates", **e["geo"]},
+        "areaServed": e["area_atendida"],
+        "hasMap": C["mapa"],
+        "sameAs": [C["instagram"], C["facebook"]],
+    }
+    return json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
+
+
+def chamada_contato(titulo: str, texto: str) -> str:
+    """Faixa no fim das galerias: orçamento + Instagram."""
+    return f'''
+    <section class="cta" aria-labelledby="cta-titulo">
+        <div class="cta-inner">
+            <div>
+                <h2 id="cta-titulo">{escape(titulo)}</h2>
+                <p>{escape(texto)}</p>
+            </div>
+            <div class="cta-actions">
+                <a class="btn btn-primary" href="index.html#orcamento">Pedir orçamento</a>
+                <a class="btn btn-outline" href="{C["instagram"]}" target="_blank" rel="noopener">{ICONE["instagram"]}Mais projetos no Instagram</a>
+            </div>
+        </div>
+    </section>
+'''
+
+
+def formulario_orcamento() -> str:
+    """Formulário que monta a mensagem e abre o WhatsApp (não precisa de servidor)."""
+    opcoes = "\n".join(f'                        <option>{escape(a["menu"])}</option>' for a in DADOS["ambientes"])
+    return f'''
+    <section class="quote" id="orcamento" aria-labelledby="orcamento-titulo">
+        <div class="quote-inner">
+            <div class="quote-intro">
+                <h2 id="orcamento-titulo">Peça seu orçamento</h2>
+                <p>Conte o que você precisa. Ao enviar, a conversa abre no WhatsApp com tudo preenchido.</p>
+                <p class="quote-alt">Prefere ligar? <a href="tel:{C["telefone_link"]}">{C["telefone"]}</a></p>
+            </div>
+            <form class="quote-form" data-whatsapp="{C["telefone_link"].lstrip("+")}" novalidate>
+                <div class="field">
+                    <label for="f-nome">Seu nome</label>
+                    <input id="f-nome" name="nome" autocomplete="name" required>
+                    <p class="field-error" id="f-nome-erro" role="alert" hidden>Informe seu nome.</p>
+                </div>
+                <div class="field">
+                    <label for="f-ambiente">Ambiente</label>
+                    <select id="f-ambiente" name="ambiente">
+{opcoes}
+                        <option>Outro / mais de um</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="f-cidade">Cidade e bairro <span class="optional">(opcional)</span></label>
+                    <input id="f-cidade" name="cidade" autocomplete="address-level2">
+                </div>
+                <div class="field field-wide">
+                    <label for="f-mensagem">O que você imagina? <span class="optional">(opcional)</span></label>
+                    <textarea id="f-mensagem" name="mensagem" rows="4" placeholder="Medidas aproximadas, cores, prazo…"></textarea>
+                </div>
+                <button class="btn btn-primary field-wide" type="submit">{ICONE["whatsapp"]}Enviar pelo WhatsApp</button>
+            </form>
+        </div>
+    </section>
+'''
+
+
 def cabeca(titulo: str, descricao: str, arquivo: str) -> str:
     url = f'{DADOS["url"]}/{"" if arquivo == "index.html" else arquivo}'
     return f'''<!DOCTYPE html>
@@ -74,6 +153,7 @@ def cabeca(titulo: str, descricao: str, arquivo: str) -> str:
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&amp;family=Itim&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/site.css">
+    <script type="application/ld+json">{dados_estruturados()}</script>
 </head>
 <body>
 '''
@@ -127,6 +207,8 @@ def rodape() -> str:
     <a class="whatsapp-float" href="{C["whatsapp"]}" {externo} aria-label="Conversar no WhatsApp">{ICONE["whatsapp"]}</a>
 
     <script src="assets/js/site.js" defer></script>
+    <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 '''
@@ -154,7 +236,7 @@ def pagina_inicial() -> str:
             <h1 class="hero-title">{DADOS["nome"]}</h1>
             <p class="hero-subtitle">{DADOS["slogan"]}</p>
             <div class="hero-actions">
-                <a class="btn btn-primary" href="{C["whatsapp"]}" target="_blank" rel="noopener">{ICONE["whatsapp"]}Pedir orçamento</a>
+                <a class="btn btn-primary" href="#orcamento">Pedir orçamento</a>
                 <a class="btn btn-ghost" href="{DADOS["ambientes"][0]["arquivo"]}">Ver projetos</a>
             </div>
         </div>
@@ -171,7 +253,7 @@ def pagina_inicial() -> str:
 {galeria(fotos)}
         </div>
     </main>
-
+{formulario_orcamento()}
 ''' + rodape()
 
 
@@ -188,7 +270,7 @@ def pagina_ambiente(a: dict) -> str:
 {galeria(fotos)}
         </div>
     </main>
-
+{chamada_contato(f"Gostou destes {a['menu'].lower()}?", "Fazemos o seu sob medida. Peça um orçamento sem compromisso.")}
 ''' + rodape()
 
 

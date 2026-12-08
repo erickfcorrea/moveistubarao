@@ -37,6 +37,33 @@
   // Ano no rodapé
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
+  // Formulário de orçamento -> WhatsApp
+  const form = document.querySelector('.quote-form');
+  if (form) {
+    const nome = form.elements.nome;
+    const erro = document.getElementById('f-nome-erro');
+    nome.setAttribute('aria-describedby', 'f-nome-erro');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const valor = nome.value.trim();
+      nome.setAttribute('aria-invalid', String(!valor));
+      erro.hidden = Boolean(valor);
+      if (!valor) { nome.focus(); return; }
+      const f = form.elements;
+      const linhas = [
+        `Olá! Meu nome é ${valor} e gostaria de um orçamento.`,
+        `Ambiente: ${f.ambiente.value}`,
+        f.cidade.value.trim() && `Local: ${f.cidade.value.trim()}`,
+        f.mensagem.value.trim() && `Detalhes: ${f.mensagem.value.trim()}`,
+      ].filter(Boolean);
+      if (window.va) window.va('event', { name: 'orcamento_whatsapp' });
+      window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener');
+    });
+    nome.addEventListener('input', () => {
+      if (nome.value.trim()) { nome.removeAttribute('aria-invalid'); erro.hidden = true; }
+    });
+  }
+
   // Visualizador de fotos
   const items = Array.from(document.querySelectorAll('.gallery-item'));
   if (!items.length) return;

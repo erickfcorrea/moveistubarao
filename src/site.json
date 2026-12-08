@@ -13,6 +13,16 @@
     "instagram": "https://www.instagram.com/moveisplanejadostubarao/",
     "facebook": "https://www.facebook.com/MoveisTubarao"
   },
+  "empresa": {
+    "endereco": {
+      "streetAddress": "Rua Antônia Goulart Pereira, 4241 - São Martinho",
+      "addressLocality": "Tubarão",
+      "addressRegion": "SC",
+      "postalCode": "88708-736"
+    },
+    "geo": { "latitude": -28.446704, "longitude": -49.0256874 },
+    "area_atendida": "Tubarão e região, SC"
+  },
   "desenvolvedor": "Érick Ferreira Corrêa",
   "home": {
     "banner": "cozinhas/16",
