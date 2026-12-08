@@ -1,0 +1,41 @@
+{
+  "nome": "Móveis Planejados Tubarão",
+  "url": "https://moveistubarao.vercel.app",
+  "slogan": "Transformando sonhos em realidade com design e qualidade excepcionais",
+  "descricao": "Móveis planejados sob medida em Tubarão - SC: cozinhas, quartos, salas, banheiros, escritórios e ambientes comerciais.",
+  "contato": {
+    "email": "tubarão_moveis@hotmail.com",
+    "telefone": "+55 (48) 98443-0815",
+    "telefone_link": "+5548984430815",
+    "whatsapp": "https://wa.me/5548984430815",
+    "endereco": "Rua Antônia Goulart Pereira, nº4241 - São Martinho, Tubarão - SC, 88708-736",
+    "mapa": "https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z",
+    "instagram": "https://www.instagram.com/moveisplanejadostubarao/",
+    "facebook": "https://www.facebook.com/MoveisTubarao"
+  },
+  "desenvolvedor": "Érick Ferreira Corrêa",
+  "home": {
+    "banner": "cozinhas/16",
+    "fotos": [
+      { "foto": "cozinhas/22", "alt": "Cozinha planejada com iluminação embutida" },
+      { "foto": "quartos/23", "alt": "Quarto planejado com penteadeira iluminada" },
+      { "foto": "banheiros/11", "alt": "Banheiro planejado com bancada e espelho iluminado" },
+      { "foto": "cozinhas/5", "alt": "Cozinha planejada em tons claros" }
+    ]
+  },
+  "ambientes": [
+    { "arquivo": "cozinhas.html", "menu": "Cozinhas", "titulo": "Nossas Cozinhas", "pasta": "cozinhas", "alt": "Cozinha planejada",
+      "fotos": ["4", "5", "16", "7", "23", "2", "3", "9", "10", "11", "12", "13", "14", "15", "17", "18", "19", "20", "21", "22", "24"] },
+    { "arquivo": "quartos.html", "menu": "Quartos", "titulo": "Nossos Quartos", "pasta": "quartos", "alt": "Quarto planejado",
+      "fotos": ["1", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "2", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "3", "30", "31", "4", "5", "6", "7", "8", "9"] },
+    { "arquivo": "sala.html", "menu": "Salas", "titulo": "Nossas Salas", "pasta": "salas", "alt": "Sala planejada",
+      "fotos": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"] },
+    { "arquivo": "banheiros.html", "menu": "Banheiros", "titulo": "Nossos Banheiros", "pasta": "banheiros", "alt": "Banheiro planejado",
+      "fotos": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"] },
+    { "arquivo": "escritorio.html", "menu": "Escritórios", "titulo": "Nossos Escritórios", "pasta": "escritorios", "alt": "Escritório planejado",
+      "fotos": ["1", "2", "3", "4", "5"] },
+    { "arquivo": "comercial.html", "menu": "Comerciais", "titulo": "Nossos Comerciais", "pasta": "comerciais", "alt": "Móvel comercial planejado",
+      "fotos": ["1", "2", "3", "4", "5"] }
+  ],
+  "redirecionamentos": { "cosinhas.html": "cozinhas.html" }
+}

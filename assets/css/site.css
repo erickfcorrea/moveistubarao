@@ -310,6 +310,9 @@ a { color: inherit; }
 .gallery-item:hover img,
 .gallery-item:focus-visible img { transform: scale(1.04); }
 
+/* ---------- 404 ---------- */
+.not-found { min-height: 55vh; }
+
 /* ---------- Visualizador de fotos ---------- */
 .lightbox {
   position: fixed;
@@ -385,8 +388,8 @@ a { color: inherit; }
 }
 .footer-logo img { height: 84px; width: auto; filter: brightness(0) invert(1); opacity: .95; }
 
-.footer-contact { display: grid; gap: .9rem; font-size: 1rem; }
-.contact-item { display: flex; gap: .8rem; align-items: flex-start; }
+.footer-contact { display: grid; gap: .9rem; font-size: 1rem; font-style: normal; }
+.contact-item { display: flex; gap: .8rem; align-items: flex-start; font-family: var(--font-hand); letter-spacing: .01em; }
 .contact-item svg { width: 20px; height: 20px; flex: none; margin-top: .25rem; color: #c89a6c; }
 .contact-item a { text-decoration: none; }
 .contact-item a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
@@ -416,6 +419,7 @@ a { color: inherit; }
   gap: .5rem;
   font-size: .9rem;
   color: rgba(255, 255, 255, .6);
+  padding-right: 76px; /* espaço para o botão de WhatsApp */
 }
 
 /* ---------- WhatsApp flutuante ---------- */

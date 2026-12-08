@@ -1,0 +1,264 @@
+"""Gera as páginas HTML do site a partir de src/site.json.
+
+Uso:
+    python scripts/build.py          # gera os arquivos
+    python scripts/build.py --check  # só confere se estão atualizados (usado no CI)
+
+Menu, rodapé e cabeçalho ficam aqui uma única vez; as fotos e os contatos
+ficam em src/site.json. Não edite os .html da raiz à mão: edite os dados e rode o script.
+"""
+import json
+import sys
+from html import escape
+from pathlib import Path
+
+from PIL import Image
+
+RAIZ = Path(__file__).resolve().parent.parent
+IMG = "assets/img"
+DADOS = json.loads((RAIZ / "src" / "site.json").read_text(encoding="utf-8"))
+C = DADOS["contato"]
+
+
+# ---------- ícones (SVG inline) ----------
+def _svg(corpo: str, preenchido: bool = False) -> str:
+    estilo = ('fill="currentColor"' if preenchido else
+              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"')
+    return f'<svg viewBox="0 0 24 24" {estilo} aria-hidden="true">{corpo}</svg>'
+
+
+ICONE = {
+    "email": _svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    "telefone": _svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+    "local": _svg('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    "instagram": _svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>'),
+    "facebook": _svg('<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5z"/>'),
+    "whatsapp": _svg('<path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/>', True),
+}
+
+
+# ---------- partes ----------
+def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = False) -> str:
+    """<img> responsivo com srcset 800/1600 e dimensões reais (evita a página 'pular')."""
+    grande = f"{IMG}/{caminho}.webp"
+    w, h = Image.open(RAIZ / grande).size
+    carregar = 'fetchpriority="high"' if prioridade else ('loading="eager"' if i < 3 else 'loading="lazy"')
+    sizes = "100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+    cls = f' class="{classe}"' if classe else ""
+    return (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
+
+
+def cabeca(titulo: str, descricao: str, arquivo: str) -> str:
+    url = f'{DADOS["url"]}/{"" if arquivo == "index.html" else arquivo}'
+    return f'''<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{escape(titulo)}</title>
+    <meta name="description" content="{escape(descricao)}">
+    <link rel="canonical" href="{url}">
+    <meta name="theme-color" content="#1f2d3a">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="{escape(DADOS["nome"])}">
+    <meta property="og:title" content="{escape(titulo)}">
+    <meta property="og:description" content="{escape(descricao)}">
+    <meta property="og:url" content="{url}">
+    <meta property="og:image" content="{DADOS["url"]}/{IMG}/marca/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="{IMG}/marca/favicon.png">
+    <link rel="apple-touch-icon" href="{IMG}/marca/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&amp;family=Itim&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+'''
+
+
+def menu() -> str:
+    itens = [("index.html", "Home")] + [(a["arquivo"], a["menu"]) for a in DADOS["ambientes"]]
+    links = "\n".join(f'                <a href="{h}">{t}</a>' for h, t in itens)
+    return f'''    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <nav class="navbar" aria-label="Principal">
+        <div class="nav-container">
+            <a href="index.html" class="logo-link" aria-label="{DADOS["nome"]}, página inicial">
+                <img src="{IMG}/marca/logo.png" alt="{DADOS["nome"]}" class="nav-logo" width="501" height="253">
+            </a>
+            <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+            <div class="nav-links" id="menu">
+{links}
+            </div>
+        </div>
+    </nav>'''
+
+
+def rodape() -> str:
+    externo = 'target="_blank" rel="noopener"'
+    return f'''    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-logo">
+                <img src="{IMG}/marca/logo.png" alt="{DADOS["nome"]}" width="501" height="253" loading="lazy">
+            </div>
+
+            <address class="footer-contact">
+                <div class="contact-item">{ICONE["email"]}<a href="mailto:{C["email"]}">{C["email"]}</a></div>
+                <div class="contact-item">{ICONE["telefone"]}<a href="tel:{C["telefone_link"]}">{C["telefone"]}</a></div>
+                <div class="contact-item">{ICONE["local"]}<a href="{escape(C["mapa"])}" {externo}>{C["endereco"]}</a></div>
+            </address>
+
+            <div class="footer-social">
+                <a href="{C["instagram"]}" {externo} aria-label="Instagram">{ICONE["instagram"]}</a>
+                <a href="{C["facebook"]}" {externo} aria-label="Facebook">{ICONE["facebook"]}</a>
+                <a href="{C["whatsapp"]}" {externo} aria-label="WhatsApp">{ICONE["whatsapp"]}</a>
+                <a href="{escape(C["mapa"])}" {externo} aria-label="Como chegar">{ICONE["local"]}</a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; <span data-year>2025</span> {DADOS["nome"]}. Todos os direitos reservados.</p>
+            <p>Desenvolvido por {DADOS["desenvolvedor"]}</p>
+        </div>
+    </footer>
+
+    <a class="whatsapp-float" href="{C["whatsapp"]}" {externo} aria-label="Conversar no WhatsApp">{ICONE["whatsapp"]}</a>
+
+    <script src="assets/js/site.js" defer></script>
+</body>
+</html>
+'''
+
+
+def galeria(fotos: list[tuple[str, str]]) -> str:
+    itens = []
+    for i, (caminho, alt) in enumerate(fotos):
+        itens.append(f'''            <button class="gallery-item" type="button" aria-label="Ampliar foto {i + 1}: {escape(alt)}">
+                {foto(caminho, alt, i)}
+            </button>''')
+    return "\n".join(itens)
+
+
+# ---------- páginas ----------
+def pagina_inicial() -> str:
+    h = DADOS["home"]
+    atalhos = "\n".join(f'            <li><a href="{a["arquivo"]}">{a["menu"]}</a></li>' for a in DADOS["ambientes"])
+    fotos = [(f["foto"], f["alt"]) for f in h["fotos"]]
+    return cabeca(DADOS["nome"], DADOS["descricao"], "index.html") + menu() + f'''
+
+    <header class="hero-banner">
+        {foto(h["banner"], "", 0, prioridade=True)}
+        <div class="hero-content">
+            <h1 class="hero-title">{DADOS["nome"]}</h1>
+            <p class="hero-subtitle">{DADOS["slogan"]}</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="{C["whatsapp"]}" target="_blank" rel="noopener">{ICONE["whatsapp"]}Pedir orçamento</a>
+                <a class="btn btn-ghost" href="{DADOS["ambientes"][0]["arquivo"]}">Ver projetos</a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="rooms" aria-label="Ambientes">
+        <ul class="rooms-list">
+{atalhos}
+        </ul>
+    </nav>
+
+    <main class="gallery-section" id="conteudo">
+        <div class="gallery-container">
+{galeria(fotos)}
+        </div>
+    </main>
+
+''' + rodape()
+
+
+def pagina_ambiente(a: dict) -> str:
+    fotos = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for i, n in enumerate(a["fotos"])]
+    descricao = f'{a["menu"]} planejados sob medida pela {DADOS["nome"]}, em Tubarão - SC.'
+    return cabeca(f'{a["menu"]} - {DADOS["nome"]}', descricao, a["arquivo"]) + menu() + f'''
+
+    <main class="gallery-section" id="conteudo">
+        <header class="page-head">
+            <h1>{a["titulo"]}</h1>
+        </header>
+        <div class="gallery-container">
+{galeria(fotos)}
+        </div>
+    </main>
+
+''' + rodape()
+
+
+def pagina_404() -> str:
+    links = "\n".join(f'            <li><a href="{a["arquivo"]}">{a["menu"]}</a></li>' for a in DADOS["ambientes"])
+    return cabeca(f'Página não encontrada - {DADOS["nome"]}', DADOS["descricao"], "404.html").replace(
+        "<head>", '<head>\n    <base href="/">\n    <meta name="robots" content="noindex">', 1) + menu() + f'''
+
+    <main class="gallery-section not-found" id="conteudo">
+        <header class="page-head">
+            <h1>Página não encontrada</h1>
+            <p>O endereço pode ter mudado. Escolha um ambiente para ver nossos projetos.</p>
+        </header>
+        <nav aria-label="Ambientes">
+            <ul class="rooms-list">
+{links}
+            </ul>
+        </nav>
+    </main>
+
+''' + rodape()
+
+
+def redirecionamento(destino: str) -> str:
+    return f'''<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Redirecionando…</title>
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="{DADOS["url"]}/{destino}">
+    <meta http-equiv="refresh" content="0; url={destino}">
+</head>
+<body>
+    <p>Esta página mudou de endereço: <a href="{destino}">{destino}</a>.</p>
+</body>
+</html>
+'''
+
+
+def sitemap() -> str:
+    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]]
+    urls = "\n".join(f'  <url><loc>{DADOS["url"]}/{p}</loc></url>' for p in paginas)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
+
+
+def arquivos() -> dict[str, str]:
+    saida = {"index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
+             "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
+    for a in DADOS["ambientes"]:
+        saida[a["arquivo"]] = pagina_ambiente(a)
+    for antigo, novo in DADOS["redirecionamentos"].items():
+        saida[antigo] = redirecionamento(novo)
+    return saida
+
+
+def main() -> None:
+    conferir = "--check" in sys.argv
+    desatualizados = []
+    for nome, conteudo in arquivos().items():
+        caminho = RAIZ / nome
+        atual = caminho.read_text(encoding="utf-8") if caminho.exists() else None
+        if atual != conteudo:
+            desatualizados.append(nome)
+            if not conferir:
+                caminho.write_text(conteudo, encoding="utf-8", newline="\n")
+    if conferir and desatualizados:
+        sys.exit("Desatualizados (rode python scripts/build.py): " + ", ".join(desatualizados))
+    print("Atualizados:" if desatualizados else "Nada mudou.", ", ".join(desatualizados))
+
+
+if __name__ == "__main__":
+    main()

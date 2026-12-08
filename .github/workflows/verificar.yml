@@ -1,0 +1,31 @@
+name: Verificar site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Páginas geradas estão atualizadas
+        run: python scripts/build.py --check
+      - name: Links e imagens locais existem
+        run: |
+          python - <<'PY'
+          import re, pathlib, sys
+          falhas = []
+          for html in pathlib.Path('.').glob('*.html'):
+              texto = html.read_text(encoding='utf-8')
+              for ref in re.findall(r'(?:src|href)="([^"#:?]+)"', texto) + re.findall(r'([\w/.-]+\.webp) \d+w', texto):
+                  if ref != '/' and not pathlib.Path(ref).exists():
+                      falhas.append(f'{html}: {ref}')
+          print('\n'.join(falhas) or 'Tudo certo')
+          sys.exit(1 if falhas else 0)
+          PY
