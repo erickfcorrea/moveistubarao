@@ -24,7 +24,8 @@ jobs:
           for html in pathlib.Path('.').glob('*.html'):
               texto = html.read_text(encoding='utf-8')
               for ref in re.findall(r'(?:src|href)="([^"#:?]+)"', texto) + re.findall(r'([\w/.-]+\.webp) \d+w', texto):
-                  if ref != '/' and not pathlib.Path(ref).exists():
+                  # caminhos absolutos (/_vercel/...) são servidos pelo Vercel, não existem no repositório
+                  if not ref.startswith('/') and not pathlib.Path(ref).exists():
                       falhas.append(f'{html}: {ref}')
           print('\n'.join(falhas) or 'Tudo certo')
           sys.exit(1 if falhas else 0)
