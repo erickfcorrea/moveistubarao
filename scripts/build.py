@@ -7,6 +7,7 @@ Uso:
 Menu, rodapé e cabeçalho ficam aqui uma única vez; as fotos e os contatos
 ficam em src/site.json. Não edite os .html da raiz à mão: edite os dados e rode o script.
 """
+import hashlib
 import json
 import sys
 from html import escape
@@ -18,6 +19,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 IMG = "assets/img"
 DADOS = json.loads((RAIZ / "src" / "site.json").read_text(encoding="utf-8"))
 C = DADOS["contato"]
+
+
+def versao(caminho: str) -> str:
+    """Endereço com hash do conteúdo: o arquivo muda -> o endereço muda -> o navegador baixa de novo."""
+    h = hashlib.sha256((RAIZ / caminho).read_bytes()).hexdigest()[:10]
+    return f"{caminho}?v={h}"
 
 
 # ---------- ícones (SVG inline) ----------
@@ -152,7 +159,7 @@ def cabeca(titulo: str, descricao: str, arquivo: str) -> str:
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&amp;family=Itim&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="{versao("assets/css/site.css")}">
     <script type="application/ld+json">{dados_estruturados()}</script>
 </head>
 <body>
@@ -206,7 +213,7 @@ def rodape() -> str:
 
     <a class="whatsapp-float" href="{C["whatsapp"]}" {externo} aria-label="Conversar no WhatsApp">{ICONE["whatsapp"]}</a>
 
-    <script src="assets/js/site.js" defer></script>
+    <script src="{versao("assets/js/site.js")}" defer></script>
     <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
