@@ -61,3 +61,15 @@ test('planta_escapa_nome', () => {
   assert.ok(!svg.includes('<b>'));
   assert.ok(svg.includes('&lt;b&gt;'));
 });
+
+test('planta_modulo_fino_sem_rotulo_na_caixa', () => {
+  const c = criarComodo({ largura: 4, profundidade: 4 }, cat);
+  const a = { ...criarMovel('painel', cat, { parede: 3, posicao: 0.5 }), largura: 1.8, profundidade: 0.02 };
+  const b = { ...criarMovel('painel', cat, { parede: 1, posicao: 0.5 }), largura: 1.3, profundidade: 0.02 };
+  c.moveis.push(a, b);
+  const t = textos(plantaSVG(c, cat));
+  // Só a cadeia de cotas mostra a largura; o rótulo da caixa é omitido.
+  assert.equal(t.filter((x) => x === '180').length, 1);
+  assert.equal(t.filter((x) => x === '130').length, 1);
+  assert.ok(!t.includes('Painel'));
+});

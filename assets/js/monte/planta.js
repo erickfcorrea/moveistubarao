@@ -90,6 +90,7 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null } =
 
   // Móveis.
   const cadeias = [[], [], [], []];
+  const rotulos = []; // desenhados depois das paredes para não ficarem cobertos
   for (const m of comodo.moveis ?? []) {
     const c = caixaPlanta(m, comodo);
     const x = px(c.x0);
@@ -99,12 +100,15 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null } =
     const marcado = destaque != null && m.id === destaque;
     partes.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="${marcado ? '#f6c98f' : COR.movel}" stroke="${marcado ? COR.destaque : COR.movelBorda}" stroke-width="${marcado ? 3 : 1.2}"/>`);
     const nome = catalogo?.modulos?.[m.tipo]?.nome ?? m.tipo;
-    const cabeNome = w >= nome.length * fs * 0.55;
-    if (cabeNome && h >= fs * 2.6) {
-      partes.push(texto(x + w / 2, y + h / 2 - fs * 0.6, nome, fs * 0.85));
-      partes.push(texto(x + w / 2, y + h / 2 + fs * 0.6, cm(m.largura), fs * 0.85, { peso: 'bold' }));
-    } else {
-      partes.push(texto(x + w / 2, y + h / 2, cm(m.largura), fs * 0.85, { peso: 'bold' }));
+    // Módulo fino demais (ex.: painel): a cadeia de cotas já mostra a largura, sem rótulo na caixa.
+    if (Math.min(w, h) >= fs * 1.2) {
+      const cabeNome = w >= nome.length * fs * 0.55;
+      if (cabeNome && h >= fs * 2.6) {
+        rotulos.push(texto(x + w / 2, y + h / 2 - fs * 0.6, nome, fs * 0.85));
+        rotulos.push(texto(x + w / 2, y + h / 2 + fs * 0.6, cm(m.largura), fs * 0.85, { peso: 'bold' }));
+      } else {
+        rotulos.push(texto(x + w / 2, y + h / 2, cm(m.largura), fs * 0.85, { peso: 'bold' }));
+      }
     }
     if (m.parede === 0 || m.parede === 2) cadeias[m.parede].push([c.x0, c.x1]);
     else if (m.parede === 1 || m.parede === 3) cadeias[m.parede].push([c.z0, c.z1]);
@@ -112,7 +116,7 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null } =
 
   // Paredes (grossas, por fora do piso) e vãos por cima.
   partes.push(`<rect x="${n2(px(0) - esp / 2)}" y="${n2(pz(0) - esp / 2)}" width="${n2(W * s + esp)}" height="${n2(D * s + esp)}" fill="none" stroke="${COR.parede}" stroke-width="${n2(esp)}"/>`);
-  partes.push(...vaos);
+  partes.push(...vaos, ...rotulos);
 
   // Cotas: linha com marcas nas pontas e valor ao centro.
   const cota = (a, b, nivel, vertical, valor, { peso = 'normal', lado = 1 } = {}) => {
