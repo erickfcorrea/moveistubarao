@@ -7,3 +7,4 @@ __pycache__/
 .env*
 .superpowers/
 node_modules/
+docs/superpowers/
