@@ -46,6 +46,20 @@ ICONE = {
 
 
 # ---------- partes ----------
+def miniatura(caminho: str) -> str:
+    """Versão de 480px para as miniaturas no celular (mosaico em 2 colunas). Devolve o trecho do srcset."""
+    origem = RAIZ / IMG / f"{caminho}-800.webp"
+    alvo = RAIZ / IMG / f"{caminho}-480.webp"
+    if not origem.exists() or Image.open(RAIZ / IMG / f"{caminho}.webp").size[0] <= 600:
+        alvo.unlink(missing_ok=True)
+        return ""
+    if not alvo.exists() or alvo.stat().st_mtime < origem.stat().st_mtime:
+        im = Image.open(origem).convert("RGB")
+        im.thumbnail((480, 480 * 4), Image.LANCZOS)
+        im.save(alvo, "WEBP", quality=78, method=6)
+    return f"{IMG}/{caminho}-480.webp {Image.open(alvo).size[0]}w, "
+
+
 def recorte_retrato(caminho: str) -> str:
     """Recorte central 3:5 da foto (o mesmo miolo que o object-fit: cover mostra no celular).
     Fica muito menor que a versão de 1600px e mantém o desenho do hero alinhado à foto."""
@@ -66,9 +80,11 @@ def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = Fa
     w, h = Image.open(RAIZ / grande).size
     carregar = 'fetchpriority="high"' if prioridade else ('loading="eager"' if i < 3 else 'loading="lazy"')
     # banner: no celular a foto é recortada (cover) e ampliada, então pede a versão grande
-    sizes = "100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+    sizes = "100vw" if prioridade else "(max-width: 1000px) 50vw, 33vw"
     cls = f' class="{classe}"' if classe else ""
-    img = (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
+    w8 = Image.open(RAIZ / IMG / f"{caminho}-800.webp").size[0]
+    medio = f"{IMG}/{caminho}-800.webp {w8}w, " if w8 < w else ""
+    img = (f'<img{cls} src="{grande}" srcset="{miniatura(caminho)}{medio}{grande} {w}w" sizes="{sizes}" '
            f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
     if not prioridade:
         return img
@@ -335,7 +351,7 @@ def menu() -> str:
     <nav class="navbar" aria-label="Principal">
         <div class="nav-container">
             <a href="index.html" class="logo-link" aria-label="{DADOS["nome"]}, página inicial">
-                <img src="{IMG}/marca/logo.png" alt="{DADOS["nome"]}" class="nav-logo" width="501" height="253">
+                <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" class="nav-logo" width="501" height="253">
             </a>
             <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
             <div class="nav-links" id="menu">
@@ -350,7 +366,7 @@ def rodape() -> str:
     return f'''    <footer class="footer">
         <div class="footer-container">
             <div class="footer-logo">
-                <img src="{IMG}/marca/logo.png" alt="{DADOS["nome"]}" width="501" height="253" loading="lazy">
+                <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" width="501" height="253" loading="lazy">
             </div>
 
             <address class="footer-contact">

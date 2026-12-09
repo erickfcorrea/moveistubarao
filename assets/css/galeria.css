@@ -272,5 +272,5 @@
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
-.galeria-mais { display: flex; margin: 1.25rem auto 0; }
+.galeria-mais { display: flex; margin: 1.25rem auto 0; color: var(--ink); border-color: var(--ink); background: transparent; }
 .galeria-mais[hidden] { display: none; }
