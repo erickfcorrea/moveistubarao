@@ -48,19 +48,33 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !celular || devicePixelRatio < 2 });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, celular ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
   const cena = new THREE.Scene();
-  cena.background = new THREE.Color('#e9e6e0');
+  // Fundo em degradê quente: o cômodo se destaca do fundo
+  const fundoCanvas = document.createElement('canvas');
+  fundoCanvas.width = 4;
+  fundoCanvas.height = 256;
+  const gf = fundoCanvas.getContext('2d');
+  const grad = gf.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#d9d2c6');
+  grad.addColorStop(0.6, '#c9bfb0');
+  grad.addColorStop(1, '#b3a794');
+  gf.fillStyle = grad;
+  gf.fillRect(0, 0, 4, 256);
+  const fundo = new THREE.CanvasTexture(fundoCanvas);
+  fundo.colorSpace = THREE.SRGBColorSpace;
+  cena.background = fundo;
   let envRT = null;
   if (RoomEnvironment) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     cena.environment = envRT.texture;
-    cena.environmentIntensity = 0.7;
+    cena.environmentIntensity = 1;
     pmrem.dispose();
   }
   const sol = new THREE.DirectionalLight('#fff4e6', 1.5);
@@ -68,7 +82,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   sol.shadow.mapSize.set(celular ? 1024 : 2048, celular ? 1024 : 2048);
   sol.shadow.bias = -0.0004;
   sol.shadow.normalBias = 0.02;
-  cena.add(sol, sol.target, new THREE.HemisphereLight('#ffffff', '#b9a58c', 0.4));
+  cena.add(sol, sol.target, new THREE.HemisphereLight('#fffaf0', '#a8916f', 0.55));
 
   const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 120);
   const controles = new OrbitControls(camera, canvas);
@@ -170,6 +184,39 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     return { g, pecas: registrarPecas(g) };
   }
 
+  // Piso de madeira, paredes em tons quentes e rodapé
+  const pisoTex = texturaMadeira(THREE, '#b48a5e', '#7d5a3a', 31);
+  texturas.push(pisoTex);
+  const matPiso = new THREE.MeshStandardMaterial({ map: pisoTex, roughness: 0.7 });
+  const matsParede = ['#efe6d8', '#ebe1d1', '#f2eadf', '#ebe1d1'].map((cor) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.95 }));
+  const matRodape = new THREE.MeshStandardMaterial({ color: '#f8f5ef', roughness: 0.6 });
+  function vestirComodo(g, comodo) {
+    const { largura: L, profundidade: P } = comodo;
+    g.traverse((o) => {
+      if (o.name === 'piso') {
+        o.material = matPiso;
+        // tábuas de ~20 cm por 1,2 m: a textura gira para o veio seguir a largura
+        const uv = o.geometry.attributes.uv;
+        for (let k = 0; k < uv.count; k += 1) uv.setXY(k, uv.getY(k) * (P / 0.8), uv.getX(k) * (L / 2.4));
+        uv.needsUpdate = true;
+      } else if (/^parede_\d$/.test(o.name)) {
+        o.material = matsParede[Number(o.name.slice(7))];
+      }
+    });
+    const RH = 0.07;
+    const RE = 0.012;
+    const rod = (x, z, lx, lz) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(lx, RH, lz), matRodape);
+      m.name = 'rodape_parede';
+      m.position.set(x + lx / 2, RH / 2, z + lz / 2);
+      m.receiveShadow = true;
+      g.add(m);
+    };
+    rod(0, 0, L, RE);
+    rod(L - RE, 0, RE, P);
+    rod(0, 0, RE, P);
+  }
+
   function enquadrar() {
     const { largura: L, profundidade: P, altura: H } = comodoAtual;
     const ext = Math.max(L, P);
@@ -181,22 +228,47 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     controles.maxDistance = ext * 3 + 4;
   }
 
-  function posicaoVista(nome, aspecto = camera.aspect) {
+  // Câmera que enquadra a esfera que envolve a caixa (centro c, metade da diagonal r), olhando de dir.
+  function enquadrarEsfera(c, r, dir, aspecto, fovGraus) {
+    const v = THREE.MathUtils.degToRad(fovGraus);
+    const h = 2 * Math.atan(Math.tan(v / 2) * aspecto);
+    const d = r / Math.sin(Math.min(v, h) / 2);
+    return { pos: c.clone().addScaledVector(dir.clone().normalize(), d), alvo: c.clone() };
+  }
+
+  // Caixa dos móveis do cômodo (ou null sem móveis).
+  function caixaDosMoveis() {
+    if (!grupos.size) return null;
+    const b = new THREE.Box3();
+    grupos.forEach((it) => { it.g.updateMatrixWorld(true); b.expandByObject(it.g); });
+    return b.isEmpty() ? null : b;
+  }
+
+  function posicaoVista(nome, aspecto = camera.aspect, fovGraus = camera.fov) {
     const { largura: L, profundidade: P, altura: H } = comodoAtual;
-    const alvo = new THREE.Vector3(L / 2, Math.min(H, 2.4) * 0.42, P / 2);
-    const fovV = THREE.MathUtils.degToRad(camera.fov);
-    // distância para caber a largura (ou a altura) na tela
-    const caber = (lado, alto) => Math.max(lado / (2 * Math.tan(fovV / 2) * aspecto), alto / (2 * Math.tan(fovV / 2))) * 1.15;
     if (nome === 'cima') {
-      const d = caber(L, P) + H;
-      return { pos: new THREE.Vector3(L / 2, d, P / 2 + 0.01), alvo: new THREE.Vector3(L / 2, 0, P / 2) };
+      const c = new THREE.Vector3(L / 2, 0, P / 2);
+      const r = Math.hypot(L, P) / 2 + 0.2;
+      const { pos } = enquadrarEsfera(c, r, new THREE.Vector3(0, 1, 0.002), aspecto, fovGraus);
+      return { pos, alvo: c };
     }
     if (nome === 'frente') {
-      const d = caber(L, H) + 0.3;
-      return { pos: new THREE.Vector3(L / 2, Math.min(H, 2.4) * 0.6, P + d * 0.9), alvo };
+      // Enquadra os móveis (ou o cômodo vazio) olhando de frente para a parede do fundo
+      const b = caixaDosMoveis() ?? new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(L, H, 0.1));
+      b.min.y = 0;
+      b.max.y = Math.max(b.max.y, Math.min(H, 2.2));
+      b.expandByVector(new THREE.Vector3(0.25, 0.1, 0));
+      const c = b.getCenter(new THREE.Vector3());
+      const v = THREE.MathUtils.degToRad(fovGraus);
+      const tanV = Math.tan(v / 2);
+      const tanH = tanV * aspecto;
+      const tam = b.getSize(new THREE.Vector3());
+      const d = Math.max(tam.x / 2 / tanH, tam.y / 2 / tanV) * 1.08 + tam.z;
+      return { pos: new THREE.Vector3(c.x, c.y + 0.15, b.min.z + d), alvo: c };
     }
-    const d = caber(Math.hypot(L, P), Math.hypot(L, P) * 0.7) + 0.4;
-    return { pos: new THREE.Vector3(L / 2 + d * 0.45, d * 0.6, P / 2 + d * 0.66), alvo: new THREE.Vector3(L / 2, 0.6, P / 2) };
+    const c = new THREE.Vector3(L / 2, H * 0.4, P / 2);
+    const r = Math.sqrt(L * L + P * P + H * H) / 2;
+    return enquadrarEsfera(c, r, new THREE.Vector3(0.55, 0.75, 0.9), aspecto, fovGraus);
   }
 
   const tween = { ativo: false };
@@ -226,6 +298,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     if (chave !== chaveComodo) {
       if (grupoComodo) { cena.remove(grupoComodo); descartarObjeto(grupoComodo); }
       grupoComodo = construirComodo(THREE, comodo, base);
+      vestirComodo(grupoComodo, comodo);
       grupoComodo.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = o.name.startsWith('obstaculo'); } });
       cena.add(grupoComodo);
       const mudouTamanho = !chaveComodo || trocouComodo;
@@ -468,7 +541,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
       cam.lookAt(L / 2, 0, P / 2);
     } else {
       cam = new THREE.PerspectiveCamera(50, aspecto, 0.05, 120);
-      const { pos, alvo } = posicaoVista(nomeVista, aspecto);
+      const { pos, alvo } = posicaoVista(nomeVista, aspecto, 50);
       cam.position.copy(pos);
       cam.lookAt(alvo);
     }
@@ -494,9 +567,10 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     ac.abort();
     controles.dispose();
     cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-    [...matsMDF.values(), ...matsPux.values(), ...Object.values(base)].forEach((m) => m.dispose());
+    [...matsMDF.values(), ...matsPux.values(), ...Object.values(base), matPiso, matRodape, ...matsParede].forEach((m) => m.dispose());
     texturas.forEach((t) => t.dispose());
     if (envRT) envRT.dispose();
+    fundo.dispose();
     renderer.dispose();
   }
 

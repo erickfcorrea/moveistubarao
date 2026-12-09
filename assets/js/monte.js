@@ -42,6 +42,8 @@ async function iniciar(raiz) {
   const acabamentos = await json('assets/data/acabamentos.json').catch(() => ACABAMENTOS_RESERVA);
   const canvas = raiz.querySelector('.mt-canvas');
   let libs = null;
+  let cenaAtual = null;
+  addEventListener('pagehide', (e) => { if (!e.persisted && cenaAtual) cenaAtual.destruir(); });
   const carregarCena = async (callbacks) => {
     if (!libs) {
       // em sequência: menos conexões simultâneas em servidores simples
@@ -50,9 +52,8 @@ async function iniciar(raiz) {
       const { RoomEnvironment } = await import('../vendor/three/addons/environments/RoomEnvironment.js');
       libs = { THREE, OrbitControls, RoomEnvironment };
     }
-    const cena = criarCena(canvas, libs.THREE, { ...libs, catalogo, acabamentos }, callbacks);
-    addEventListener('pagehide', (e) => { if (!e.persisted) cena.destruir(); });
-    return cena;
+    cenaAtual = criarCena(canvas, libs.THREE, { ...libs, catalogo, acabamentos }, callbacks);
+    return cenaAtual;
   };
   raiz.classList.add('pronto');
   window.monte = iniciarUI(raiz, { estado: recuperar(catalogo), catalogo, acabamentos, cena: carregarCena });

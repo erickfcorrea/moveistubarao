@@ -240,6 +240,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   function mostrarEditor() {
     inicio.hidden = true;
     editor.hidden = false;
+    // a tela inicial é mais longa: volta ao topo para o editor ocupar a tela inteira
+    scrollTo(0, 0);
     garantirCena();
     renderizar();
   }
