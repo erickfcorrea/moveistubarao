@@ -7,9 +7,13 @@ import {
 } from './modelo.js';
 import { plantaSVG } from './planta.js';
 import { validarProjeto } from './validar.js';
-import { gerarPacote, baixarPDF, tirarFoto, enviar, mensagemWhatsApp, linkWhatsApp } from './exportar.js';
+import {
+  gerarPacote, baixarPDF, tirarFoto, enviar, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO,
+} from './exportar.js';
 
 export const CHAVE_SALVO = 'monte-projeto-v1';
+// Início da montagem (epoch ms), gravado uma vez e mantido entre recargas (tempo mínimo do envio).
+export const CHAVE_INICIO = 'monte-inicio-v1';
 const MAX_COMODOS = 6;
 const MAX_MOVEIS = 40;
 const MAX_OBSTACULOS = 40;
@@ -119,7 +123,15 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   // fase: ocioso | trabalhando | erro | enviado
   let envio = { fase: 'ocioso', msg: '' };
   let exportando = false;
-  const inicioMontagem = performance.now();
+  const inicioPagina = Date.now();
+  function inicioSalvo() {
+    try {
+      let v = Number(localStorage.getItem(CHAVE_INICIO));
+      if (!v) { v = Date.now(); localStorage.setItem(CHAVE_INICIO, String(v)); }
+      return v;
+    } catch { return NaN; }
+  }
+  inicioSalvo();
 
   // ---------- estado ----------
   const obter = () => estado;
@@ -544,15 +556,21 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   async function acaoEnviar() {
     const v = validarProjeto(estado.projeto, catalogo);
     if (!v.ok) { mostrarEnvio('erro', `O projeto tem dados inválidos: ${v.erros.slice(0, 2).join('; ')}`); return; }
+    if (envio.fase === 'trabalhando') return;
     const isca = conteudo.querySelector('[data-isca]')?.value ?? '';
     try {
       await exportar(async (c) => {
         const pacote = await gerarPacote(estado.projeto, c, catalogo, {
           aoProgresso: (f) => mostrarProgresso(`Montando as imagens e o PDF… ${Math.round(f * 100)}%`),
         });
+        const tempo = () => tempoDeMontagem(Date.now(), inicioSalvo(), inicioPagina);
+        if (tempo() < TEMPO_MINIMO) {
+          mostrarProgresso('Aguarde alguns segundos…');
+          await new Promise((ok) => { setTimeout(ok, (TEMPO_MINIMO - tempo()) * 1000 + 300); });
+        }
         mostrarProgresso('Enviando o projeto…');
         await enviar(estado.projeto, pacote, {
-          tempoMontagem: (performance.now() - inicioMontagem) / 1000,
+          tempoMontagem: tempo(),
           numeroWhatsApp: raiz.dataset.whatsapp,
           catalogo,
           site: isca,
@@ -567,6 +585,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
 
   async function acaoBaixar(tipo) {
     // depois de uma falha no envio, os botões de reserva continuam à vista
+    if (envio.fase === 'trabalhando') return;
     const fase = envio.fase === 'erro' ? 'erro' : 'ocioso';
     try {
       await exportar(async (c) => {

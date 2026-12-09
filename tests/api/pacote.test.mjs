@@ -67,6 +67,7 @@ test('rejeita_rapido', async () => {
   const a = armazem();
   const r = await enviar(pacote({ tempo: '5' }), a);
   assert.equal(r.status, 400);
+  assert.match(r.corpo.erro, /rápido demais/);
   assert.equal(a.chamadas.length, 0);
 });
 

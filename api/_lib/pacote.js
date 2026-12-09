@@ -86,7 +86,7 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
 
   if (textos.site) return erro(400, 'Envio recusado.');
   const tempo = Number(textos.tempoMontagem);
-  if (!Number.isFinite(tempo) || tempo < TEMPO_MINIMO) return erro(400, 'Envio recusado.');
+  if (!Number.isFinite(tempo) || tempo < TEMPO_MINIMO) return erro(400, 'Envio rápido demais. Aguarde alguns segundos e envie de novo.');
 
   let projeto;
   try {

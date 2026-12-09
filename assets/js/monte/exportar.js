@@ -3,37 +3,25 @@
 // As funções puras do começo (etapas de qualidade, texto do WhatsApp, nomes) são testadas no Node.
 import { resumoTexto, tabelaMoveis, serializar } from './modelo.js';
 import { plantaSVG } from './planta.js';
+import { nomesAcabamento, textoAcabamento, contatoDaPagina } from './apoio.js';
 
 const MB = 1024 * 1024;
-// Abaixo dos 4 MB da API, com folga para o JSON e o cabeçalho do multipart.
-export const LIMITE_ENVIO = 3.8 * MB;
+// Limite da API (4 MB) menos uma folga para os cabeçalhos do multipart; o JSON é contado à parte.
+export const LIMITE_ENVIO = 4 * MB - 64 * 1024;
 export const LIMITE_PDF = 2.5 * MB;
 export const VISTAS = ['frente', 'cima', 'perspectiva'];
-// Etapas tentadas em ordem até o pacote caber no limite.
+// Etapas tentadas em ordem até o pacote (arquivos + PDF + JSON) caber no limite.
+// As mesmas imagens entram nos arquivos e no PDF: cada etapa renderiza uma vez só.
 export const ETAPAS = [
-  { largura: 1600, altura: 1000, qualidade: 0.82 },
-  { largura: 1600, altura: 1000, qualidade: 0.72 },
-  { largura: 1280, altura: 800, qualidade: 0.72 },
-  { largura: 1280, altura: 800, qualidade: 0.6 },
-  { largura: 1024, altura: 640, qualidade: 0.6 },
+  { largura: 1600, altura: 1000, qualidade: 0.82, planta: 1200 },
+  { largura: 1600, altura: 1000, qualidade: 0.72, planta: 1200 },
+  { largura: 1280, altura: 800, qualidade: 0.72, planta: 1000 },
+  { largura: 1280, altura: 800, qualidade: 0.6, planta: 900 },
+  { largura: 1024, altura: 640, qualidade: 0.6, planta: 800 },
+  { largura: 800, altura: 500, qualidade: 0.5, planta: 700 },
 ];
-// Imagens menores dentro do PDF (o PDF tem limite próprio de 2,5 MB).
-export const ETAPAS_PDF = [
-  { largura: 960, altura: 600, qualidade: 0.72 },
-  { largura: 800, altura: 500, qualidade: 0.6 },
-  { largura: 640, altura: 400, qualidade: 0.5 },
-];
-const LARGURA_PLANTA = 1200;
 const m2 = (n) => Number(n).toFixed(2).replace('.', ',');
 
-let acabamentos = null;
-// Nomes legíveis do MDF e do puxador (o projeto guarda só os ids).
-async function nomesAcabamento() {
-  if (!acabamentos) acabamentos = fetch('assets/data/acabamentos.json').then((r) => r.json()).catch(() => ({}));
-  const a = await acabamentos;
-  const mapa = (lista) => new Map((lista ?? []).map((x) => [x.id, x.nome]));
-  return { mdf: mapa(a.mdf), puxador: mapa(a.puxadores) };
-}
 const NOMES_VISTA = { frente: 'Frente', cima: 'De cima', perspectiva: 'Perspectiva 3/4' };
 
 // ---------- funções puras ----------
@@ -48,6 +36,27 @@ export async function gerarDentroDoLimite(gerar, etapas, limite) {
 }
 
 export const tamanhoTotal = (arquivos) => [...arquivos.values()].reduce((s, b) => s + b.size, 0);
+
+/** Nomes da API para as vistas e plantas: c<i>-frente.jpg … c<i>-planta.png. */
+export function montarArquivos(vistas, plantas) {
+  const arquivos = new Map();
+  plantas.forEach((planta, i) => {
+    for (const v of VISTAS) if (vistas[i]) arquivos.set(`c${i}-${v}.jpg`, vistas[i][v]);
+    arquivos.set(`c${i}-planta.png`, planta);
+  });
+  return arquivos;
+}
+
+/** Bytes do envio (arquivos + PDF + JSON) ou Infinity se o PDF passar do limite próprio. */
+export function totalDoPacote(arquivos, pdf, tamanhoJson) {
+  if (pdf.size > LIMITE_PDF) return Infinity;
+  return tamanhoTotal(arquivos) + pdf.size + tamanhoJson;
+}
+
+export const TEMPO_MINIMO = 20; // segundos, igual ao da API
+/** Segundos de montagem: o maior entre o início salvo do projeto e a abertura da página. */
+export const tempoDeMontagem = (agora, inicioSalvo, inicioPagina) =>
+  Math.max(0, (agora - (Number.isFinite(inicioSalvo) ? inicioSalvo : agora)) / 1000, (agora - inicioPagina) / 1000);
 
 const doisDigitos = (n) => String(n).padStart(2, '0');
 /** "2026-12-09" na data local. */
@@ -76,8 +85,9 @@ export function carregarJsPDF() {
       const s = document.createElement('script');
       s.src = 'assets/vendor/jspdf/jspdf.umd.min.js';
       s.async = true;
-      s.onload = () => (window.jspdf?.jsPDF ? ok(window.jspdf.jsPDF) : falha(new Error('jsPDF não carregou.')));
-      s.onerror = () => { jspdfCarregando = null; s.remove(); falha(new Error('Não foi possível carregar o gerador de PDF.')); };
+      const erro = () => { jspdfCarregando = null; s.remove(); falha(new Error('Não foi possível carregar o gerador de PDF.')); };
+      s.onload = () => (window.jspdf?.jsPDF ? ok(window.jspdf.jsPDF) : erro());
+      s.onerror = erro;
       document.head.appendChild(s);
     });
   }
@@ -132,15 +142,10 @@ async function renderizarComodos(projeto, cena, { largura, altura, qualidade }, 
   return saida;
 }
 
-async function plantasPNG(projeto, catalogo) {
+async function plantasPNG(projeto, catalogo, largura) {
   const r = [];
-  for (const c of projeto.comodos) r.push(await svgParaPNG(plantaSVG(c, catalogo, { largura: LARGURA_PLANTA }), LARGURA_PLANTA));
+  for (const c of projeto.comodos) r.push(await svgParaPNG(plantaSVG(c, catalogo, { largura }), largura));
   return r;
-}
-
-function contatoDaPagina() {
-  const d = document.querySelector('.mt')?.dataset ?? {};
-  return { site: d.site ?? location.origin, telefone: d.telefone ?? '', empresa: d.empresa ?? '' };
 }
 
 // ---------- PDF ----------
@@ -263,7 +268,7 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
       cabecalho();
       doc.setFontSize(8.5);
       for (const l of linhas) {
-        const valores = { ...l, acab: `MDF ${nomes.mdf.get(l.mdf) ?? l.mdf}; puxador ${nomes.puxador.get(l.puxador) ?? l.puxador}` };
+        const valores = { ...l, acab: textoAcabamento(nomes, l) };
         const partes = cols.map((col) => doc.splitTextToSize(t(valores[col.k]), col.w - 3));
         const alt = Math.max(...partes.map((p) => p.length)) * 3.8 + 3;
         if (y + alt > H - 20) { rodape(); doc.addPage(); y = M + 6; cabecalho(); doc.setFontSize(8.5); }
@@ -279,48 +284,34 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
   return doc.output('blob');
 }
 
-async function gerarPDF(projeto, cena, catalogo, plantas, aoPasso) {
-  const contato = contatoDaPagina();
-  const r = await gerarDentroDoLimite(async (etapa) => {
-    const vistas = await renderizarComodos(projeto, cena, etapa, aoPasso);
-    const pdf = await montarPDF(projeto, catalogo, plantas, vistas, contato);
-    return { pdf, total: pdf.size };
-  }, ETAPAS_PDF, LIMITE_PDF);
-  if (!r) throw new Error('O PDF ficou grande demais. Tente com menos cômodos.');
-  return r.pdf;
+// Renderiza uma etapa: vistas + plantas + PDF com as mesmas imagens.
+async function gerarEtapa(projeto, cena, catalogo, etapa, contato, aoPasso) {
+  const plantas = await plantasPNG(projeto, catalogo, etapa.planta);
+  const vistas = await renderizarComodos(projeto, cena, etapa, aoPasso);
+  const pdf = await montarPDF(projeto, catalogo, plantas, vistas, contato);
+  return { arquivos: montarArquivos(vistas, plantas), pdf };
 }
 
 /**
  * Gera tudo o que vai para a marcenaria: 3 vistas + planta por cômodo e o PDF.
- * Baixa a qualidade das imagens por etapas até o pacote caber no limite do envio.
+ * Baixa a qualidade por etapas até o pacote (com o JSON) caber no limite do envio.
  */
 export async function gerarPacote(projeto, cena, catalogo, { aoProgresso } = {}) {
-  const n = projeto.comodos.length;
-  const passosPorRodada = cena ? n * VISTAS.length : 0;
+  const contato = contatoDaPagina();
+  const tamanhoJson = new Blob([serializar(projeto)]).size;
+  const porEtapa = (cena ? projeto.comodos.length * VISTAS.length : 0) + 1;
   let feitos = 0;
-  let total = n + 2 * passosPorRodada + 1;
-  const passo = () => { feitos += 1; aoProgresso?.(Math.min(1, feitos / total)); };
-
-  const plantas = [];
-  for (const c of projeto.comodos) {
-    plantas.push(await svgParaPNG(plantaSVG(c, catalogo, { largura: LARGURA_PLANTA }), LARGURA_PLANTA));
-    passo();
-  }
-  const pdf = await gerarPDF(projeto, cena, catalogo, plantas, passo);
-  passo();
+  let total = porEtapa;
+  const passo = () => { feitos += 1; aoProgresso?.(Math.min(0.99, feitos / total)); };
   const r = await gerarDentroDoLimite(async (etapa) => {
-    if (etapa !== ETAPAS[0]) { total += passosPorRodada; }
-    const vistas = await renderizarComodos(projeto, cena, etapa, passo);
-    const arquivos = new Map();
-    projeto.comodos.forEach((_, i) => {
-      for (const v of VISTAS) if (vistas[i]) arquivos.set(`c${i}-${v}.jpg`, vistas[i][v]);
-      arquivos.set(`c${i}-planta.png`, plantas[i]);
-    });
-    return { arquivos, total: tamanhoTotal(arquivos) + pdf.size };
+    if (etapa !== ETAPAS[0]) total += porEtapa;
+    const g = await gerarEtapa(projeto, cena, catalogo, etapa, contato, passo);
+    passo();
+    return { ...g, total: totalDoPacote(g.arquivos, g.pdf, tamanhoJson) };
   }, ETAPAS, LIMITE_ENVIO);
-  if (!r) throw new Error('O projeto ficou grande demais para enviar. Tente com menos cômodos.');
+  if (!r) throw new Error('O projeto ficou grande demais para enviar. Tente com menos cômodos ou menos móveis.');
   aoProgresso?.(1);
-  return { arquivos: r.arquivos, pdf };
+  return { arquivos: r.arquivos, pdf: r.pdf };
 }
 
 function baixar(blob, nome) {
@@ -335,10 +326,15 @@ function baixar(blob, nome) {
 }
 
 export async function baixarPDF(projeto, cena, catalogo) {
-  const plantas = await plantasPNG(projeto, catalogo);
-  const pdf = await gerarPDF(projeto, cena, catalogo, plantas);
-  baixar(pdf, `meu-projeto-${dataArquivo()}.pdf`);
-  return pdf;
+  const contato = contatoDaPagina();
+  const r = await gerarDentroDoLimite(async (etapa) => {
+    const plantas = await plantasPNG(projeto, catalogo, etapa.planta);
+    const pdf = await montarPDF(projeto, catalogo, plantas, await renderizarComodos(projeto, cena, etapa), contato);
+    return { pdf, total: pdf.size };
+  }, ETAPAS, LIMITE_PDF);
+  if (!r) throw new Error('O PDF ficou grande demais. Tente com menos cômodos.');
+  baixar(r.pdf, `meu-projeto-${dataArquivo()}.pdf`);
+  return r.pdf;
 }
 
 export async function tirarFoto(cena) {

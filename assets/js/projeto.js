@@ -1,6 +1,7 @@
 // Página do projeto enviado (/projeto/<id>): a marcenaria abre o link que chegou pelo WhatsApp.
 // Lê o pacote em /api/projetos/<id> e mostra resumo, planta, as 3 vistas e a tabela de cada cômodo.
 import { tabelaMoveis } from './monte/modelo.js';
+import { nomesAcabamento, textoAcabamento } from './monte/apoio.js';
 
 const raiz = document.querySelector('.pj');
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,6 +11,10 @@ const VISTAS = [['perspectiva', 'Perspectiva 3/4'], ['frente', 'Frente'], ['cima
 function naoEncontrado() {
   raiz.querySelector('[data-meta]').textContent = '';
   raiz.querySelector('[data-vazio]').hidden = false;
+  raiz.querySelector('[data-acoes]').hidden = true;
+  raiz.querySelector('[data-resumo]').hidden = true;
+  raiz.querySelector('[data-comodos]').innerHTML = '';
+  raiz.querySelector('#pj-h1').textContent = 'Projeto enviado';
   raiz.removeAttribute('data-carregando');
 }
 
@@ -22,7 +27,7 @@ function htmlComodo(c, i, arquivos, base, catalogo, nomes) {
   const vistas = VISTAS.filter(([v]) => tem(`c${i}-${v}.jpg`))
     .map(([v, rot]) => `<figure><img src="${arq(`c${i}-${v}.jpg`)}" alt="${esc(c.nome)}: vista ${rot.toLowerCase()}" width="1600" height="1000" loading="lazy"><figcaption>${rot}</figcaption></figure>`)
     .join('');
-  const linhas = tabelaMoveis(c, catalogo).map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>MDF ${esc(nomes.mdf.get(m.mdf) ?? m.mdf)}; puxador ${esc(nomes.puxador.get(m.puxador) ?? m.puxador)}</td><td>${esc(m.posicao)}</td></tr>`).join('');
+  const linhas = tabelaMoveis(c, catalogo).map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>${esc(textoAcabamento(nomes, m))}</td><td>${esc(m.posicao)}</td></tr>`).join('');
   const tabela = linhas
     ? `<div class="pj-tabela"><table><caption>Móveis de ${esc(c.nome)}</caption><thead><tr><th scope="col">Móvel</th><th scope="col">Medidas</th><th scope="col">Frentes</th><th scope="col">Acabamento</th><th scope="col">Posição</th></tr></thead><tbody>${linhas}</tbody></table></div>`
     : '<p>Nenhum móvel neste cômodo.</p>';
@@ -50,10 +55,18 @@ async function iniciar() {
     naoEncontrado();
     return;
   }
+  try {
+    await mostrar(registro, catalogo, base);
+  } catch (e) {
+    // pacote com dados fora do esperado: melhor a mensagem amigável que uma página pela metade
+    console.warn('[projeto]', e);
+    naoEncontrado();
+  }
+}
+
+async function mostrar(registro, catalogo, base) {
   const p = registro.projeto;
-  const ac = await fetch('/assets/data/acabamentos.json').then((r) => r.json()).catch(() => ({}));
-  const mapa = (lista) => new Map((lista ?? []).map((x) => [x.id, x.nome]));
-  const nomes = { mdf: mapa(ac.mdf), puxador: mapa(ac.puxadores) };
+  const nomes = await nomesAcabamento();
   const arquivos = registro.arquivos ?? [];
   const data = registro.criadoEm ? new Date(registro.criadoEm).toLocaleDateString('pt-BR') : '';
   const titulo = p.nome ? `Projeto de ${p.nome}` : 'Projeto enviado';

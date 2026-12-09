@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import { criarProjeto, criarComodo } from '../../assets/js/monte/modelo.js';
 import {
   gerarDentroDoLimite, tamanhoTotal, mensagemWhatsApp, linkWhatsApp, latin1, dataArquivo, ETAPAS, LIMITE_ENVIO,
+  LIMITE_PDF, montarArquivos, totalDoPacote, tempoDeMontagem,
 } from '../../assets/js/monte/exportar.js';
 
 const cat = JSON.parse(fs.readFileSync('src/modulos.json', 'utf8'));
 
 test('etapas_comecam_em_1600x1000_q82_e_so_diminuem', () => {
-  assert.deepEqual(ETAPAS[0], { largura: 1600, altura: 1000, qualidade: 0.82 });
+  assert.deepEqual(ETAPAS[0], { largura: 1600, altura: 1000, qualidade: 0.82, planta: 1200 });
   for (let i = 1; i < ETAPAS.length; i++) {
     const a = ETAPAS[i - 1];
     const b = ETAPAS[i];
@@ -56,4 +57,35 @@ test('latin1_troca_o_que_a_fonte_do_pdf_nao_tem', () => {
 
 test('data_do_arquivo', () => {
   assert.equal(dataArquivo(new Date(2026, 0, 5)), '2026-01-05');
+});
+
+test('tempo_de_montagem_usa_o_maior_inicio', () => {
+  assert.equal(tempoDeMontagem(100000, 40000, 90000), 60);
+  assert.equal(tempoDeMontagem(100000, NaN, 90000), 10);
+  assert.equal(tempoDeMontagem(100000, 99000, 70000), 30);
+});
+
+test('pacote_de_6_comodos_pesados_cabe_em_alguma_etapa', async () => {
+  // JPEG pesado: ~0,15 byte por pixel×qualidade; planta PNG ~ 80 bytes por px de largura; PDF leva as mesmas imagens.
+  const blob = (n) => ({ size: Math.round(n) });
+  const json = 40 * 1024;
+  const usadas = [];
+  const r = await gerarDentroDoLimite(async (e) => {
+    usadas.push(e);
+    const jpg = e.largura * e.altura * e.qualidade * 0.15;
+    const vistas = Array.from({ length: 6 }, () => ({ frente: blob(jpg), cima: blob(jpg), perspectiva: blob(jpg) }));
+    const plantas = Array.from({ length: 6 }, () => blob(e.planta * 80));
+    const arquivos = montarArquivos(vistas, plantas);
+    assert.equal(arquivos.size, 24);
+    const pdf = blob(tamanhoTotal(arquivos) + 30000);
+    return { arquivos, pdf, total: totalDoPacote(arquivos, pdf, json) };
+  }, ETAPAS, LIMITE_ENVIO);
+  assert.ok(r, 'nenhuma etapa coube');
+  assert.ok(usadas.length > 1, 'o caso pesado deve precisar baixar a qualidade');
+  assert.ok(r.total <= LIMITE_ENVIO && r.total + 64 * 1024 <= 4 * 1024 * 1024);
+  assert.ok(r.pdf.size <= LIMITE_PDF);
+});
+
+test('pdf_acima_do_limite_proprio_nao_cabe', () => {
+  assert.equal(totalDoPacote(new Map(), { size: LIMITE_PDF + 1 }, 0), Infinity);
 });
