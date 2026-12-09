@@ -6,3 +6,4 @@ scripts/blender/*.blend
 __pycache__/
 .env*
 .superpowers/
+node_modules/

@@ -7,6 +7,17 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/projeto/:id",
+      "destination": "/projeto.html"
+    }
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "includeFiles": "assets/{data,js/monte}/**"
+    }
+  },
   "headers": [
     {
       "source": "/assets/(css|js|fonts)/(.*)",
@@ -23,6 +34,21 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "missing": [
+        {
+          "type": "query",
+          "key": "arquivo"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
         }
       ]
     },
