@@ -5,6 +5,14 @@
   "rules": {
     "tel-non-breaking": "off",
     "no-implicit-input-type": "error",
-    "no-inline-style": "off"
+    "no-inline-style": "off",
+    "prefer-native-element": [
+      "error",
+      {
+        "exclude": [
+          "progressbar"
+        ]
+      }
+    ]
   }
 }

@@ -1,0 +1,67 @@
+        <section class="x3d" id="explorar" aria-labelledby="x3d-titulo" data-whatsapp="{{WHATSAPP_NUMERO}}" data-ambientes="{{AMBIENTES_3D}}">
+            <header class="section-head x3d-head">
+                <h1 id="x3d-titulo">Entre no ambiente</h1>
+                <p>Gire, ande pelo ambiente, abra portas e gavetas e troque o acabamento. Tudo do jeito que a gente fabrica.</p>
+            </header>
+            <div class="x3d-ambientes" role="radiogroup" aria-label="Ambiente" hidden></div>
+            <div class="x3d-app" data-estado="capa">
+                <div class="x3d-palco">
+                    <picture class="x3d-capa">
+                        <source type="image/webp" srcset="assets/img/3d/cozinha-render-800.webp 800w, assets/img/3d/cozinha-render.webp 1600w" sizes="(min-width: 1000px) 70vw, 100vw">
+                        <img src="assets/img/3d/cozinha-render-800.webp" alt="Render do ambiente planejado em MDF" width="800" height="500" decoding="async">
+                    </picture>
+                    <div class="x3d-entrar-wrap">
+                        <button type="button" class="btn btn-primary x3d-entrar">Entrar na cozinha</button>
+                        <p class="x3d-aviso">Carrega um modelo 3D de alguns megabytes.</p>
+                    </div>
+                    <div class="x3d-carga" role="progressbar" aria-label="Carregando a cozinha em 3D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+                        <span class="x3d-carga-barra"></span>
+                        <span class="x3d-carga-txt">Montando os móveis…</span>
+                    </div>
+                    <p class="x3d-erro" role="alert" hidden></p>
+                    <canvas class="x3d-canvas" role="img" aria-label="Ambiente planejado em 3D. Use os botões de câmera e as opções ao lado para explorar." tabindex="-1" hidden></canvas>
+                    <p class="x3d-dica" hidden>Toque nas portas e gavetas</p>
+                    <div class="x3d-barra" role="toolbar" aria-label="Câmera" hidden>
+                        <button type="button" class="x3d-bt" data-cam="frente" aria-pressed="true">Frente</button>
+                        <button type="button" class="x3d-bt" data-cam="cima" aria-pressed="false">De cima</button>
+                        <button type="button" class="x3d-bt" data-cam="dentro" aria-pressed="false">Por dentro</button>
+                        <button type="button" class="x3d-bt" data-andar aria-pressed="false">Andar</button>
+                        <button type="button" class="x3d-bt x3d-bt-ico" data-tela-cheia aria-label="Tela cheia" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                        </button>
+                    </div>
+                    <div class="x3d-dpad" aria-label="Direcional para andar" role="group" hidden>
+                        <button type="button" data-mover="frente" aria-label="Andar para frente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l6 8H6z" fill="currentColor"/></svg></button>
+                        <button type="button" data-mover="esq" aria-label="Andar para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12l8-6v12z" fill="currentColor"/></svg></button>
+                        <button type="button" data-mover="dir" aria-label="Andar para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 12l-8 6V6z" fill="currentColor"/></svg></button>
+                        <button type="button" data-mover="tras" aria-label="Andar para trás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18l-6-8h12z" fill="currentColor"/></svg></button>
+                    </div>
+                </div>
+                <aside class="x3d-painel" aria-labelledby="x3d-op-titulo" hidden>
+                    <button type="button" class="x3d-painel-alca" aria-expanded="false" aria-controls="x3d-opcoes">
+                        <span id="x3d-op-titulo">Opções do ambiente</span>
+                    </button>
+                    <div class="x3d-opcoes" id="x3d-opcoes">
+                        <fieldset class="x3d-grupo">
+                            <legend>Cor do MDF</legend>
+                            <div class="x3d-mdf" data-lista="mdf"></div>
+                            <p class="x3d-mdf-nome" aria-live="polite"></p>
+                        </fieldset>
+                        <fieldset class="x3d-grupo">
+                            <legend>Puxador</legend>
+                            <div class="x3d-chips" data-lista="puxadores"></div>
+                        </fieldset>
+                        <fieldset class="x3d-grupo">
+                            <legend>Luz e itens</legend>
+                            <label class="x3d-tg"><input type="checkbox" data-led checked> Fita de LED</label>
+                            <div data-lista="eletros"></div>
+                        </fieldset>
+                        <div class="x3d-acoes">
+                            <button type="button" class="btn btn-outline" data-abrir-tudo>Abrir tudo</button>
+                            <a class="btn btn-primary x3d-orcar" href="https://wa.me/{{WHATSAPP_NUMERO}}" target="_blank" rel="noopener">Pedir orçamento deste ambiente</a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            <noscript><p class="x3d-aviso">O passeio em 3D precisa de JavaScript ativado.</p></noscript>
+        </section>

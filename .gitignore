@@ -1,2 +1,6 @@
 .vercel
 Nova pasta/
+assets/img/3d/*.png
+*.blend1
+scripts/blender/*.blend
+__pycache__/

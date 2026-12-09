@@ -371,6 +371,27 @@ a { color: inherit; }
   font-size: 1.15rem;
 }
 
+/* ---------- Teaser 3D (home) ---------- */
+.teaser-3d { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2.5rem) 0; }
+.teaser-3d-link {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(320px, 52vw, 620px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+}
+.teaser-3d-link img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s var(--ease); }
+.teaser-3d-link::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 28, 36, 0) 40%, rgba(20, 28, 36, .82) 100%); }
+.teaser-3d-link:hover img { transform: scale(1.03); }
+.teaser-3d-texto { display: grid; gap: .6rem; justify-items: start; padding: clamp(1.25rem, 4vw, 2.75rem); max-width: 40rem; }
+.teaser-3d-titulo { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.1; }
+.teaser-3d-sub { font-family: var(--font-hand); font-size: clamp(1rem, 2vw, 1.2rem); opacity: .92; }
+.teaser-3d-link .btn { margin-top: .5rem; }
+
 /* ---------- Trilha de navegação ---------- */
 .breadcrumb {
   display: flex;
