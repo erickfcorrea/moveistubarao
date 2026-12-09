@@ -38,8 +38,11 @@
 
 html { scroll-behavior: smooth; }
 
+/* Texto corrido, botões e rótulos na fonte de leitura; o versalete fica para títulos e menu */
+h1, h2, h3, h4, legend, .nav-links a, .room-card-name, .room-nav-name, .stories-title { font-family: var(--font-display); }
+
 body {
-  font-family: var(--font-display);
+  font-family: var(--font-hand);
   font-size: 1.0625rem;
   line-height: 1.7;
   color: var(--ink);
@@ -371,6 +374,27 @@ a { color: inherit; }
   font-size: 1.15rem;
 }
 
+/* ---------- Teaser 3D (home) ---------- */
+.teaser-3d { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2.5rem) 0; }
+.teaser-3d-link {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(320px, 52vw, 620px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+}
+.teaser-3d-link img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s var(--ease); }
+.teaser-3d-link::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 28, 36, 0) 40%, rgba(20, 28, 36, .82) 100%); }
+.teaser-3d-link:hover img { transform: scale(1.03); }
+.teaser-3d-texto { display: grid; gap: .6rem; justify-items: start; padding: clamp(1.25rem, 4vw, 2.75rem); max-width: 40rem; }
+.teaser-3d-titulo { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.1; }
+.teaser-3d-sub { font-family: var(--font-hand); font-size: clamp(1rem, 2vw, 1.2rem); opacity: .92; }
+.teaser-3d-link .btn { margin-top: .5rem; }
+
 /* ---------- Trilha de navegação ---------- */
 .breadcrumb {
   display: flex;
@@ -381,7 +405,7 @@ a { color: inherit; }
   color: var(--ink-soft);
   margin-bottom: .9rem;
 }
-.breadcrumb a { color: var(--ink-soft); text-underline-offset: 3px; }
+.breadcrumb a { color: var(--ink-soft); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: .35rem; margin-inline: -.35rem; }
 .breadcrumb a:hover { color: var(--ink); }
 .breadcrumb [aria-current] { color: var(--ink); }
 
@@ -500,7 +524,7 @@ a { color: inherit; }
 .footer-contact { display: grid; gap: .9rem; font-size: 1rem; font-style: normal; }
 .contact-item { display: flex; gap: .8rem; align-items: flex-start; font-family: var(--font-hand); letter-spacing: .01em; }
 .contact-item svg { width: 20px; height: 20px; flex: none; margin-top: .25rem; color: #c89a6c; }
-.contact-item a { text-decoration: none; }
+.contact-item a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; }
 .contact-item a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 
 .footer-social { display: flex; gap: .6rem; }
@@ -534,8 +558,8 @@ a { color: inherit; }
 /* ---------- WhatsApp flutuante ---------- */
 .whatsapp-float {
   position: fixed;
-  right: clamp(1rem, 3vw, 1.75rem);
-  bottom: clamp(1rem, 3vw, 1.75rem);
+  right: calc(clamp(1rem, 3vw, 1.75rem) + env(safe-area-inset-right));
+  bottom: calc(clamp(1rem, 3vw, 1.75rem) + env(safe-area-inset-bottom));
   z-index: 900;
   width: 58px;
   height: 58px;
@@ -550,6 +574,10 @@ a { color: inherit; }
 .whatsapp-float.is-hidden { opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; }
 .whatsapp-float:hover { transform: translateY(-2px); background: #1f8c4d; }
 .whatsapp-float svg { width: 30px; height: 30px; }
+
+/* ---------- Toque ---------- */
+a, button, label, summary, select, [role="button"] { touch-action: manipulation; }
+html { -webkit-tap-highlight-color: rgba(156, 106, 61, .18); }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 980px) {
@@ -578,6 +606,8 @@ a { color: inherit; }
     clip-path: inset(0 0 100% 0);
     visibility: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom));
     transition: clip-path .5s var(--ease), visibility 0s .5s;
   }
   .nav-links.active { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .5s var(--ease); }

@@ -46,16 +46,34 @@ ICONE = {
 
 
 # ---------- partes ----------
+def recorte_retrato(caminho: str) -> str:
+    """Recorte central 3:5 da foto (o mesmo miolo que o object-fit: cover mostra no celular).
+    Fica muito menor que a versão de 1600px e mantém o desenho do hero alinhado à foto."""
+    origem = RAIZ / IMG / f"{caminho}.webp"
+    alvo = RAIZ / IMG / f"{caminho}-retrato.webp"
+    if not alvo.exists() or alvo.stat().st_mtime < origem.stat().st_mtime:
+        im = Image.open(origem).convert("RGB")
+        w, h = im.size
+        rw = round(h * 3 / 5)
+        x0 = (w - rw) // 2
+        im.crop((x0, 0, x0 + rw, h)).save(alvo, "WEBP", quality=80, method=6)
+    return f"{IMG}/{caminho}-retrato.webp"
+
+
 def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = False) -> str:
     """<img> responsivo com srcset 800/1600 e dimensões reais (evita a página 'pular')."""
     grande = f"{IMG}/{caminho}.webp"
     w, h = Image.open(RAIZ / grande).size
     carregar = 'fetchpriority="high"' if prioridade else ('loading="eager"' if i < 3 else 'loading="lazy"')
     # banner: no celular a foto é recortada (cover) e ampliada, então pede a versão grande
-    sizes = "(max-width: 760px) 220vw, 100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+    sizes = "100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
     cls = f' class="{classe}"' if classe else ""
-    return (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
-            f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
+    img = (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
+           f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
+    if not prioridade:
+        return img
+    # banner: no celular usa o recorte em retrato (bem mais leve que a versão grande)
+    return f'<picture><source media="(max-width: 760px)" srcset="{recorte_retrato(caminho)}">{img}</picture>'
 
 
 # ---------- módulos (cada recurso tem seu parcial HTML, CSS e JS) ----------
@@ -78,6 +96,9 @@ def MARCADORES_GLOBAIS() -> dict[str, str]:
             "INSTAGRAM_URL": C["instagram"], "TELEFONE": C["telefone"]}
 
 
+MODULOS_ES = {"explorar3d"}  # JS carregado como <script type="module"> (usa imports do Three.js)
+
+
 def recursos(*modulos: str) -> str:
     """<link>/<script> versionados para os módulos que existirem em assets/css|js/<nome>."""
     tags = []
@@ -85,7 +106,8 @@ def recursos(*modulos: str) -> str:
         if (RAIZ / f"assets/css/{m}.css").exists():
             tags.append(f'    <link rel="stylesheet" href="{versao(f"assets/css/{m}.css")}">')
         if (RAIZ / f"assets/js/{m}.js").exists():
-            tags.append(f'    <script src="{versao(f"assets/js/{m}.js")}" defer></script>')
+            tipo = ' type="module"' if m in MODULOS_ES else " defer"
+            tags.append(f'    <script{tipo} src="{versao(f"assets/js/{m}.js")}"></script>')
     return "\n".join(tags) + ("\n" if tags else "")
 
 
@@ -127,6 +149,51 @@ def simulador_campos() -> dict[str, str]:
         pux.append(f'{ind}<label class="sim-chip sim-chip-text"><input type="radio" name="sim-puxador" value="{x["id"]}" '
                    f'data-nome="{escape(x["frase"])}"{marcado}><span>{escape(x["nome"])}</span></label>')
     return {"SIM_PADROES": "\n".join(padroes), "SIM_MDF": "\n".join(mdf), "SIM_PUXADORES": "\n".join(pux)}
+
+
+def converter_render_3d() -> None:
+    """assets/img/3d/cozinha-render.png (gerado pelo Blender) -> .webp e -800.webp, se o PNG for mais novo."""
+    for png in sorted((RAIZ / IMG / "3d").glob("*-render.png")):
+        alvo = png.with_suffix(".webp")
+        if alvo.exists() and alvo.stat().st_mtime >= png.stat().st_mtime:
+            continue
+        im = Image.open(png).convert("RGB")
+        im.save(alvo, "WEBP", quality=82, method=6)
+        pequena = im.copy()
+        pequena.thumbnail((800, 800), Image.LANCZOS)
+        pequena.save(png.with_name(png.stem + "-800.webp"), "WEBP", quality=80, method=6)
+
+
+def teaser_3d() -> str:
+    if not (RAIZ / IMG / "3d" / "cozinha-render.webp").exists():
+        return ""
+    return f'''
+        <section class="teaser-3d" aria-labelledby="teaser-3d-titulo">
+            <a class="teaser-3d-link" href="explorar-3d.html">
+                {foto("3d/cozinha-render", "Cozinha planejada renderizada em 3D", 9)}
+                <span class="teaser-3d-texto">
+                    <span class="teaser-3d-titulo" id="teaser-3d-titulo">Entre na cozinha em 3D</span>
+                    <span class="teaser-3d-sub">Gire, ande pelo ambiente, abra portas e gavetas e troque o MDF.</span>
+                    <span class="btn btn-primary">Explorar em 3D</span>
+                </span>
+            </a>
+        </section>
+'''
+
+
+ORDEM_3D = ["cozinha", "sala", "quarto", "banheiro", "lavanderia", "area_gourmet"]
+
+
+def pagina_explorar3d() -> str:
+    descricao = f'Explore em 3D uma cozinha planejada da {DADOS["nome"]}: abra portas e gavetas e troque os acabamentos.'
+    extra = recursos("explorar3d")
+    return cabeca(f'Explorar em 3D - {DADOS["nome"]}', descricao, "explorar-3d.html", extra) + menu() + f'''
+
+    <main id="conteudo" class="pagina-3d">
+{parcial("explorar3d", AMBIENTES_3D=",".join(a for a in ORDEM_3D if (RAIZ / "assets/3d" / f"{a}.glb").exists()))}
+    </main>
+
+''' + rodape()
 
 
 def cor_media(caminho: str) -> str:
@@ -262,7 +329,7 @@ def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
 
 
 def menu() -> str:
-    itens = [("index.html", "Home")] + [(a["arquivo"], a["menu"]) for a in DADOS["ambientes"]]
+    itens = [("index.html", "Home")] + [(a["arquivo"], a["menu"]) for a in DADOS["ambientes"]] + [("explorar-3d.html", "Explorar 3D")]
     links = "\n".join(f'                <a href="{h}">{t}</a>' for h, t in itens)
     return f'''    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <nav class="navbar" aria-label="Principal">
@@ -356,8 +423,9 @@ def pagina_inicial() -> str:
     cartoes = "\n".join(cartao_ambiente(a, i) for i, a in enumerate(DADOS["ambientes"]))
     fotos = [(f["foto"], f["alt"]) for f in h["fotos"]]
     b = f'{IMG}/{h["banner"]}'
-    preload = (f'    <link rel="preload" as="image" href="{b}.webp" imagesrcset="{b}-800.webp 800w, {b}.webp 1600w" '
-               f'imagesizes="(max-width: 760px) 220vw, 100vw" fetchpriority="high">\n') + recursos("hero", "simulador", "quiz")
+    preload = (f'    <link rel="preload" as="image" href="{recorte_retrato(h["banner"])}" media="(max-width: 760px)" fetchpriority="high">\n'
+               f'    <link rel="preload" as="image" href="{b}.webp" imagesrcset="{b}-800.webp 800w, {b}.webp 1600w" '
+               f'imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high">\n') + recursos("hero", "simulador", "quiz")
     # destaques: 3 fotos de cada ambiente, para o mosaico com filtros
     destaques = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for a in DADOS["ambientes"] for i, n in enumerate(a["fotos"][:3])]
     filtros = "\n".join(
@@ -391,7 +459,7 @@ def pagina_inicial() -> str:
             </ul>
         </section>
 
-{parcial("simulador", **simulador_campos())}
+{parcial("simulador", **simulador_campos())}{teaser_3d()}
         <section class="gallery-section" id="projetos" aria-labelledby="destaques-titulo">
             <header class="section-head">
                 <h2 id="destaques-titulo">Projetos em destaque</h2>
@@ -467,7 +535,7 @@ def redirecionamento(destino: str) -> str:
 
 
 def sitemap() -> str:
-    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]]
+    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]] + ["explorar-3d.html"]
     urls = "\n".join(f'  <url><loc>{DADOS["url"]}/{p}</loc></url>' for p in paginas)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
 
@@ -491,7 +559,10 @@ def manifesto() -> str:
 
 
 def arquivos() -> dict[str, str]:
-    saida = {"assets/data/fotos.json": dados_fotos(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
+    converter_render_3d()
+    saida = {"assets/data/fotos.json": dados_fotos(),
+             "assets/data/acabamentos.json": (RAIZ / "src" / "acabamentos.json").read_text(encoding="utf-8"),
+             "explorar-3d.html": pagina_explorar3d(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
              "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
     for a in DADOS["ambientes"]:
         saida[a["arquivo"]] = pagina_ambiente(a)

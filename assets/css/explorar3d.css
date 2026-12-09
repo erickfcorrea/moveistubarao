@@ -1,0 +1,167 @@
+/* Explorar em 3D */
+.x3d { padding: 1.5rem 1rem 3rem; max-width: 1400px; margin: 0 auto; }
+.x3d-head h1 { font-family: var(--font-display); }
+.x3d-app { position: relative; display: grid; gap: 1rem; }
+.x3d-palco {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100svh - var(--nav-h) - 2rem);
+  min-height: 360px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #e9e6e0;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(31, 45, 58, .5);
+  touch-action: none;
+}
+.x3d-app[data-estado="capa"] .x3d-palco { touch-action: auto; }
+.x3d-capa, .x3d-capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.x3d-app[data-estado="pronto"] .x3d-capa { opacity: 0; transition: opacity .6s var(--ease); pointer-events: none; }
+.x3d-entrar-wrap {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: grid; justify-items: center; gap: .4rem;
+  padding: 3rem 1rem 1.4rem;
+  background: linear-gradient(to top, rgba(20, 26, 32, .72), rgba(20, 26, 32, 0));
+}
+.x3d-entrar { min-height: 52px; padding-inline: 1.8rem; font-size: 1.05rem; }
+.x3d-aviso { margin: 0; color: #f1ede6; font-size: .85rem; }
+.x3d > noscript .x3d-aviso { color: var(--ink-soft); }
+.x3d-carga {
+  position: absolute; left: 1rem; right: 1rem; bottom: 1rem;
+  height: 34px; border-radius: 17px; overflow: hidden;
+  background: rgba(245, 246, 247, .92);
+  display: grid; place-items: center;
+}
+.x3d-carga[hidden], .x3d-erro[hidden], .x3d-dica[hidden], .x3d-barra[hidden], .x3d-dpad[hidden], .x3d-painel[hidden], .x3d-entrar-wrap[hidden] { display: none; }
+.x3d-carga-barra {
+  position: absolute; inset: 0; background: var(--wood);
+  transform: scaleX(0); transform-origin: left; transition: transform .25s linear;
+}
+.x3d-carga-txt { position: relative; font-size: .9rem; color: var(--ink); mix-blend-mode: multiply; }
+.x3d-erro {
+  position: absolute; left: 1rem; right: 1rem; top: 1rem; margin: 0;
+  padding: .7rem .9rem; border-radius: var(--radius); background: var(--surface); color: var(--ink);
+}
+.x3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+.x3d-canvas[hidden] { display: none; }
+.x3d-canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--wood); }
+
+.x3d-dica {
+  position: absolute; left: 50%; top: 1rem; margin: 0;
+  transform: translateX(-50%);
+  padding: .45rem 1rem; border-radius: 999px;
+  background: rgba(31, 45, 58, .86); color: #fff;
+  font-family: var(--font-hand); font-size: 1.05rem; white-space: nowrap;
+  pointer-events: none;
+  animation: x3d-pulso 2.2s var(--ease) infinite;
+  transition: opacity .4s var(--ease);
+}
+.x3d-dica.sai { opacity: 0; }
+@keyframes x3d-pulso { 50% { transform: translateX(-50%) translateY(-3px); } }
+
+.x3d-barra {
+  position: absolute; left: .5rem; right: .5rem; bottom: .5rem;
+  display: flex; gap: .35rem; justify-content: center; flex-wrap: wrap;
+}
+.x3d-bt {
+  min-height: 44px; min-width: 44px; padding: 0 .85rem;
+  border: 1px solid rgba(31, 45, 58, .15); border-radius: 22px;
+  background: rgba(255, 255, 255, .9); color: var(--ink);
+  font: inherit; font-size: .9rem; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+.x3d-bt[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.x3d-bt:focus-visible, .x3d-dpad button:focus-visible, .x3d-painel-alca:focus-visible { outline: 3px solid var(--wood); outline-offset: 2px; }
+.x3d-bt-ico { padding: 0; }
+
+.x3d-dpad {
+  position: absolute; right: .75rem; bottom: 4.2rem;
+  display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px);
+  grid-template-areas: ". f ." "e . d" ". t .";
+  user-select: none; -webkit-user-select: none;
+}
+.x3d-dpad button {
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, .88); color: var(--ink);
+  display: grid; place-items: center; touch-action: none; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.x3d-dpad button:active { background: var(--wood); color: #fff; }
+.x3d-dpad svg { width: 22px; height: 22px; }
+.x3d-dpad [data-mover="frente"] { grid-area: f; }
+.x3d-dpad [data-mover="esq"] { grid-area: e; }
+.x3d-dpad [data-mover="dir"] { grid-area: d; }
+.x3d-dpad [data-mover="tras"] { grid-area: t; }
+
+/* Painel */
+.x3d-painel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.x3d-painel-alca {
+  width: 100%; min-height: 48px; padding: .6rem 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0; background: none; color: var(--ink); cursor: pointer;
+  font-family: var(--font-display); font-size: 1.15rem; text-align: left;
+}
+.x3d-painel-alca::after {
+  content: ""; width: 10px; height: 10px; border: solid var(--ink-soft); border-width: 0 2px 2px 0;
+  transform: rotate(45deg); transition: transform .25s var(--ease);
+}
+.x3d-painel-alca[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.x3d-opcoes { display: none; padding: 0 1rem 1rem; }
+.x3d-painel.aberto .x3d-opcoes { display: block; }
+.x3d-grupo { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+.x3d-grupo legend { font-weight: 600; color: var(--ink); margin-bottom: .5rem; padding: 0; }
+.x3d-mdf { display: flex; flex-wrap: wrap; gap: .4rem; }
+.x3d-amostra { position: relative; width: 44px; height: 44px; cursor: pointer; }
+.x3d-amostra input, .x3d-chip input {
+  position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;
+}
+.x3d-amostra-cor {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15);
+  transition: transform .2s var(--ease);
+}
+.x3d-amostra input:checked + .x3d-amostra-cor { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); transform: scale(.92); }
+.x3d-amostra input:focus-visible + .x3d-amostra-cor, .x3d-chip input:focus-visible + span { outline: 3px solid var(--wood); outline-offset: 3px; }
+.x3d-mdf-nome { margin: .45rem 0 0; font-size: .9rem; color: var(--ink-soft); min-height: 1.3em; }
+.x3d-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.x3d-chip { position: relative; }
+.x3d-chip span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .85rem;
+  border: 1px solid var(--line); border-radius: 22px; font-size: .88rem; color: var(--ink);
+  background: var(--paper);
+}
+.x3d-chip input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+.x3d-tg { display: flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; color: var(--ink); }
+.x3d-tg[hidden] { display: none; }
+.x3d-tg input { width: 22px; height: 22px; accent-color: var(--wood); margin: 0; }
+.x3d-acoes { display: grid; gap: .6rem; }
+.x3d-acoes .btn { justify-content: center; text-align: center; }
+.x3d-acoes [hidden] { display: none; }
+
+/* Tela cheia */
+.x3d-app:fullscreen { background: var(--paper); padding: .5rem; grid-template-rows: 1fr auto; overflow: auto; }
+.x3d-app:fullscreen .x3d-palco { aspect-ratio: auto; max-height: none; height: 100%; }
+
+@media (min-width: 1000px) {
+  .x3d { padding-inline: 2rem; }
+  .x3d-app[data-estado="pronto"] { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+  .x3d-palco { aspect-ratio: 16 / 10; }
+  .x3d-painel-alca { pointer-events: none; }
+  .x3d-painel-alca::after { display: none; }
+  .x3d-opcoes { display: block; max-height: calc(100svh - var(--nav-h) - 7rem); overflow: auto; }
+  .x3d-app:fullscreen { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x3d-dica { animation: none; }
+  .x3d-carga-barra, .x3d-capa, .x3d-amostra-cor, .x3d-painel-alca::after { transition: none; }
+}
+
+/* Seletor de ambientes */
+.x3d-ambientes { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem .1rem .7rem; scrollbar-width: thin; }
+.x3d-ambientes[hidden], .x3d-chip[hidden] { display: none; }
+.x3d-ambientes .x3d-chip { flex: 0 0 auto; }
+.x3d-chip input:disabled + span { opacity: .55; }
+@media (max-width: 420px) {
+  .x3d-barra { gap: .25rem; }
+  .x3d-bt { padding: 0 .6rem; font-size: .84rem; }
+}

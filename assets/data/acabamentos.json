@@ -1,0 +1,25 @@
+{
+  "_fonte": "Nomes dos padrões conferidos nos sites oficiais (Guararapes: guararapes.com.br/produto/<slug>; Duratex: Linha Design via listagem AECweb). As cores são aproximações para a ilustração: o tom real é mostrado com a amostra física na visita.",
+  "mdf": [
+    { "id": "carvalho-nordico", "nome": "Carvalho Nórdico", "marca": "Guararapes", "tipo": "madeirado", "base": "#d2b994", "veio": "#a88a62" },
+    { "id": "carvalho-hanover", "nome": "Carvalho Hanover", "marca": "Duratex", "tipo": "madeirado", "base": "#b89470", "veio": "#7f5e40" },
+    { "id": "carvalho-malva", "nome": "Carvalho Malva", "marca": "Duratex", "tipo": "madeirado", "base": "#a88e78", "veio": "#6f5848" },
+    { "id": "nogueira-ambar", "nome": "Nogueira Âmbar", "marca": "Guararapes", "tipo": "madeirado", "base": "#a8713f", "veio": "#6e4524" },
+    { "id": "salerno", "nome": "Salerno", "marca": "Guararapes", "tipo": "madeirado", "base": "#8b6446", "veio": "#5a3d27" },
+    { "id": "nogueira-rubi", "nome": "Nogueira Rubi", "marca": "Guararapes", "tipo": "madeirado", "base": "#7a4434", "veio": "#4a2519" },
+    { "id": "branco-diamante", "nome": "Branco Diamante", "marca": "Duratex", "tipo": "unicolor", "base": "#f2f1ec" },
+    { "id": "metal-champagne", "nome": "Metal Champagne", "marca": "Guararapes", "tipo": "unicolor", "base": "#cdb892" },
+    { "id": "cinza-sagrado", "nome": "Cinza Sagrado", "marca": "Duratex", "tipo": "unicolor", "base": "#8c8a85" },
+    { "id": "alecrim", "nome": "Alecrim", "marca": "Guararapes", "tipo": "unicolor", "base": "#8d9a80" },
+    { "id": "azul-marinho", "nome": "Azul Marinho", "marca": "Guararapes", "tipo": "unicolor", "base": "#25324a" },
+    { "id": "ametista", "nome": "Ametista", "marca": "Guararapes", "tipo": "unicolor", "base": "#5e2b3a" }
+  ],
+  "puxadores": [
+    { "id": "gola", "nome": "Perfil gola em alumínio", "frase": "perfil gola em alumínio" },
+    { "id": "cava", "nome": "Cava usinada", "frase": "cava usinada no próprio MDF" },
+    { "id": "preto", "nome": "Perfil slim preto fosco", "frase": "puxador perfil slim preto fosco" },
+    { "id": "dourado", "nome": "Alça dourado escovado", "frase": "alça em dourado escovado" },
+    { "id": "inox", "nome": "Alça inox escovado", "frase": "alça em inox escovado" },
+    { "id": "push", "nome": "Sem puxador (toque)", "frase": "portas sem puxador, com sistema de toque" }
+  ]
+}

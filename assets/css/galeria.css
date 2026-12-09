@@ -239,7 +239,20 @@
   background: var(--ph, #10161c);
   transition: transform .3s var(--ease), opacity .3s;
 }
-.stories-stage img { width: 100%; height: 100%; object-fit: contain; transition: opacity .3s; }
+.stories-stage { overflow: hidden; isolation: isolate; }
+/* fundo: a própria foto desfocada, em vez de uma cor lisa */
+.stories-stage::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background: var(--bg, none) center / cover no-repeat;
+  filter: blur(28px) brightness(.55) saturate(1.15);
+  transform: scale(1.1);
+}
+.stories-stage img { position: relative; width: 100%; height: 100%; object-fit: contain; transition: opacity .3s; will-change: transform; }
+.stories.is-zoom .stories-top, .stories.is-zoom .stories-bottom { opacity: 0; pointer-events: none; }
+.stories-top, .stories-bottom { transition: opacity .2s; }
 .stories-stage img.is-entering { opacity: 0; }
 .stories-bottom {
   position: absolute;
@@ -258,3 +271,6 @@
   .stories-bars .is-active i { animation: none; transform: scaleX(1); }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+.galeria-mais { display: flex; margin: 1.25rem auto 0; }
+.galeria-mais[hidden] { display: none; }
