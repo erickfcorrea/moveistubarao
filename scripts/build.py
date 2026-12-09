@@ -578,8 +578,11 @@ def arquivos() -> dict[str, str]:
     converter_render_3d()
     saida = {"assets/data/fotos.json": dados_fotos(),
              "assets/data/acabamentos.json": (RAIZ / "src" / "acabamentos.json").read_text(encoding="utf-8"),
+             "assets/data/modulos.json": (RAIZ / "src" / "modulos.json").read_text(encoding="utf-8"),
              "explorar-3d.html": pagina_explorar3d(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
              "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
+    for modelo in sorted((RAIZ / "src" / "modelos-monte").glob("*.json")):
+        saida[f"assets/data/modelos-monte/{modelo.name}"] = modelo.read_text(encoding="utf-8")
     for a in DADOS["ambientes"]:
         saida[a["arquivo"]] = pagina_ambiente(a)
     for antigo, novo in DADOS["redirecionamentos"].items():
