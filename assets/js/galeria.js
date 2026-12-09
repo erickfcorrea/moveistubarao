@@ -166,8 +166,10 @@
       lb.querySelector('.lightbox-count').innerHTML = `<b>${index + 1}</b> / ${lista.length}`;
     } else {
       trocar(stImg, fonte(src), src.alt);
+      zoomReset();
       stStage.style.setProperty('--ph', getComputedStyle(item).getPropertyValue('--ph') || '#10161c');
-      st.querySelector('.stories-caption').textContent = `${src.alt} (${index + 1} de ${lista.length})`;
+      stStage.style.setProperty('--bg', `url("${src.currentSrc || src.src}")`);
+      st.querySelector('.stories-caption').textContent = `Foto ${index + 1} de ${lista.length}`;
       st.querySelector('.stories-title').innerHTML = `${nomeDe(item.dataset.ambiente)}<small>Feito sob medida em Tubarão</small>`;
       Array.from(bars.children).forEach((li, k) => {
         li.className = k < index ? 'is-done' : '';
@@ -255,36 +257,105 @@
     lx = null;
   }, { passive: true });
 
-  // Stories: toque nas metades, segurar pausa, deslizar para baixo fecha
-  let p0 = null;
+  // Stories: toque nas metades navega, segurar pausa, deslizar para os lados troca,
+  // deslizar para baixo fecha; pinça ou toque duplo dá zoom e, com zoom, arrastar move a foto.
+  const pts = new Map();
+  let z = { s: 1, x: 0, y: 0 };
+  let gesto = null;      // { tipo: 'nav' | 'pan' | 'pinca', ... }
+  let ultimoToque = 0;
+  let toqueTimer = 0;
+  const aplicarZoom = (anima) => {
+    stImg.style.transition = anima ? 'transform .25s var(--ease, ease)' : 'none';
+    stImg.style.transform = z.s === 1 ? '' : `translate(${z.x}px, ${z.y}px) scale(${z.s})`;
+    st.classList.toggle('is-zoom', z.s > 1);
+    st.classList.toggle('is-paused', z.s > 1 || pts.size > 0);
+  };
+  const limitar = () => {
+    const r = stStage.getBoundingClientRect();
+    const mx = (r.width * (z.s - 1)) / 2, my = (r.height * (z.s - 1)) / 2;
+    z.x = Math.max(-mx, Math.min(mx, z.x));
+    z.y = Math.max(-my, Math.min(my, z.y));
+  };
+  function zoomReset() { z = { s: 1, x: 0, y: 0 }; aplicarZoom(false); }
+  const zoomEm = (cx, cy, s) => {
+    const r = stStage.getBoundingClientRect();
+    const ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2);
+    // mantém o ponto tocado sob o dedo
+    z.x = (z.x - ox) * (s / z.s) + ox;
+    z.y = (z.y - oy) * (s / z.s) + oy;
+    z.s = s;
+    if (z.s <= 1.02) z = { s: 1, x: 0, y: 0 };
+    limitar();
+  };
+  const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const meio = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+
   stStage.addEventListener('pointerdown', (e) => {
-    p0 = { x: e.clientX, y: e.clientY, t: performance.now() };
-    st.classList.add('is-paused');
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stStage.setPointerCapture(e.pointerId);
+    clearTimeout(toqueTimer);
+    if (pts.size === 2) {
+      gesto = { tipo: 'pinca', d0: dist(), s0: z.s };
+    } else if (z.s > 1) {
+      gesto = { tipo: 'pan', x0: e.clientX - z.x, y0: e.clientY - z.y, px: e.clientX, py: e.clientY, t: performance.now() };
+    } else {
+      gesto = { tipo: 'nav', x: e.clientX, y: e.clientY, t: performance.now() };
+    }
+    aplicarZoom(false);
   });
   stStage.addEventListener('pointermove', (e) => {
-    if (!p0) return;
-    const dy = Math.max(0, e.clientY - p0.y);
-    stStage.style.transition = 'none';
-    stStage.style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 2000, .1)})`;
-    stStage.style.opacity = String(1 - Math.min(dy / 600, .5));
+    if (!pts.has(e.pointerId) || !gesto) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesto.tipo === 'pinca' && pts.size === 2) {
+      const m = meio();
+      zoomEm(m.x, m.y, Math.max(1, Math.min(4, gesto.s0 * dist() / gesto.d0)));
+      aplicarZoom(false);
+    } else if (gesto.tipo === 'pan') {
+      z.x = e.clientX - gesto.x0; z.y = e.clientY - gesto.y0; limitar(); aplicarZoom(false);
+    } else if (gesto.tipo === 'nav') {
+      const dy = Math.max(0, e.clientY - gesto.y);
+      stStage.style.transition = 'none';
+      stStage.style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 2000, .1)})`;
+      stStage.style.opacity = String(1 - Math.min(dy / 600, .5));
+    }
   }, { passive: true });
   const soltar = (e) => {
-    if (!p0) return;
-    const dx = e.clientX - p0.x;
-    const dy = e.clientY - p0.y;
-    const dt = performance.now() - p0.t;
-    p0 = null;
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    const g = gesto;
+    if (pts.size === 1 && g && g.tipo === 'pinca') {
+      // sobrou um dedo depois da pinça: continua movendo a foto
+      const [p] = [...pts.values()];
+      gesto = z.s > 1 ? { tipo: 'pan', x0: p.x - z.x, y0: p.y - z.y, px: p.x, py: p.y, t: performance.now() } : null;
+      return;
+    }
+    if (pts.size) return;
+    gesto = null;
     stStage.style.transition = '';
     stStage.style.transform = '';
     stStage.style.opacity = '';
-    if (e.type === 'pointercancel') { st.classList.remove('is-paused'); return; }
-    st.classList.remove('is-paused');
+    if (!g || e.type === 'pointercancel') { aplicarZoom(false); return; }
+    const agora = performance.now();
+    const toque = (x, y, t) => agora - t < 300 && Math.hypot(e.clientX - x, e.clientY - y) < 12;
+    const ehToque = g.tipo === 'nav' ? toque(g.x, g.y, g.t) : g.tipo === 'pan' ? toque(g.px, g.py, g.t) : false;
+    if (ehToque && agora - ultimoToque < 300) {
+      // toque duplo: aproxima no ponto tocado ou volta ao normal
+      ultimoToque = 0;
+      if (z.s > 1) z = { s: 1, x: 0, y: 0 }; else zoomEm(e.clientX, e.clientY, 2.5);
+      aplicarZoom(true);
+      return;
+    }
+    if (g.tipo !== 'nav') { aplicarZoom(false); ultimoToque = ehToque ? agora : 0; return; }
+    aplicarZoom(false);
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (dy > 90 && dy > Math.abs(dx)) { fechar(); return; }
     if (Math.abs(dx) > 50 && Math.abs(dx) > dy) { if (dx < 0) proximo(); else mostrar(index - 1); return; }
-    if (dt < 300 && Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+    if (ehToque) {
+      // espera um instante para ver se é toque duplo antes de trocar de foto
+      ultimoToque = agora;
       const r = stStage.getBoundingClientRect();
-      if (e.clientX - r.left > r.width / 2) proximo(); else mostrar(index - 1);
+      const frente = e.clientX - r.left > r.width / 2;
+      toqueTimer = setTimeout(() => { ultimoToque = 0; if (frente) proximo(); else mostrar(index - 1); }, 280);
     }
   };
   stStage.addEventListener('pointerup', soltar);

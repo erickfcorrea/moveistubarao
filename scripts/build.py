@@ -46,16 +46,34 @@ ICONE = {
 
 
 # ---------- partes ----------
+def recorte_retrato(caminho: str) -> str:
+    """Recorte central 3:5 da foto (o mesmo miolo que o object-fit: cover mostra no celular).
+    Fica muito menor que a versão de 1600px e mantém o desenho do hero alinhado à foto."""
+    origem = RAIZ / IMG / f"{caminho}.webp"
+    alvo = RAIZ / IMG / f"{caminho}-retrato.webp"
+    if not alvo.exists() or alvo.stat().st_mtime < origem.stat().st_mtime:
+        im = Image.open(origem).convert("RGB")
+        w, h = im.size
+        rw = round(h * 3 / 5)
+        x0 = (w - rw) // 2
+        im.crop((x0, 0, x0 + rw, h)).save(alvo, "WEBP", quality=80, method=6)
+    return f"{IMG}/{caminho}-retrato.webp"
+
+
 def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = False) -> str:
     """<img> responsivo com srcset 800/1600 e dimensões reais (evita a página 'pular')."""
     grande = f"{IMG}/{caminho}.webp"
     w, h = Image.open(RAIZ / grande).size
     carregar = 'fetchpriority="high"' if prioridade else ('loading="eager"' if i < 3 else 'loading="lazy"')
     # banner: no celular a foto é recortada (cover) e ampliada, então pede a versão grande
-    sizes = "(max-width: 760px) 220vw, 100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+    sizes = "100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
     cls = f' class="{classe}"' if classe else ""
-    return (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
-            f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
+    img = (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
+           f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
+    if not prioridade:
+        return img
+    # banner: no celular usa o recorte em retrato (bem mais leve que a versão grande)
+    return f'<picture><source media="(max-width: 760px)" srcset="{recorte_retrato(caminho)}">{img}</picture>'
 
 
 # ---------- módulos (cada recurso tem seu parcial HTML, CSS e JS) ----------
@@ -405,8 +423,9 @@ def pagina_inicial() -> str:
     cartoes = "\n".join(cartao_ambiente(a, i) for i, a in enumerate(DADOS["ambientes"]))
     fotos = [(f["foto"], f["alt"]) for f in h["fotos"]]
     b = f'{IMG}/{h["banner"]}'
-    preload = (f'    <link rel="preload" as="image" href="{b}.webp" imagesrcset="{b}-800.webp 800w, {b}.webp 1600w" '
-               f'imagesizes="(max-width: 760px) 220vw, 100vw" fetchpriority="high">\n') + recursos("hero", "simulador", "quiz")
+    preload = (f'    <link rel="preload" as="image" href="{recorte_retrato(h["banner"])}" media="(max-width: 760px)" fetchpriority="high">\n'
+               f'    <link rel="preload" as="image" href="{b}.webp" imagesrcset="{b}-800.webp 800w, {b}.webp 1600w" '
+               f'imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high">\n') + recursos("hero", "simulador", "quiz")
     # destaques: 3 fotos de cada ambiente, para o mosaico com filtros
     destaques = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for a in DADOS["ambientes"] for i, n in enumerate(a["fotos"][:3])]
     filtros = "\n".join(
