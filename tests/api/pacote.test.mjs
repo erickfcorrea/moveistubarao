@@ -141,3 +141,23 @@ test('catalogo_da_api_igual_ao_fonte', () => {
     JSON.parse(fs.readFileSync('src/modulos.json', 'utf8')),
   );
 });
+
+test('limpa_gravacao_parcial', async () => {
+  const gravados = [];
+  const removidos = [];
+  let n = 0;
+  const armazenar = async (caminho) => { if (++n === 2) throw new Error('falha simulada'); gravados.push(caminho); };
+  const remover = async (caminhos) => { removidos.push(...caminhos); throw new Error('limpeza falhou'); };
+  const erroOriginal = console.error;
+  console.error = () => {};
+  try {
+    await assert.rejects(
+      processarEnvio(pacote(), { ip: novoIp(), agora: Date.now(), armazenar, remover }),
+      /falha simulada/,
+    );
+  } finally {
+    console.error = erroOriginal;
+  }
+  assert.equal(gravados.length, 1);
+  assert.deepEqual(removidos, gravados);
+});

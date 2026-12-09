@@ -8,7 +8,8 @@ const naoEncontrado = () =>
 
 export async function GET(request) {
   const url = new URL(request.url);
-  const id = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+  // Sem decodificar: ids válidos são base62, e um '%' malformado apenas falha no idValido (404).
+  const id = url.pathname.split('/').filter(Boolean).pop() || '';
   const arquivo = url.searchParams.get('arquivo');
   if (!idValido(id) || (arquivo !== null && !nomeValido(arquivo))) return naoEncontrado();
 

@@ -66,7 +66,7 @@ function excedeLimiteIp(ip, agora) {
   return false;
 }
 
-export async function processarEnvio(formData, { ip, agora = Date.now(), armazenar, env = process.env }) {
+export async function processarEnvio(formData, { ip, agora = Date.now(), armazenar, remover, env = process.env }) {
   if (excedeLimiteIp(ip, agora)) return erro(429, 'Muitos envios. Tente novamente em uma hora.');
 
   const textos = {};
@@ -112,13 +112,29 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
 
   const id = novoId();
   const base = `${prefixo(env)}projetos/${id}/`;
-  for (const { nome, bytes } of conteudos) await armazenar(base + nome, bytes, contentTypeDe(nome));
-  const registro = {
-    id,
-    criadoEm: new Date(agora).toISOString(),
-    arquivos: conteudos.map((c) => c.nome),
-    projeto,
-  };
-  await armazenar(base + 'projeto.json', new TextEncoder().encode(JSON.stringify(registro)), 'application/json');
+  const gravados = [];
+  try {
+    for (const { nome, bytes } of conteudos) {
+      await armazenar(base + nome, bytes, contentTypeDe(nome));
+      gravados.push(base + nome);
+    }
+    const registro = {
+      id,
+      criadoEm: new Date(agora).toISOString(),
+      arquivos: conteudos.map((c) => c.nome),
+      projeto,
+    };
+    await armazenar(base + 'projeto.json', new TextEncoder().encode(JSON.stringify(registro)), 'application/json');
+  } catch (e) {
+    // Melhor esforço: apaga o que já foi gravado deste id; falha na limpeza só é registrada.
+    if (remover && gravados.length) {
+      try {
+        await remover(gravados);
+      } catch (falhaLimpeza) {
+        console.error('Falha ao limpar envio incompleto', falhaLimpeza);
+      }
+    }
+    throw e;
+  }
   return { status: 201, corpo: { id, url: `/projeto/${id}` } };
 }
