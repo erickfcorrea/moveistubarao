@@ -60,14 +60,32 @@
     status.setAttribute('aria-live', 'polite');
     filtravel.before(status);
     const todos = Array.from(filtravel.querySelectorAll('.gallery-item'));
+    // No celular, "Todos" mostra só a 1ª foto de cada ambiente (a home fica curta); "Ver mais" abre o resto.
+    const pequeno = window.matchMedia('(max-width: 600px)');
+    const ordem = {};
+    todos.forEach((el) => { el.dataset.ordem = ordem[el.dataset.ambiente] = (ordem[el.dataset.ambiente] ?? -1) + 1; });
+    let expandido = false;
+    let atual = 'todos';
+    const mais = document.createElement('button');
+    mais.type = 'button';
+    mais.className = 'btn btn-ghost galeria-mais';
+    filtravel.after(mais);
+    mais.addEventListener('click', () => { expandido = true; aplicar(atual); });
 
-    const aplicar = (filtro) => {
+    const aplicar = (filtro, animar = true) => {
       const antes = new Map(todos.filter((el) => !el.hidden).map((el) => [el, el.getBoundingClientRect()]));
-      todos.forEach((el) => { el.hidden = filtro !== 'todos' && el.dataset.ambiente !== filtro; });
+      atual = filtro;
+      const limitar = filtro === 'todos' && pequeno.matches && !expandido;
+      todos.forEach((el) => {
+        el.hidden = (filtro !== 'todos' && el.dataset.ambiente !== filtro) || (limitar && el.dataset.ordem !== '0');
+      });
+      const ocultas = limitar ? todos.filter((el) => el.hidden).length : 0;
+      mais.hidden = !ocultas;
+      mais.textContent = `Ver mais ${ocultas} fotos`;
       formatar(filtravel);
       const n = visiveis(filtravel).length;
       status.textContent = `${n} ${n === 1 ? 'foto' : 'fotos'} de ${filtro === 'todos' ? 'todos os ambientes' : nomeDe(filtro)}`;
-      if (reduz.matches) return;
+      if (reduz.matches || !animar) return;
       // FLIP: cada foto sai da posição antiga e desliza até a nova
       visiveis(filtravel).forEach((el, i) => {
         const novo = el.getBoundingClientRect();
@@ -87,6 +105,9 @@
         }
       });
     };
+
+    aplicar('todos', false);
+    pequeno.addEventListener('change', () => aplicar(atual, false));
 
     chips.forEach((chip) => chip.addEventListener('click', () => {
       if (chip.getAttribute('aria-pressed') === 'true') return;
