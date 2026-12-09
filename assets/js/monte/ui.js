@@ -131,7 +131,11 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       return v;
     } catch { return NaN; }
   }
-  inicioSalvo();
+  // Projeto novo (sem cômodos) começa a contar agora, sem herdar o início de um projeto antigo.
+  function reiniciarMontagem() {
+    try { localStorage.setItem(CHAVE_INICIO, String(Date.now())); } catch { /* sem armazenamento */ }
+  }
+  if (!inicial.projeto.comodos.length) reiniciarMontagem(); else inicioSalvo();
 
   // ---------- estado ----------
   const obter = () => estado;
@@ -266,6 +270,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
 
   function adicionarComodo(comodo) {
     if (estado.projeto.comodos.length >= MAX_COMODOS) return;
+    if (!estado.projeto.comodos.length) reiniciarMontagem();
     atualizar((s) => ({
       ...s,
       projeto: { ...s.projeto, comodos: [...s.projeto.comodos, comodo] },
@@ -713,7 +718,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
           const comodos = s.projeto.comodos.filter((x) => x.id !== c.id);
           return { ...s, projeto: { ...s.projeto, comodos }, comodoId: comodos[0]?.id ?? null, sel: null, avisos: [] };
         });
-        if (!estado.projeto.comodos.length) { salvar(); mostrarInicio(false); }
+        if (!estado.projeto.comodos.length) { salvar(); reiniciarMontagem(); mostrarInicio(false); }
         break;
       }
       default: break;
