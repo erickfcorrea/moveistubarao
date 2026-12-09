@@ -112,7 +112,7 @@ def MARCADORES_GLOBAIS() -> dict[str, str]:
             "INSTAGRAM_URL": C["instagram"], "TELEFONE": C["telefone"]}
 
 
-MODULOS_ES = {"explorar3d"}  # JS carregado como <script type="module"> (usa imports do Three.js)
+MODULOS_ES = {"explorar3d", "monte"}  # JS carregado como <script type="module"> (usa imports do Three.js)
 
 
 def recursos(*modulos: str) -> str:
@@ -207,6 +207,18 @@ def pagina_explorar3d() -> str:
 
     <main id="conteudo" class="pagina-3d">
 {parcial("explorar3d", AMBIENTES_3D=",".join(a for a in ORDEM_3D if (RAIZ / "assets/3d" / f"{a}.glb").exists()))}
+    </main>
+
+''' + rodape()
+
+
+def pagina_monte() -> str:
+    descricao = f'Monte o seu ambiente com as medidas da sua casa: cômodos, móveis planejados, portas, gavetas e acabamentos, e envie para a {DADOS["nome"]} orçar.'
+    extra = f'    <link rel="stylesheet" href="{versao("assets/css/explorar3d.css")}">\n' + recursos("monte")
+    return cabeca(f'Monte seu projeto - {DADOS["nome"]}', descricao, "monte-seu-projeto.html", extra) + menu() + f'''
+
+    <main id="conteudo" class="pagina-3d">
+{parcial("monte")}
     </main>
 
 ''' + rodape()
@@ -551,7 +563,7 @@ def redirecionamento(destino: str) -> str:
 
 
 def sitemap() -> str:
-    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]] + ["explorar-3d.html"]
+    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]] + ["explorar-3d.html", "monte-seu-projeto.html"]
     urls = "\n".join(f'  <url><loc>{DADOS["url"]}/{p}</loc></url>' for p in paginas)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
 
@@ -579,7 +591,7 @@ def arquivos() -> dict[str, str]:
     saida = {"assets/data/fotos.json": dados_fotos(),
              "assets/data/acabamentos.json": (RAIZ / "src" / "acabamentos.json").read_text(encoding="utf-8"),
              "assets/data/modulos.json": (RAIZ / "src" / "modulos.json").read_text(encoding="utf-8"),
-             "explorar-3d.html": pagina_explorar3d(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
+             "explorar-3d.html": pagina_explorar3d(), "monte-seu-projeto.html": pagina_monte(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
              "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
     for modelo in sorted((RAIZ / "src" / "modelos-monte").glob("*.json")):
         saida[f"assets/data/modelos-monte/{modelo.name}"] = modelo.read_text(encoding="utf-8")

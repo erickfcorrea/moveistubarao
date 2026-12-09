@@ -1,0 +1,515 @@
+// Cena 3D do "Monte seu projeto": desenha o cômodo e os móveis do modelo, seleção por toque,
+// arraste no chão (ao longo da parede ou livre em x/z), abrir/fechar frentes e renderização
+// para imagens. Renderiza só sob demanda. Não importa o Three.js: recebe THREE e as libs.
+import { criarMateriais, construirMovel, construirComodo, posicionarMovel } from './geometria.js';
+import { texturaMadeira } from './textura.js';
+
+const PASSO = 0.01; // arraste em passos de 1 cm
+const IMA = 0.05; // distância para encaixar nas pontas e nos vizinhos
+const ARRASTE_MIN = 6; // px até um toque virar arraste
+const COR_SELECAO = '#9c6b3c';
+const COR_CONFLITO = '#c0392b';
+
+const PUXADORES = {
+  gola: { cor: '#b7bbbf', metal: 0.9, rug: 0.35 },
+  cava: { cor: '#2a2018', metal: 0, rug: 0.8 },
+  preto: { cor: '#1b1b1b', metal: 0.2, rug: 0.55 },
+  dourado: { cor: '#b98d34', metal: 1, rug: 0.35 },
+  inox: { cor: '#c4c8cc', metal: 1, rug: 0.3 },
+};
+
+const arred = (v) => Math.round(v / PASSO) * PASSO;
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Posição ao longo da parede depois do arraste: encaixa nas pontas da parede e nas bordas dos
+// vizinhos (lista de {posicao, largura}) quando perto, senão arredonda a 1 cm. Fica dentro da parede.
+export function encaixarNaParede(posicao, largura, comprimento, vizinhos = []) {
+  const max = Math.max(0, comprimento - largura);
+  const alvos = [0, max];
+  for (const v of vizinhos) alvos.push(v.posicao + v.largura, v.posicao - largura);
+  let melhor = null;
+  for (const a of alvos) {
+    if (a < -1e-9 || a > max + 1e-9) continue;
+    const d = Math.abs(a - posicao);
+    if (d <= IMA && (!melhor || d < melhor.d)) melhor = { a, d };
+  }
+  const v = melhor ? melhor.a : arred(posicao);
+  return Math.round(Math.min(max, Math.max(0, v)) * 1000) / 1000;
+}
+
+export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMover = () => {} } = {}) {
+  const { OrbitControls, RoomEnvironment, catalogo, acabamentos } = libs;
+  const ac = new AbortController();
+  const on = (el, ev, fn, o) => el.addEventListener(ev, fn, { signal: ac.signal, ...o });
+  const toque = matchMedia('(pointer: coarse)').matches;
+  const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const celular = toque || innerWidth < 760;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !celular || devicePixelRatio < 2 });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, celular ? 1.5 : 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+
+  const cena = new THREE.Scene();
+  cena.background = new THREE.Color('#e9e6e0');
+  let envRT = null;
+  if (RoomEnvironment) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    cena.environment = envRT.texture;
+    cena.environmentIntensity = 0.7;
+    pmrem.dispose();
+  }
+  const sol = new THREE.DirectionalLight('#fff4e6', 1.5);
+  sol.castShadow = true;
+  sol.shadow.mapSize.set(celular ? 1024 : 2048, celular ? 1024 : 2048);
+  sol.shadow.bias = -0.0004;
+  sol.shadow.normalBias = 0.02;
+  cena.add(sol, sol.target, new THREE.HemisphereLight('#ffffff', '#b9a58c', 0.4));
+
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 120);
+  const controles = new OrbitControls(camera, canvas);
+  controles.enableDamping = !reduzMov;
+  controles.dampingFactor = 0.08;
+  controles.maxPolarAngle = Math.PI * 0.495;
+  controles.minDistance = 0.8;
+  controles.screenSpacePanning = false;
+
+  // ---------- materiais por acabamento ----------
+  const base = criarMateriais(THREE);
+  const matsMDF = new Map();
+  const matsPux = new Map();
+  const texturas = [];
+  const mdfPorId = new Map((acabamentos?.mdf ?? []).map((m) => [m.id, m]));
+
+  function materialMDF(id) {
+    if (matsMDF.has(id)) return matsMDF.get(id);
+    const info = mdfPorId.get(id);
+    const m = base.MDF.clone();
+    if (info?.tipo === 'madeirado' && info.veio) {
+      const t = texturaMadeira(THREE, info.base, info.veio, 7 + id.length * 131);
+      texturas.push(t);
+      m.map = t;
+      m.color.set('#ffffff');
+    } else if (info) {
+      m.color.set(info.base);
+    }
+    matsMDF.set(id, m);
+    return m;
+  }
+  function materialPuxador(id) {
+    if (matsPux.has(id)) return matsPux.get(id);
+    const cfg = PUXADORES[id] ?? PUXADORES.gola;
+    const m = base.Puxador.clone();
+    m.color.set(cfg.cor);
+    m.metalness = cfg.metal;
+    m.roughness = cfg.rug;
+    // O puxador fica rente à face da frente: sem isso as faces brigam (z-fighting)
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -2;
+    m.polygonOffsetUnits = -4;
+    matsPux.set(id, m);
+    return m;
+  }
+
+  // ---------- estado da cena ----------
+  let comodoAtual = null;
+  let grupoComodo = null;
+  let chaveComodo = '';
+  const grupos = new Map(); // id do móvel -> { json, g, movel, pecas: [] }
+  let selecionado = null;
+  let conflitos = new Set();
+  const realce = new THREE.Box3Helper(new THREE.Box3(), COR_SELECAO);
+  realce.visible = false;
+  cena.add(realce);
+
+  let quadro = 0;
+  let ativo = true;
+  let sombraSuja = true;
+  let ultimo = 0;
+  const pedir = () => { if (!quadro && ativo) quadro = requestAnimationFrame(desenharQuadro); };
+  controles.addEventListener('change', pedir);
+
+  function descartarObjeto(o) {
+    o.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
+  }
+
+  function registrarPecas(g) {
+    const pecas = [];
+    g.traverse((o) => {
+      if (/^porta_\d+$/.test(o.name)) {
+        const abre = o.userData.abre ?? 'esquerda';
+        const ang = THREE.MathUtils.degToRad(Number(o.userData.angulo) || 95);
+        // esquerda gira para -Y, direita para +Y; basculante "cima" gira -X e "baixo" +X (abre para +Z)
+        const eixo = abre === 'cima' || abre === 'baixo' ? 'x' : 'y';
+        const delta = abre === 'direita' || abre === 'baixo' ? ang : -ang;
+        pecas.push({ o, tipo: 'porta', eixo, delta, rot0: o.rotation[eixo], t: 0, para: 0 });
+      } else if (/^gaveta_\d+$/.test(o.name)) {
+        pecas.push({ o, tipo: 'gaveta', curso: Number(o.userData.curso) || 0.4, z0: o.position.z, t: 0, para: 0 });
+      }
+    });
+    pecas.forEach((p) => { p.o.userData.peca = p; });
+    return pecas;
+  }
+
+  function montarMovel(movel) {
+    const g = construirMovel(THREE, movel, base, catalogo);
+    const mdf = materialMDF(movel.mdf);
+    const pux = materialPuxador(movel.puxador);
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (o.material === base.MDF) o.material = mdf;
+      else if (o.material === base.Puxador) o.material = pux;
+    });
+    posicionarMovel(g, movel, comodoAtual);
+    return { g, pecas: registrarPecas(g) };
+  }
+
+  function enquadrar() {
+    const { largura: L, profundidade: P, altura: H } = comodoAtual;
+    const ext = Math.max(L, P);
+    sol.position.set(L * 0.7, H + ext * 1.2, P + ext * 0.8);
+    sol.target.position.set(L / 2, 0, P / 2);
+    const e = ext * 0.75 + 0.5;
+    Object.assign(sol.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: 0.1, far: ext * 5 + 10 });
+    sol.shadow.camera.updateProjectionMatrix();
+    controles.maxDistance = ext * 3 + 4;
+  }
+
+  function posicaoVista(nome, aspecto = camera.aspect) {
+    const { largura: L, profundidade: P, altura: H } = comodoAtual;
+    const alvo = new THREE.Vector3(L / 2, Math.min(H, 2.4) * 0.42, P / 2);
+    const fovV = THREE.MathUtils.degToRad(camera.fov);
+    // distância para caber a largura (ou a altura) na tela
+    const caber = (lado, alto) => Math.max(lado / (2 * Math.tan(fovV / 2) * aspecto), alto / (2 * Math.tan(fovV / 2))) * 1.15;
+    if (nome === 'cima') {
+      const d = caber(L, P) + H;
+      return { pos: new THREE.Vector3(L / 2, d, P / 2 + 0.01), alvo: new THREE.Vector3(L / 2, 0, P / 2) };
+    }
+    if (nome === 'frente') {
+      const d = caber(L, H) + 0.3;
+      return { pos: new THREE.Vector3(L / 2, Math.min(H, 2.4) * 0.6, P + d * 0.9), alvo };
+    }
+    const d = caber(Math.hypot(L, P), Math.hypot(L, P) * 0.7) + 0.4;
+    return { pos: new THREE.Vector3(L / 2 + d * 0.45, d * 0.6, P / 2 + d * 0.66), alvo: new THREE.Vector3(L / 2, 0.6, P / 2) };
+  }
+
+  const tween = { ativo: false };
+  function vista(nome) {
+    if (!comodoAtual) return;
+    const { pos, alvo } = posicaoVista(nome);
+    Object.assign(tween, { ativo: true, t: 0, dur: reduzMov ? 0.001 : 0.8, p0: camera.position.clone(), p1: pos, a0: controles.target.clone(), a1: alvo });
+    pedir();
+  }
+
+  function atualizarRealce() {
+    const item = selecionado && grupos.get(selecionado);
+    if (!item) { realce.visible = false; return; }
+    item.g.updateMatrixWorld(true);
+    realce.box.setFromObject(item.g);
+    realce.box.expandByScalar(0.01);
+    realce.material.color.set(conflitos.has(selecionado) ? COR_CONFLITO : COR_SELECAO);
+    realce.visible = true;
+  }
+
+  function desenhar(projeto, comodoId) {
+    const comodo = projeto.comodos.find((c) => c.id === comodoId) ?? projeto.comodos[0];
+    if (!comodo) return;
+    const trocouComodo = !comodoAtual || comodoAtual.id !== comodo.id;
+    comodoAtual = comodo;
+    const chave = JSON.stringify([comodo.id, comodo.largura, comodo.profundidade, comodo.altura, comodo.obstaculos]);
+    if (chave !== chaveComodo) {
+      if (grupoComodo) { cena.remove(grupoComodo); descartarObjeto(grupoComodo); }
+      grupoComodo = construirComodo(THREE, comodo, base);
+      grupoComodo.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = o.name.startsWith('obstaculo'); } });
+      cena.add(grupoComodo);
+      const mudouTamanho = !chaveComodo || trocouComodo;
+      chaveComodo = chave;
+      enquadrar();
+      // as posições dos móveis dependem das medidas do cômodo
+      grupos.forEach((it) => { cena.remove(it.g); descartarObjeto(it.g); });
+      grupos.clear();
+      if (mudouTamanho) {
+        const { pos, alvo } = posicaoVista('perspectiva');
+        camera.position.copy(pos);
+        controles.target.copy(alvo);
+        controles.update();
+      }
+    }
+    // Reconstrói só os móveis que mudaram
+    const vivos = new Set();
+    for (const m of comodo.moveis) {
+      vivos.add(m.id);
+      const json = JSON.stringify(m);
+      const atual = grupos.get(m.id);
+      if (atual && atual.json === json) continue;
+      if (atual) { cena.remove(atual.g); descartarObjeto(atual.g); }
+      const { g, pecas } = montarMovel(m);
+      cena.add(g);
+      grupos.set(m.id, { json, g, pecas, movel: m });
+    }
+    for (const [id, it] of grupos) {
+      if (!vivos.has(id)) { cena.remove(it.g); descartarObjeto(it.g); grupos.delete(id); }
+    }
+    if (selecionado && !grupos.has(selecionado)) selecionado = null;
+    atualizarRealce();
+    sombraSuja = true;
+    pedir();
+  }
+
+  function definirConflitos(ids) {
+    conflitos = new Set(ids);
+    atualizarRealce();
+    pedir();
+  }
+
+  function selecionar(id) {
+    selecionado = id && grupos.has(id) ? id : null;
+    atualizarRealce();
+    pedir();
+  }
+
+  function alternarPortas(id) {
+    const lista = id ? [grupos.get(id)].filter(Boolean) : [...grupos.values()];
+    const pecas = lista.flatMap((it) => it.pecas);
+    const abrir = !pecas.some((p) => p.para === 1);
+    pecas.forEach((p) => { p.para = abrir ? 1 : 0; });
+    pedir();
+    return abrir;
+  }
+
+  function aplicarPeca(p) {
+    const k = easeInOut(p.t);
+    if (p.tipo === 'porta') p.o.rotation[p.eixo] = p.rot0 + p.delta * k;
+    else p.o.position.z = p.z0 + p.curso * k;
+  }
+
+  function desenharQuadro(agora) {
+    quadro = 0;
+    const dt = Math.min(0.05, ultimo ? (agora - ultimo) / 1000 : 0.016);
+    ultimo = agora;
+    let continuar = false;
+    for (const it of grupos.values()) {
+      for (const p of it.pecas) {
+        if (p.t === p.para) continue;
+        const passo = dt / (reduzMov ? 0.001 : (p.tipo === 'porta' ? 0.6 : 0.45));
+        p.t = p.para > p.t ? Math.min(p.para, p.t + passo) : Math.max(p.para, p.t - passo);
+        aplicarPeca(p);
+        sombraSuja = true;
+        continuar = true;
+      }
+    }
+    if (tween.ativo) {
+      tween.t = Math.min(1, tween.t + dt / tween.dur);
+      const k = easeInOut(tween.t);
+      camera.position.lerpVectors(tween.p0, tween.p1, k);
+      controles.target.lerpVectors(tween.a0, tween.a1, k);
+      if (tween.t >= 1) tween.ativo = false;
+      continuar = true;
+    }
+    if (controles.update()) continuar = true;
+    if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
+    renderer.render(cena, camera);
+    if (continuar) pedir(); else ultimo = 0;
+  }
+
+  // ---------- tamanho ----------
+  const palco = canvas.parentElement;
+  function redimensionar() {
+    const w = palco.clientWidth;
+    const h = palco.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 0.8 ? 62 : 50;
+    camera.updateProjectionMatrix();
+    pedir();
+  }
+  const ro = new ResizeObserver(redimensionar);
+  ro.observe(palco);
+  on(document, 'visibilitychange', () => {
+    ativo = !document.hidden;
+    if (ativo) pedir(); else if (quadro) { cancelAnimationFrame(quadro); quadro = 0; }
+  });
+
+  // ---------- toque, seleção e arraste ----------
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function raio(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return ray;
+  }
+  function acertar(e) {
+    const alvos = [...grupos.values()].map((it) => it.g);
+    const hit = raio(e).intersectObjects(alvos, true)[0];
+    if (!hit) return null;
+    let o = hit.object;
+    let peca = null;
+    while (o && !o.userData.movelId) {
+      if (!peca && o.userData.peca) peca = o.userData.peca;
+      o = o.parent;
+    }
+    return o ? { id: o.userData.movelId, peca, ponto: hit.point } : null;
+  }
+
+  let ini = null;
+  let arraste = null;
+  const plano = new THREE.Plane();
+  const ponto = new THREE.Vector3();
+
+  function novaPosicao(e) {
+    if (!raio(e).ray.intersectPlane(plano, ponto)) return null;
+    const { movel } = arraste;
+    const dx = ponto.x - arraste.p0.x;
+    const dz = ponto.z - arraste.p0.z;
+    if (movel.parede === null || movel.parede === undefined) {
+      const girado = movel.rotacao === 90 || movel.rotacao === 270;
+      const lx = girado ? movel.profundidade : movel.largura;
+      const lz = girado ? movel.largura : movel.profundidade;
+      const lim = (v, max) => Math.round(Math.min(Math.max(0, max), Math.max(0, arred(v))) * 1000) / 1000;
+      return { x: lim(movel.x + dx, comodoAtual.largura - lx), z: lim(movel.z + dz, comodoAtual.profundidade - lz) };
+    }
+    const aoLongo = movel.parede % 2 === 0 ? dx : dz;
+    const comprimento = movel.parede % 2 === 0 ? comodoAtual.largura : comodoAtual.profundidade;
+    const vizinhos = comodoAtual.moveis.filter((m) => m.id !== movel.id && m.parede === movel.parede
+      && m.elevacao < movel.elevacao + movel.altura && movel.elevacao < m.elevacao + m.altura);
+    return { parede: movel.parede, posicao: encaixarNaParede(movel.posicao + aoLongo, movel.largura, comprimento, vizinhos) };
+  }
+
+  on(canvas, 'pointerdown', (e) => {
+    if (ini) return;
+    ini = { x: e.clientX, y: e.clientY, id: e.pointerId, moveu: false, hit: acertar(e) };
+    // Arraste só no móvel já selecionado: o resto do gesto gira a câmera
+    if (ini.hit && ini.hit.id === selecionado) {
+      const it = grupos.get(selecionado);
+      plano.set(new THREE.Vector3(0, 1, 0), -ini.hit.ponto.y);
+      arraste = { movel: it.movel, g: it.g, p0: ini.hit.ponto.clone(), nova: null };
+      controles.enabled = false;
+      canvas.setPointerCapture(e.pointerId);
+    }
+  });
+  on(canvas, 'pointermove', (e) => {
+    if (!ini || e.pointerId !== ini.id) return;
+    if (!ini.moveu && Math.hypot(e.clientX - ini.x, e.clientY - ini.y) > ARRASTE_MIN) ini.moveu = true;
+    if (!arraste || !ini.moveu) return;
+    const nova = novaPosicao(e);
+    if (!nova) return;
+    arraste.nova = nova;
+    posicionarMovel(arraste.g, { ...arraste.movel, ...nova }, comodoAtual);
+    atualizarRealce();
+    sombraSuja = true;
+    pedir();
+  });
+  const soltar = (e) => {
+    if (!ini || e.pointerId !== ini.id) return;
+    const { hit, moveu } = ini;
+    ini = null;
+    controles.enabled = true;
+    if (arraste) {
+      const { movel, nova } = arraste;
+      arraste = null;
+      if (moveu && nova) { aoMover(movel.id, nova); return; }
+    }
+    if (moveu || e.type === 'pointercancel') return;
+    if (!hit) { if (selecionado) aoSelecionar(null); return; }
+    if (hit.peca) {
+      hit.peca.para = hit.peca.para ? 0 : 1;
+      pedir();
+    }
+    if (hit.id !== selecionado) aoSelecionar(hit.id);
+  };
+  on(canvas, 'pointerup', soltar);
+  on(canvas, 'pointercancel', soltar);
+
+  // ---------- imagens ----------
+  function paraBlob(tipo, qualidade) {
+    return new Promise((ok, falha) => canvas.toBlob((b) => (b ? ok(b) : falha(new Error('Falha ao gerar a imagem.'))), tipo, qualidade));
+  }
+
+  function fotoAtual() {
+    renderer.render(cena, camera);
+    // toBlob copia o quadro na hora da chamada, ainda no mesmo ciclo do render
+    return paraBlob('image/png');
+  }
+
+  async function renderizarPara(largura, altura, nomeVista = 'perspectiva', { portasFechadas = true } = {}) {
+    if (!comodoAtual) throw new Error('Nenhum cômodo para renderizar.');
+    const salvo = [];
+    if (portasFechadas) {
+      for (const it of grupos.values()) {
+        for (const p of it.pecas) {
+          salvo.push([p, p.t, p.para]);
+          p.t = 0; p.para = 0;
+          aplicarPeca(p);
+        }
+      }
+    }
+    const realceVisivel = realce.visible;
+    realce.visible = false;
+    const pr = renderer.getPixelRatio();
+    const aspecto = largura / altura;
+    let cam;
+    if (nomeVista === 'cima') {
+      const { largura: L, profundidade: P } = comodoAtual;
+      const m = 0.4;
+      let w = L + 2 * m;
+      let h = P + 2 * m;
+      if (w / h > aspecto) h = w / aspecto; else w = h * aspecto;
+      cam = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.1, 100);
+      cam.position.set(L / 2, comodoAtual.altura + 5, P / 2);
+      cam.up.set(0, 0, -1);
+      cam.lookAt(L / 2, 0, P / 2);
+    } else {
+      cam = new THREE.PerspectiveCamera(50, aspecto, 0.05, 120);
+      const { pos, alvo } = posicaoVista(nomeVista, aspecto);
+      cam.position.copy(pos);
+      cam.lookAt(alvo);
+    }
+    renderer.shadowMap.needsUpdate = true;
+    renderer.setPixelRatio(1);
+    renderer.setSize(largura, altura, false);
+    renderer.render(cena, cam);
+    const blob = paraBlob('image/jpeg', 0.88);
+    // devolve a tela ao estado de antes no mesmo ciclo (o usuário não vê a troca)
+    renderer.setPixelRatio(pr);
+    realce.visible = realceVisivel;
+    salvo.forEach(([p, t, para]) => { p.t = t; p.para = para; aplicarPeca(p); });
+    sombraSuja = true;
+    redimensionar();
+    renderer.render(cena, camera);
+    return blob;
+  }
+
+  function destruir() {
+    ativo = false;
+    if (quadro) cancelAnimationFrame(quadro);
+    ro.disconnect();
+    ac.abort();
+    controles.dispose();
+    cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    [...matsMDF.values(), ...matsPux.values(), ...Object.values(base)].forEach((m) => m.dispose());
+    texturas.forEach((t) => t.dispose());
+    if (envRT) envRT.dispose();
+    renderer.dispose();
+  }
+
+  // Ponto da tela (clientX/Y) no centro da frente do móvel, na câmera atual (usado em testes e dicas).
+  function pontoNaTela(id) {
+    const it = grupos.get(id);
+    if (!it) return null;
+    const { largura, altura, profundidade } = it.movel;
+    const p = new THREE.Vector3(largura / 2, altura / 2, profundidade).applyMatrix4(it.g.matrixWorld).project(camera);
+    const r = canvas.getBoundingClientRect();
+    return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height };
+  }
+
+  redimensionar();
+  return { desenhar, selecionar, vista, alternarPortas, renderizarPara, fotoAtual, destruir, definirConflitos, pontoNaTela };
+}

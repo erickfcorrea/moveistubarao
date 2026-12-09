@@ -1,0 +1,82 @@
+        <section class="mt" aria-labelledby="mt-h1" data-whatsapp="{{WHATSAPP_NUMERO}}">
+            <div class="mt-inicio" data-inicio>
+                <nav class="x3d-modos" aria-label="Modos do 3D">
+                    <a href="explorar-3d.html">Ambientes prontos</a>
+                    <a href="monte-seu-projeto.html" aria-current="page">Criar do meu jeito</a>
+                </nav>
+                <header class="section-head mt-head">
+                    <h1 id="mt-h1">Monte o seu ambiente</h1>
+                    <p>Com as medidas da sua casa: escolha um ponto de partida, coloque os móveis e mande para a gente orçar.</p>
+                </header>
+                <p class="mt-aviso-inicio" role="alert" data-aviso hidden></p>
+                <div class="mt-partidas">
+                    <form class="mt-cartao mt-vazio" data-form-vazio novalidate>
+                        <h2>Cômodo vazio</h2>
+                        <p>Informe as medidas internas, de parede a parede.</p>
+                        <div class="mt-campo">
+                            <label for="mt-novo-nome">Nome do cômodo</label>
+                            <input id="mt-novo-nome" name="nome" type="text" maxlength="60" value="Cômodo" autocomplete="off">
+                        </div>
+                        <div class="mt-grade mt-grade-3">
+                            <div class="mt-campo">
+                                <label for="mt-novo-largura">Largura <span class="mt-faixa">m</span></label>
+                                <input id="mt-novo-largura" name="largura" type="text" inputmode="decimal" value="3,00" autocomplete="off" required>
+                            </div>
+                            <div class="mt-campo">
+                                <label for="mt-novo-prof">Profundidade <span class="mt-faixa">m</span></label>
+                                <input id="mt-novo-prof" name="profundidade" type="text" inputmode="decimal" value="3,00" autocomplete="off" required>
+                            </div>
+                            <div class="mt-campo">
+                                <label for="mt-novo-alt">Pé-direito <span class="mt-faixa">m</span></label>
+                                <input id="mt-novo-alt" name="altura" type="text" inputmode="decimal" value="2,70" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Começar com estas medidas</button>
+                    </form>
+                    <div class="mt-modelos">
+                        <h2>Ou parta de um modelo</h2>
+                        <button type="button" class="mt-cartao mt-modelo" data-modelo="cozinha">
+                            <span class="mt-modelo-nome">Cozinha linear</span>
+                            <span class="mt-modelo-txt">Torre, balcões e aéreos numa parede de 3,20 m</span>
+                        </button>
+                        <button type="button" class="mt-cartao mt-modelo" data-modelo="quarto">
+                            <span class="mt-modelo-nome">Quarto</span>
+                            <span class="mt-modelo-txt">Guarda-roupa e painel de cabeceira, 3,50 × 3,00 m</span>
+                        </button>
+                        <button type="button" class="mt-cartao mt-modelo" data-modelo="lavanderia">
+                            <span class="mt-modelo-nome">Lavanderia</span>
+                            <span class="mt-modelo-txt">Torre, balcão e aéreo em 2,00 × 1,60 m</span>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline mt-voltar" data-voltar hidden>Voltar ao projeto</button>
+            </div>
+            <div class="mt-editor" data-editor hidden>
+                <div class="mt-palco">
+                    <canvas class="mt-canvas" role="img" aria-label="Cômodo em 3D. Toque num móvel para editar; as mesmas opções estão no painel."></canvas>
+                    <div class="mt-carga" data-carga hidden><span>Montando o cômodo…</span></div>
+                    <div class="mt-erro-cena" role="alert" data-erro-cena hidden>
+                        <p>Não foi possível abrir o 3D neste aparelho. A planta e a lista continuam funcionando no painel.</p>
+                        <button type="button" class="btn btn-outline" data-tentar>Tentar de novo</button>
+                    </div>
+                    <div class="mt-barra" role="toolbar" aria-label="Câmera">
+                        <button type="button" class="x3d-bt" data-vista="frente" aria-pressed="false">Frente</button>
+                        <button type="button" class="x3d-bt" data-vista="cima" aria-pressed="false">De cima</button>
+                        <button type="button" class="x3d-bt" data-vista="perspectiva" aria-pressed="true">3/4</button>
+                        <button type="button" class="x3d-bt" data-portas>Abrir portas</button>
+                    </div>
+                </div>
+                <div class="mt-painel">
+                    <div class="mt-comodos" data-comodos></div>
+                    <div class="mt-conteudo" id="mt-conteudo" role="tabpanel" tabindex="-1" data-conteudo></div>
+                    <div class="mt-abas" role="tablist" aria-label="Painel" data-abas>
+                        <button type="button" role="tab" id="mt-aba-comodo" aria-controls="mt-conteudo" aria-selected="false" data-aba="comodo">Cômodo</button>
+                        <button type="button" role="tab" id="mt-aba-moveis" aria-controls="mt-conteudo" aria-selected="true" data-aba="moveis">Móveis</button>
+                        <button type="button" role="tab" id="mt-aba-editar" aria-controls="mt-conteudo" aria-selected="false" data-aba="editar">Editar</button>
+                        <button type="button" role="tab" id="mt-aba-planta" aria-controls="mt-conteudo" aria-selected="false" data-aba="planta">Planta</button>
+                        <button type="button" role="tab" id="mt-aba-enviar" aria-controls="mt-conteudo" aria-selected="false" data-aba="enviar">Enviar</button>
+                    </div>
+                </div>
+            </div>
+            <noscript><p class="mt-dica">O editor precisa de JavaScript ativado.</p></noscript>
+        </section>
