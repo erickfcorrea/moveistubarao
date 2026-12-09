@@ -15,12 +15,13 @@
     <meta property="og:url" content="https://moveistubarao.vercel.app/">
     <meta property="og:image" content="https://moveistubarao.vercel.app/assets/img/marca/og.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/png" href="assets/img/marca/favicon.png">
-    <link rel="apple-touch-icon" href="assets/img/marca/favicon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&amp;family=Itim&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/site.css?v=50db659218">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/marca/icone-192.png">
+    <link rel="apple-touch-icon" href="assets/img/marca/icone-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/site.css?v=a6f01e7123">
+    <link rel="preload" as="image" href="assets/img/cozinhas/16.webp" imagesrcset="assets/img/cozinhas/16-800.webp 800w, assets/img/cozinhas/16.webp 1600w" imagesizes="100vw" fetchpriority="high">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FurnitureStore", "name": "Móveis Planejados Tubarão", "description": "Móveis planejados sob medida em Tubarão - SC: cozinhas, quartos, salas, banheiros, escritórios e ambientes comerciais.", "url": "https://moveistubarao.vercel.app/", "image": "https://moveistubarao.vercel.app/assets/img/marca/og.jpg", "logo": "https://moveistubarao.vercel.app/assets/img/marca/logo.png", "telephone": "+5548984430815", "email": "tubarão_moveis@hotmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Rua Antônia Goulart Pereira, 4241 - São Martinho", "addressLocality": "Tubarão", "addressRegion": "SC", "postalCode": "88708-736", "addressCountry": "BR"}, "geo": {"@type": "GeoCoordinates", "latitude": -28.446704, "longitude": -49.0256874}, "areaServed": "Tubarão e região, SC", "hasMap": "https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z", "sameAs": ["https://www.instagram.com/moveisplanejadostubarao/", "https://www.facebook.com/MoveisTubarao"]}</script>
 </head>
 <body>
@@ -55,32 +56,71 @@
         </div>
     </header>
 
-    <nav class="rooms" aria-label="Ambientes">
-        <ul class="rooms-list">
-            <li><a href="cozinhas.html">Cozinhas</a></li>
-            <li><a href="quartos.html">Quartos</a></li>
-            <li><a href="sala.html">Salas</a></li>
-            <li><a href="banheiros.html">Banheiros</a></li>
-            <li><a href="escritorio.html">Escritórios</a></li>
-            <li><a href="comercial.html">Comerciais</a></li>
-        </ul>
-    </nav>
+    <main id="conteudo">
+        <section class="rooms" aria-labelledby="ambientes-titulo">
+            <header class="section-head">
+                <h2 id="ambientes-titulo">Ambientes</h2>
+                <p>Escolha um ambiente para ver os projetos que já entregamos.</p>
+            </header>
+            <ul class="room-cards">
+                <li>
+                    <a class="room-card" href="cozinhas.html" style="--ph:#74675c">
+                        <img src="assets/img/cozinhas/4.webp" srcset="assets/img/cozinhas/4-800.webp 800w, assets/img/cozinhas/4.webp 360w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="360" height="270" alt="" loading="eager" decoding="async">
+                        <span class="room-card-text"><span class="room-card-name">Cozinhas</span><span class="room-card-count">21 fotos</span></span>
+                    </a>
+                </li>
+                <li>
+                    <a class="room-card" href="quartos.html" style="--ph:#827a71">
+                        <img src="assets/img/quartos/1.webp" srcset="assets/img/quartos/1-800.webp 800w, assets/img/quartos/1.webp 493w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="493" height="391" alt="" loading="eager" decoding="async">
+                        <span class="room-card-text"><span class="room-card-name">Quartos</span><span class="room-card-count">31 fotos</span></span>
+                    </a>
+                </li>
+                <li>
+                    <a class="room-card" href="sala.html" style="--ph:#81746c">
+                        <img src="assets/img/salas/4.webp" srcset="assets/img/salas/4-800.webp 800w, assets/img/salas/4.webp 784w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="784" height="702" alt="" loading="eager" decoding="async">
+                        <span class="room-card-text"><span class="room-card-name">Salas</span><span class="room-card-count">24 fotos</span></span>
+                    </a>
+                </li>
+                <li>
+                    <a class="room-card" href="banheiros.html" style="--ph:#76684d">
+                        <img src="assets/img/banheiros/1.webp" srcset="assets/img/banheiros/1-800.webp 800w, assets/img/banheiros/1.webp 898w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="898" height="704" alt="" loading="lazy" decoding="async">
+                        <span class="room-card-text"><span class="room-card-name">Banheiros</span><span class="room-card-count">18 fotos</span></span>
+                    </a>
+                </li>
+                <li>
+                    <a class="room-card" href="escritorio.html" style="--ph:#827b75">
+                        <img src="assets/img/escritorios/1.webp" srcset="assets/img/escritorios/1-800.webp 800w, assets/img/escritorios/1.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="" loading="lazy" decoding="async">
+                        <span class="room-card-text"><span class="room-card-name">Escritórios</span><span class="room-card-count">5 fotos</span></span>
+                    </a>
+                </li>
+                <li>
+                    <a class="room-card" href="comercial.html" style="--ph:#856c59">
+                        <img src="assets/img/comerciais/1.webp" srcset="assets/img/comerciais/1-800.webp 800w, assets/img/comerciais/1.webp 533w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="533" height="794" alt="" loading="lazy" decoding="async">
+                        <span class="room-card-text"><span class="room-card-name">Comerciais</span><span class="room-card-count">5 fotos</span></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
 
-    <main class="gallery-section" id="conteudo">
-        <div class="gallery-container">
-            <button class="gallery-item" type="button" aria-label="Ampliar foto 1: Cozinha planejada com iluminação embutida">
+        <section class="gallery-section" aria-labelledby="destaques-titulo">
+            <header class="section-head">
+                <h2 id="destaques-titulo">Projetos em destaque</h2>
+            </header>
+            <div class="gallery-container">
+            <button class="gallery-item" type="button" style="--ph:#79624a" aria-label="Ampliar foto 1: Cozinha planejada com iluminação embutida">
                 <img src="assets/img/cozinhas/22.webp" srcset="assets/img/cozinhas/22-800.webp 800w, assets/img/cozinhas/22.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Cozinha planejada com iluminação embutida" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" aria-label="Ampliar foto 2: Quarto planejado com penteadeira iluminada">
+            <button class="gallery-item" type="button" style="--ph:#897462" aria-label="Ampliar foto 2: Quarto planejado com penteadeira iluminada">
                 <img src="assets/img/quartos/23.webp" srcset="assets/img/quartos/23-800.webp 800w, assets/img/quartos/23.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1600" height="1200" alt="Quarto planejado com penteadeira iluminada" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" aria-label="Ampliar foto 3: Banheiro planejado com bancada e espelho iluminado">
+            <button class="gallery-item" type="button" style="--ph:#72625b" aria-label="Ampliar foto 3: Banheiro planejado com bancada e espelho iluminado">
                 <img src="assets/img/banheiros/11.webp" srcset="assets/img/banheiros/11-800.webp 800w, assets/img/banheiros/11.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Banheiro planejado com bancada e espelho iluminado" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" aria-label="Ampliar foto 4: Cozinha planejada em tons claros">
+            <button class="gallery-item" type="button" style="--ph:#88766e" aria-label="Ampliar foto 4: Cozinha planejada em tons claros">
                 <img src="assets/img/cozinhas/5.webp" srcset="assets/img/cozinhas/5-800.webp 800w, assets/img/cozinhas/5.webp 912w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="912" height="708" alt="Cozinha planejada em tons claros" loading="lazy" decoding="async">
             </button>
-        </div>
+            </div>
+        </section>
     </main>
 
     <section class="quote" id="orcamento" aria-labelledby="orcamento-titulo">
@@ -93,7 +133,7 @@
             <form class="quote-form" data-whatsapp="5548984430815" novalidate>
                 <div class="field">
                     <label for="f-nome">Seu nome</label>
-                    <input id="f-nome" name="nome" autocomplete="name" required>
+                    <input id="f-nome" type="text" name="nome" autocomplete="name" required>
                     <p class="field-error" id="f-nome-erro" role="alert" hidden>Informe seu nome.</p>
                 </div>
                 <div class="field">
@@ -110,7 +150,7 @@
                 </div>
                 <div class="field">
                     <label for="f-cidade">Cidade e bairro <span class="optional">(opcional)</span></label>
-                    <input id="f-cidade" name="cidade" autocomplete="address-level2">
+                    <input id="f-cidade" type="text" name="cidade" autocomplete="address-level2">
                 </div>
                 <div class="field field-wide">
                     <label for="f-mensagem">O que você imagina? <span class="optional">(opcional)</span></label>
@@ -149,8 +189,7 @@
 
     <a class="whatsapp-float" href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
 
-    <script src="assets/js/site.js?v=f4f1f70917" defer></script>
-    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script src="assets/js/site.js?v=d628076ebc" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

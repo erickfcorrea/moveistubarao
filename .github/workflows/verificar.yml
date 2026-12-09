@@ -30,3 +30,19 @@ jobs:
           print('\n'.join(falhas) or 'Tudo certo')
           sys.exit(1 if falhas else 0)
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: HTML válido
+        run: npx --yes html-validate@9 *.html
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lighthouse (index, cozinhas, quartos)
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true

@@ -1,4 +1,24 @@
 /* Móveis Planejados Tubarão — estilos compartilhados */
+
+/* Fontes servidas pelo próprio site (licença SIL OFL) — sem depender do Google Fonts */
+@font-face {
+  font-family: 'Bona Nova SC';
+  src: url('../fonts/bona-nova-sc-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bona Nova SC';
+  src: url('../fonts/bona-nova-sc-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Itim';
+  src: url('../fonts/itim-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   --ink: #1f2d3a;
   --ink-soft: #4b5a68;
@@ -217,12 +237,82 @@ a { color: inherit; }
   to { transform: scale(1); }
 }
 
+/* ---------- Títulos de seção ---------- */
+.section-head { text-align: center; margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+.section-head h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; }
+.section-head h2::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: .9rem auto 0;
+  background: var(--wood);
+}
+.section-head p { font-family: var(--font-hand); color: var(--ink-soft); margin-top: .9rem; font-size: 1.1rem; }
+
 /* ---------- Ambientes (home) ---------- */
 .rooms {
   max-width: 1320px;
   margin: 0 auto;
   padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 2.5rem) 0;
 }
+.room-cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.75rem, 1.6vw, 1.25rem);
+}
+.room-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--ph, #e6e9ec);
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+}
+.room-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform .7s var(--ease);
+}
+.room-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(20, 28, 36, 0) 45%, rgba(20, 28, 36, .78) 100%);
+}
+.room-card-text {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 1.1rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.room-card-name { font-size: clamp(1.3rem, 2.2vw, 1.6rem); font-weight: 700; line-height: 1.2; }
+.room-card-count { font-family: var(--font-hand); font-size: .98rem; opacity: .88; white-space: nowrap; }
+.room-card:hover img, .room-card:focus-visible img { transform: scale(1.04); }
+.room-card-name::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: .2rem;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ease);
+}
+.room-card:hover .room-card-name::after, .room-card:focus-visible .room-card-name::after { transform: scaleX(1); }
 .rooms-list {
   list-style: none;
   display: flex;
@@ -290,7 +380,7 @@ a { color: inherit; }
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--radius);
-  background: #e6e9ec;
+  background: var(--ph, #e6e9ec);
   cursor: zoom-in;
 }
 .gallery-item img {
@@ -309,6 +399,42 @@ a { color: inherit; }
 }
 .gallery-item:hover img,
 .gallery-item:focus-visible img { transform: scale(1.04); }
+
+/* ---------- Trilha de navegação ---------- */
+.breadcrumb {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  font-family: var(--font-hand);
+  font-size: .98rem;
+  color: var(--ink-soft);
+  margin-bottom: .9rem;
+}
+.breadcrumb a { color: var(--ink-soft); text-underline-offset: 3px; }
+.breadcrumb a:hover { color: var(--ink); }
+.breadcrumb [aria-current] { color: var(--ink); }
+
+/* ---------- Anterior / próximo ambiente ---------- */
+.room-nav {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) clamp(3.5rem, 8vw, 6rem);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.room-nav-link {
+  display: grid;
+  gap: .15rem;
+  padding: 1.1rem 1.4rem;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  transition: border-color .25s;
+}
+.room-nav-link:hover { border-top-color: var(--wood); }
+.room-nav-next { text-align: right; }
+.room-nav-dir { font-family: var(--font-hand); color: var(--ink-soft); font-size: .95rem; }
+.room-nav-name { font-size: 1.35rem; font-weight: 700; }
 
 /* ---------- 404 ---------- */
 .not-found { min-height: 55vh; }
@@ -371,6 +497,8 @@ a { color: inherit; }
 .lightbox-prev { grid-column: 1; grid-row: 1; }
 .lightbox-next { grid-column: 3; grid-row: 1; }
 .lightbox-close { position: absolute; top: 1rem; right: 1rem; }
+.lightbox figure { flex-direction: column; gap: .75rem; }
+.lightbox figcaption { color: rgba(255, 255, 255, .85); font-family: var(--font-hand); text-align: center; }
 
 /* ---------- Orçamento (home) ---------- */
 .quote {
@@ -421,7 +549,7 @@ a { color: inherit; }
 .quote-form .btn { justify-self: start; }
 
 /* ---------- Chamada no fim das galerias ---------- */
-.cta { padding: 0 clamp(1rem, 4vw, 2.5rem) clamp(3.5rem, 8vw, 6rem); }
+.cta { padding: 0 clamp(1rem, 4vw, 2.5rem) clamp(2rem, 5vw, 3rem); }
 .cta-inner {
   max-width: 1320px;
   margin: 0 auto;
@@ -514,6 +642,7 @@ a { color: inherit; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 980px) {
+  .room-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quote-inner { grid-template-columns: 1fr; }
   .footer-container { grid-template-columns: 1fr 1fr; }
   .footer-logo { grid-column: 1 / -1; }
@@ -543,6 +672,9 @@ a { color: inherit; }
 }
 
 @media (max-width: 600px) {
+  .room-cards { grid-template-columns: 1fr; }
+  .room-nav-name { font-size: 1.1rem; }
+  .room-nav-link { padding: 1rem .25rem; }
   .quote-form { grid-template-columns: 1fr; }
   .quote-form .btn { justify-self: stretch; justify-content: center; }
   :root { --nav-h: 66px; }

@@ -56,6 +56,28 @@ def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = Fa
             f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
 
 
+def cor_media(caminho: str) -> str:
+    """Cor média da foto, usada como fundo enquanto a imagem carrega."""
+    r, g, b = Image.open(RAIZ / f"{IMG}/{caminho}-800.webp").convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def json_ld(dados: dict) -> str:
+    return json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
+
+
+def trilha(a: dict) -> str:
+    """BreadcrumbList: Início > Ambiente (aparece assim nos resultados do Google)."""
+    return json_ld({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Início", "item": DADOS["url"] + "/"},
+            {"@type": "ListItem", "position": 2, "name": a["menu"], "item": f'{DADOS["url"]}/{a["arquivo"]}'},
+        ],
+    })
+
+
 def dados_estruturados() -> str:
     """Schema.org de empresa local: ajuda o site a aparecer em buscas como 'móveis planejados Tubarão'."""
     e = DADOS["empresa"]
@@ -75,7 +97,7 @@ def dados_estruturados() -> str:
         "hasMap": C["mapa"],
         "sameAs": [C["instagram"], C["facebook"]],
     }
-    return json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
+    return json_ld(dados)
 
 
 def chamada_contato(titulo: str, texto: str) -> str:
@@ -110,7 +132,7 @@ def formulario_orcamento() -> str:
             <form class="quote-form" data-whatsapp="{C["telefone_link"].lstrip("+")}" novalidate>
                 <div class="field">
                     <label for="f-nome">Seu nome</label>
-                    <input id="f-nome" name="nome" autocomplete="name" required>
+                    <input id="f-nome" type="text" name="nome" autocomplete="name" required>
                     <p class="field-error" id="f-nome-erro" role="alert" hidden>Informe seu nome.</p>
                 </div>
                 <div class="field">
@@ -122,7 +144,7 @@ def formulario_orcamento() -> str:
                 </div>
                 <div class="field">
                     <label for="f-cidade">Cidade e bairro <span class="optional">(opcional)</span></label>
-                    <input id="f-cidade" name="cidade" autocomplete="address-level2">
+                    <input id="f-cidade" type="text" name="cidade" autocomplete="address-level2">
                 </div>
                 <div class="field field-wide">
                     <label for="f-mensagem">O que você imagina? <span class="optional">(opcional)</span></label>
@@ -135,7 +157,7 @@ def formulario_orcamento() -> str:
 '''
 
 
-def cabeca(titulo: str, descricao: str, arquivo: str) -> str:
+def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
     url = f'{DADOS["url"]}/{"" if arquivo == "index.html" else arquivo}'
     return f'''<!DOCTYPE html>
 <html lang="pt-br">
@@ -154,13 +176,13 @@ def cabeca(titulo: str, descricao: str, arquivo: str) -> str:
     <meta property="og:url" content="{url}">
     <meta property="og:image" content="{DADOS["url"]}/{IMG}/marca/og.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/png" href="{IMG}/marca/favicon.png">
-    <link rel="apple-touch-icon" href="{IMG}/marca/favicon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bona+Nova+SC:ital,wght@0,400;0,700;1,400&amp;family=Itim&amp;display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="192x192" href="{IMG}/marca/icone-192.png">
+    <link rel="apple-touch-icon" href="{IMG}/marca/icone-180.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{versao("assets/css/site.css")}">
-    <script type="application/ld+json">{dados_estruturados()}</script>
+{extra}    <script type="application/ld+json">{dados_estruturados()}</script>
 </head>
 <body>
 '''
@@ -214,7 +236,6 @@ def rodape() -> str:
     <a class="whatsapp-float" href="{C["whatsapp"]}" {externo} aria-label="Conversar no WhatsApp">{ICONE["whatsapp"]}</a>
 
     <script src="{versao("assets/js/site.js")}" defer></script>
-    <script>window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
@@ -224,18 +245,46 @@ def rodape() -> str:
 def galeria(fotos: list[tuple[str, str]]) -> str:
     itens = []
     for i, (caminho, alt) in enumerate(fotos):
-        itens.append(f'''            <button class="gallery-item" type="button" aria-label="Ampliar foto {i + 1}: {escape(alt)}">
+        itens.append(f'''            <button class="gallery-item" type="button" style="--ph:{cor_media(caminho)}" aria-label="Ampliar foto {i + 1}: {escape(alt)}">
                 {foto(caminho, alt, i)}
             </button>''')
     return "\n".join(itens)
 
 
+def cartao_ambiente(a: dict, i: int) -> str:
+    capa = a.get("capa", a["fotos"][0])
+    caminho = f'{a["pasta"]}/{capa}'
+    n = len(a["fotos"])
+    return f'''                <li>
+                    <a class="room-card" href="{a["arquivo"]}" style="--ph:{cor_media(caminho)}">
+                        {foto(caminho, "", i)}
+                        <span class="room-card-text"><span class="room-card-name">{escape(a["menu"])}</span><span class="room-card-count">{n} {"foto" if n == 1 else "fotos"}</span></span>
+                    </a>
+                </li>'''
+
+
+def navegacao_ambientes(a: dict) -> str:
+    """Links para o ambiente anterior e o próximo no fim de cada galeria."""
+    amb = DADOS["ambientes"]
+    i = amb.index(a)
+    ant, prox = amb[i - 1], amb[(i + 1) % len(amb)]
+    return f'''
+    <nav class="room-nav" aria-label="Outros ambientes">
+        <a class="room-nav-link" href="{ant["arquivo"]}" rel="prev"><span class="room-nav-dir">Anterior</span><span class="room-nav-name">{escape(ant["menu"])}</span></a>
+        <a class="room-nav-link room-nav-next" href="{prox["arquivo"]}" rel="next"><span class="room-nav-dir">Próximo</span><span class="room-nav-name">{escape(prox["menu"])}</span></a>
+    </nav>
+'''
+
+
 # ---------- páginas ----------
 def pagina_inicial() -> str:
     h = DADOS["home"]
-    atalhos = "\n".join(f'            <li><a href="{a["arquivo"]}">{a["menu"]}</a></li>' for a in DADOS["ambientes"])
+    cartoes = "\n".join(cartao_ambiente(a, i) for i, a in enumerate(DADOS["ambientes"]))
     fotos = [(f["foto"], f["alt"]) for f in h["fotos"]]
-    return cabeca(DADOS["nome"], DADOS["descricao"], "index.html") + menu() + f'''
+    b = f'{IMG}/{h["banner"]}'
+    preload = (f'    <link rel="preload" as="image" href="{b}.webp" imagesrcset="{b}-800.webp 800w, {b}.webp 1600w" '
+               f'imagesizes="100vw" fetchpriority="high">\n')
+    return cabeca(DADOS["nome"], DADOS["descricao"], "index.html", preload) + menu() + f'''
 
     <header class="hero-banner">
         {foto(h["banner"], "", 0, prioridade=True)}
@@ -249,16 +298,25 @@ def pagina_inicial() -> str:
         </div>
     </header>
 
-    <nav class="rooms" aria-label="Ambientes">
-        <ul class="rooms-list">
-{atalhos}
-        </ul>
-    </nav>
+    <main id="conteudo">
+        <section class="rooms" aria-labelledby="ambientes-titulo">
+            <header class="section-head">
+                <h2 id="ambientes-titulo">Ambientes</h2>
+                <p>Escolha um ambiente para ver os projetos que já entregamos.</p>
+            </header>
+            <ul class="room-cards">
+{cartoes}
+            </ul>
+        </section>
 
-    <main class="gallery-section" id="conteudo">
-        <div class="gallery-container">
+        <section class="gallery-section" aria-labelledby="destaques-titulo">
+            <header class="section-head">
+                <h2 id="destaques-titulo">Projetos em destaque</h2>
+            </header>
+            <div class="gallery-container">
 {galeria(fotos)}
-        </div>
+            </div>
+        </section>
     </main>
 {formulario_orcamento()}
 ''' + rodape()
@@ -267,17 +325,20 @@ def pagina_inicial() -> str:
 def pagina_ambiente(a: dict) -> str:
     fotos = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for i, n in enumerate(a["fotos"])]
     descricao = f'{a["menu"]} planejados sob medida pela {DADOS["nome"]}, em Tubarão - SC.'
-    return cabeca(f'{a["menu"]} - {DADOS["nome"]}', descricao, a["arquivo"]) + menu() + f'''
+    extra = f'    <script type="application/ld+json">{trilha(a)}</script>\n'
+    return cabeca(f'{a["menu"]} - {DADOS["nome"]}', descricao, a["arquivo"], extra) + menu() + f'''
 
     <main class="gallery-section" id="conteudo">
         <header class="page-head">
+            <nav class="breadcrumb" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">/</span><span aria-current="page">{escape(a["menu"])}</span></nav>
             <h1>{a["titulo"]}</h1>
+            <p>{len(a["fotos"])} fotos de projetos entregues</p>
         </header>
         <div class="gallery-container">
 {galeria(fotos)}
         </div>
     </main>
-{chamada_contato(f"Gostou destes {a['menu'].lower()}?", "Fazemos o seu sob medida. Peça um orçamento sem compromisso.")}
+{chamada_contato("Gostou destes projetos?", "Fazemos o seu sob medida. Peça um orçamento sem compromisso.")}{navegacao_ambientes(a)}
 ''' + rodape()
 
 
@@ -324,8 +385,26 @@ def sitemap() -> str:
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
 
 
+def manifesto() -> str:
+    return json.dumps({
+        "name": DADOS["nome"],
+        "short_name": "Móveis Tubarão",
+        "description": DADOS["descricao"],
+        "lang": "pt-BR",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#f5f6f7",
+        "theme_color": "#1f2d3a",
+        "icons": [
+            {"src": f"/{IMG}/marca/icone-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": f"/{IMG}/marca/icone-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": f"/{IMG}/marca/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }, ensure_ascii=False, indent=2) + "\n"
+
+
 def arquivos() -> dict[str, str]:
-    saida = {"index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
+    saida = {"site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
              "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
     for a in DADOS["ambientes"]:
         saida[a["arquivo"]] = pagina_ambiente(a)

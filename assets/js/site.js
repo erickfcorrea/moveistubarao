@@ -1,4 +1,7 @@
 // Móveis Planejados Tubarão — comportamento compartilhado
+// Fila do Vercel Analytics (o script /_vercel/insights carrega logo depois, também com defer)
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+
 (function () {
   'use strict';
 
@@ -77,13 +80,17 @@
   box.innerHTML = `
     <button class="lightbox-close" type="button" aria-label="Fechar">${icon('M6 6l12 12M18 6L6 18')}</button>
     <button class="lightbox-prev" type="button" aria-label="Foto anterior">${icon('M15 5l-7 7 7 7')}</button>
-    <figure><img alt=""></figure>
+    <figure><img alt=""><figcaption></figcaption></figure>
     <button class="lightbox-next" type="button" aria-label="Próxima foto">${icon('M9 5l7 7-7 7')}</button>
     <p class="lightbox-count" aria-live="polite"></p>`;
   document.body.appendChild(box);
 
   const img = box.querySelector('img');
   const count = box.querySelector('.lightbox-count');
+  const caption = box.querySelector('figcaption');
+  // Conteúdo atrás do visualizador fica inacessível ao teclado/leitor de tela enquanto ele está aberto
+  const fundo = Array.from(document.body.children).filter((el) => el !== box && el.tagName !== 'SCRIPT');
+  const preload = (i) => { const el = items[(i + items.length) % items.length].querySelector('img'); const im = new Image(); im.src = el.currentSrc || el.src; };
   let index = 0;
   let lastFocus = null;
 
@@ -92,17 +99,22 @@
     const src = items[index].querySelector('img');
     img.src = src.currentSrc || src.src;
     img.alt = src.alt;
+    caption.textContent = src.alt;
+    preload(index + 1);
+    preload(index - 1);
     count.textContent = `${index + 1} de ${items.length}`;
   };
   const open = (i) => {
     lastFocus = document.activeElement;
     show(i);
     box.classList.add('is-open');
+    fundo.forEach((el) => { el.inert = true; });
     document.body.style.overflow = 'hidden';
     box.querySelector('.lightbox-close').focus();
   };
   const close = () => {
     box.classList.remove('is-open');
+    fundo.forEach((el) => { el.inert = false; });
     document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   };
