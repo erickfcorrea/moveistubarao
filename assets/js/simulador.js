@@ -12,10 +12,15 @@
   var calmo = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var NOMES = {
-    madeira: { freijo: 'Freijó', carvalho: 'Carvalho Malva', nogueira: 'Nogueira', branco: 'Branco Tx', grafite: 'Grafite', salvia: 'Verde Sálvia' },
-    puxador: { cava: 'perfil embutido (cava)', preto: 'puxador preto', dourado: 'puxador dourado' },
+    madeira: {},
+    puxador: {},
     ambiente: { cozinha: 'Uma cozinha', quarto: 'Um quarto' }
   };
+
+  // nomes do catálogo (gerados de src/acabamentos.json) ficam no data-nome de cada opção
+  ['madeira', 'puxador'].forEach(function (grupo) {
+    raiz.querySelectorAll('input[name="sim-' + grupo + '"]').forEach(function (i) { NOMES[grupo][i.value] = i.dataset.nome; });
+  });
 
   function el(tag, attrs, pai) {
     var n = document.createElementNS(NS, tag);
@@ -153,7 +158,7 @@
   try {
     var salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null');
     if (salvo) Object.keys(salvo).forEach(function (k) {
-      var r = form.querySelector('input[name="sim-' + k + '"][value="' + String(salvo[k]).replace(/[^a-z]/g, '') + '"]');
+      var r = form.querySelector('input[name="sim-' + k + '"][value="' + String(salvo[k]).replace(/[^a-z-]/g, '') + '"]');
       if (r) r.checked = true;
     });
   } catch (x) { /* ignora escolha inválida */ }

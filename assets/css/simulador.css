@@ -28,9 +28,14 @@
 /* puxadores */
 .sim-h-cava, .sim-h-bar { transition: opacity .35s var(--ease); }
 .simulador .sim-h-bar { opacity: 0; fill: #1b1b1b; }
+.simulador .sim-h-cava { opacity: 0; }
+.simulador[data-puxador="cava"] .sim-h-cava { opacity: 1; }
+.simulador[data-puxador="gola"] .sim-h-cava { opacity: 1; fill: #b7bbbf; stroke: rgba(0, 0, 0, .25); stroke-width: .5; }
 .simulador[data-puxador="preto"] .sim-h-bar { opacity: 1; }
 .simulador[data-puxador="dourado"] .sim-h-bar { opacity: 1; fill: url(#sim-ouro); }
-.simulador:not([data-puxador="cava"]) .sim-h-cava { opacity: 0; }
+.simulador[data-puxador="inox"] .sim-h-bar { opacity: 1; fill: #c4c8cc; stroke: rgba(0, 0, 0, .3); stroke-width: .5; }
+/* push: sem puxador, nada aparece */
+.sim-swatch small { display: block; font-family: var(--font-hand); font-size: .72rem; color: var(--ink-soft); line-height: 1.1; }
 
 /* porta entreabre ao trocar o puxador */
 .sim-door { transform-box: fill-box; transform-origin: left center; }
@@ -101,3 +106,4 @@
   .sim-ghost, .sim-entra, .sim-peek { animation: none; }
   .sim-led, .sim-h-cava, .sim-h-bar, .sim-chip { transition: none; }
 }
+.sim-chip:has(input:checked) small { color: rgba(255, 255, 255, .75); }

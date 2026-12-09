@@ -103,6 +103,32 @@ def dados_fotos() -> str:
     return json.dumps(fotos, ensure_ascii=False, indent=1) + "\n"
 
 
+def simulador_campos() -> dict[str, str]:
+    """Padrões SVG e opções do simulador gerados de src/acabamentos.json (catálogo real Guararapes/Duratex)."""
+    ac = json.loads((RAIZ / "src" / "acabamentos.json").read_text(encoding="utf-8"))
+    ind = " " * 28
+    padroes, mdf, pux = [], [], []
+    for i, m in enumerate(ac["mdf"]):
+        if m["tipo"] == "madeirado":
+            corpo = (f'<rect width="600" height="400" fill="{m["base"]}"/>'
+                     f'<rect width="600" height="400" fill="{m["veio"]}" filter="url(#sim-grain)"/>'
+                     f'<rect width="600" height="400" fill="{m["veio"]}" filter="url(#sim-grain-fine)" opacity=".35"/>')
+        else:
+            corpo = (f'<rect width="600" height="400" fill="{m["base"]}"/>'
+                     f'<rect width="600" height="400" fill="#000" filter="url(#sim-grain-fine)" opacity=".06"/>')
+        padroes.append(f'{ind}<pattern id="sim-m-{m["id"]}" patternUnits="userSpaceOnUse" width="600" height="400">{corpo}</pattern>')
+        marcado = " checked" if i == 0 else ""
+        nome = escape(m["nome"])
+        mdf.append(f'{ind}<label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="{m["id"]}" '
+                   f'data-nome="{nome} ({escape(m["marca"])})"{marcado}><svg viewBox="0 0 40 40" aria-hidden="true">'
+                   f'<rect width="40" height="40" fill="url(#sim-m-{m["id"]})"/></svg><span>{nome}<small>{escape(m["marca"])}</small></span></label>')
+    for i, x in enumerate(ac["puxadores"]):
+        marcado = " checked" if i == 0 else ""
+        pux.append(f'{ind}<label class="sim-chip sim-chip-text"><input type="radio" name="sim-puxador" value="{x["id"]}" '
+                   f'data-nome="{escape(x["frase"])}"{marcado}><span>{escape(x["nome"])}</span></label>')
+    return {"SIM_PADROES": "\n".join(padroes), "SIM_MDF": "\n".join(mdf), "SIM_PUXADORES": "\n".join(pux)}
+
+
 def cor_media(caminho: str) -> str:
     """Cor média da foto, usada como fundo enquanto a imagem carrega."""
     r, g, b = Image.open(RAIZ / f"{IMG}/{caminho}-800.webp").convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
@@ -365,7 +391,7 @@ def pagina_inicial() -> str:
             </ul>
         </section>
 
-{parcial("simulador")}
+{parcial("simulador", **simulador_campos())}
         <section class="gallery-section" id="projetos" aria-labelledby="destaques-titulo">
             <header class="section-head">
                 <h2 id="destaques-titulo">Projetos em destaque</h2>

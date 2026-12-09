@@ -30,6 +30,8 @@ python scripts/otimizar_fotos.py "C:/caminho/das/fotos" cozinhas
 python scripts/build.py
 ```
 
+**Trocar padrões de MDF ou puxadores do simulador:** edite `src/acabamentos.json` (nome, marca, cores aproximadas) e rode `python scripts/build.py`.
+
 **Mudar telefone, e-mail ou endereço:** edite `src/site.json` e rode `python scripts/build.py`.
 
 **Ver localmente:** abra `index.html` no navegador.
