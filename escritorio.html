@@ -20,7 +20,9 @@
     <link rel="manifest" href="site.webmanifest">
     <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/css/site.css?v=45430ad47d">
+    <link rel="stylesheet" href="assets/css/site.css?v=a443675f89">
+    <link rel="stylesheet" href="assets/css/galeria.css?v=6451676c7e">
+    <script src="assets/js/galeria.js?v=31e20287f4" defer></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://moveistubarao.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Escritórios", "item": "https://moveistubarao.vercel.app/escritorio.html"}]}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FurnitureStore", "name": "Móveis Planejados Tubarão", "description": "Móveis planejados sob medida em Tubarão - SC: cozinhas, quartos, salas, banheiros, escritórios e ambientes comerciais.", "url": "https://moveistubarao.vercel.app/", "image": "https://moveistubarao.vercel.app/assets/img/marca/og.jpg", "logo": "https://moveistubarao.vercel.app/assets/img/marca/logo.png", "telephone": "+5548984430815", "email": "tubarão_moveis@hotmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Rua Antônia Goulart Pereira, 4241 - São Martinho", "addressLocality": "Tubarão", "addressRegion": "SC", "postalCode": "88708-736", "addressCountry": "BR"}, "geo": {"@type": "GeoCoordinates", "latitude": -28.446704, "longitude": -49.0256874}, "areaServed": "Tubarão e região, SC", "hasMap": "https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z", "sameAs": ["https://www.instagram.com/moveisplanejadostubarao/", "https://www.facebook.com/MoveisTubarao"]}</script>
 </head>
@@ -51,19 +53,19 @@
             <p>5 fotos de projetos entregues</p>
         </header>
         <div class="gallery-container">
-            <button class="gallery-item" type="button" style="--ph:#827b75" aria-label="Ampliar foto 1: Escritório planejado 1">
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#827b75" aria-label="Ampliar foto 1: Escritório planejado 1">
                 <img src="assets/img/escritorios/1.webp" srcset="assets/img/escritorios/1-800.webp 800w, assets/img/escritorios/1.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 1" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#6a6c70" aria-label="Ampliar foto 2: Escritório planejado 2">
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#6a6c70" aria-label="Ampliar foto 2: Escritório planejado 2">
                 <img src="assets/img/escritorios/2.webp" srcset="assets/img/escritorios/2-800.webp 800w, assets/img/escritorios/2.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 2" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#686055" aria-label="Ampliar foto 3: Escritório planejado 3">
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#686055" aria-label="Ampliar foto 3: Escritório planejado 3">
                 <img src="assets/img/escritorios/3.webp" srcset="assets/img/escritorios/3-800.webp 800w, assets/img/escritorios/3.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 3" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#6d6d6c" aria-label="Ampliar foto 4: Escritório planejado 4">
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#6d6d6c" aria-label="Ampliar foto 4: Escritório planejado 4">
                 <img src="assets/img/escritorios/4.webp" srcset="assets/img/escritorios/4-800.webp 800w, assets/img/escritorios/4.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 4" loading="lazy" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#716e6f" aria-label="Ampliar foto 5: Escritório planejado 5">
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#716e6f" aria-label="Ampliar foto 5: Escritório planejado 5">
                 <img src="assets/img/escritorios/5.webp" srcset="assets/img/escritorios/5-800.webp 800w, assets/img/escritorios/5.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 5" loading="lazy" decoding="async">
             </button>
         </div>
@@ -115,7 +117,7 @@
 
     <a class="whatsapp-float" href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
 
-    <script src="assets/js/site.js?v=4ba3e4af70" defer></script>
+    <script src="assets/js/site.js?v=d5e7c3e6c5" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

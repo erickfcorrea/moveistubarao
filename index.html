@@ -20,8 +20,16 @@
     <link rel="manifest" href="site.webmanifest">
     <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/css/site.css?v=45430ad47d">
-    <link rel="preload" as="image" href="assets/img/cozinhas/16.webp" imagesrcset="assets/img/cozinhas/16-800.webp 800w, assets/img/cozinhas/16.webp 1600w" imagesizes="100vw" fetchpriority="high">
+    <link rel="stylesheet" href="assets/css/site.css?v=a443675f89">
+    <link rel="stylesheet" href="assets/css/galeria.css?v=6451676c7e">
+    <script src="assets/js/galeria.js?v=31e20287f4" defer></script>
+    <link rel="preload" as="image" href="assets/img/cozinhas/16.webp" imagesrcset="assets/img/cozinhas/16-800.webp 800w, assets/img/cozinhas/16.webp 1600w" imagesizes="(max-width: 760px) 220vw, 100vw" fetchpriority="high">
+    <link rel="stylesheet" href="assets/css/hero.css?v=169855c857">
+    <script src="assets/js/hero.js?v=34679a75a5" defer></script>
+    <link rel="stylesheet" href="assets/css/simulador.css?v=86aaed0912">
+    <script src="assets/js/simulador.js?v=6f5af22d78" defer></script>
+    <link rel="stylesheet" href="assets/css/quiz.css?v=72b5767642">
+    <script src="assets/js/quiz.js?v=202f56cae5" defer></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FurnitureStore", "name": "Móveis Planejados Tubarão", "description": "Móveis planejados sob medida em Tubarão - SC: cozinhas, quartos, salas, banheiros, escritórios e ambientes comerciais.", "url": "https://moveistubarao.vercel.app/", "image": "https://moveistubarao.vercel.app/assets/img/marca/og.jpg", "logo": "https://moveistubarao.vercel.app/assets/img/marca/logo.png", "telephone": "+5548984430815", "email": "tubarão_moveis@hotmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Rua Antônia Goulart Pereira, 4241 - São Martinho", "addressLocality": "Tubarão", "addressRegion": "SC", "postalCode": "88708-736", "addressCountry": "BR"}, "geo": {"@type": "GeoCoordinates", "latitude": -28.446704, "longitude": -49.0256874}, "areaServed": "Tubarão e região, SC", "hasMap": "https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z", "sameAs": ["https://www.instagram.com/moveisplanejadostubarao/", "https://www.facebook.com/MoveisTubarao"]}</script>
 </head>
 <body>
@@ -43,18 +51,125 @@
             </div>
         </div>
     </nav>
-
-    <header class="hero-banner">
-        <img src="assets/img/cozinhas/16.webp" srcset="assets/img/cozinhas/16-800.webp 800w, assets/img/cozinhas/16.webp 1600w" sizes="100vw" width="1600" height="1200" alt="" fetchpriority="high" decoding="async">
-        <div class="hero-content">
-            <h1 class="hero-title">Móveis Planejados Tubarão</h1>
-            <p class="hero-subtitle">Transformando sonhos em realidade com design e qualidade excepcionais</p>
-            <div class="hero-actions">
-                <a class="btn btn-primary" href="#orcamento">Pedir orçamento</a>
-                <a class="btn btn-ghost" href="cozinhas.html">Ver projetos</a>
+    <header class="hero-projeto" aria-labelledby="hp-titulo">
+        <div class="hp-palco">
+            <div class="hp-foto">
+                <img src="assets/img/cozinhas/16.webp" srcset="assets/img/cozinhas/16-800.webp 800w, assets/img/cozinhas/16.webp 1600w" sizes="(max-width: 760px) 220vw, 100vw" width="1600" height="1200" alt="Cozinha planejada pronta" fetchpriority="high" decoding="async">
             </div>
+            <div class="hp-desenho" aria-hidden="true">
+                <svg viewBox="0 0 1600 1200" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    <defs>
+                        <pattern id="hp-hachura" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                            <line x1="0" y1="0" x2="0" y2="14" class="hp-h"/>
+                        </pattern>
+                        <marker id="hp-seta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+                            <path d="M1 5 9 2M1 5 9 8" class="hp-m"/>
+                        </marker>
+                    </defs>
+                    <!-- vigas -->
+                    <g class="hp-traco hp-fino">
+                        <path pathLength="1" style="--d:.0s" d="M90 40 1600 40"/>
+                        <path pathLength="1" style="--d:.1s" d="M120 120 820 70 1600 10"/>
+                        <path pathLength="1" style="--d:.2s" d="M230 165 860 110 1600 60"/>
+                        <path pathLength="1" style="--d:.3s" d="M330 195 900 150 1110 140"/>
+                        <path pathLength="1" style="--d:.35s" d="M490 235 980 200 1110 195"/>
+                        <path pathLength="1" style="--d:.4s" d="M1110 145 1600 85"/>
+                    </g>
+                    <!-- janela à esquerda -->
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:.3s" d="M105 335 390 360 390 380 105 365Z"/>
+                        <path pathLength="1" style="--d:.4s" d="M115 385 290 375 290 650 115 650Z"/>
+                        <path pathLength="1" style="--d:.5s" d="M123 392 282 383 282 642 123 642Z" class="hp-fino"/>
+                    </g>
+                    <!-- torre de despensa + geladeira -->
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:.5s" d="M378 262 640 240 660 262 655 680 380 680Z"/>
+                        <path pathLength="1" style="--d:.6s" d="M392 290 640 270"/>
+                        <path pathLength="1" style="--d:.7s" d="M462 290 462 410 602 410 602 290M462 350 602 350"/>
+                        <path pathLength="1" style="--d:.8s" d="M462 418 602 418 602 680 462 680Z"/>
+                        <path pathLength="1" style="--d:.9s" d="M532 418 532 680M520 450 520 600M544 450 544 600" class="hp-fino"/>
+                        <path pathLength="1" style="--d:.8s" d="M400 300 455 300 455 680 400 680Z" class="hp-fino"/>
+                    </g>
+                    <!-- armários aéreos -->
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:.6s" d="M655 250 1500 165 1512 190 1480 215 1480 470 660 465 660 262"/>
+                        <path pathLength="1" style="--d:.8s" d="M726 280 726 462M802 272 802 462M884 262 884 465M1100 240 1100 468M1218 228 1218 470M1338 220 1338 470"/>
+                        <path pathLength="1" style="--d:1s" d="M884 360 1100 356"/>
+                        <path pathLength="1" style="--d:1.1s" d="M672 292 716 288 716 450 672 450ZM738 285 792 281 792 450 738 450ZM812 278 874 273 874 452 812 452ZM896 268 1088 252 1088 345 896 350ZM896 370 1088 366 1088 456 896 456ZM1230 238 1326 230 1326 458 1230 458ZM1350 228 1468 220 1468 460 1350 460Z" class="hp-fino"/>
+                        <path pathLength="1" style="--d:1.3s" d="M720 412 720 440M732 412 732 440M802 412 802 440M968 352 990 352M1310 400 1310 440M1332 400 1332 440" class="hp-ferragem"/>
+                    </g>
+                    <!-- revestimento, prateleiras, fogão -->
+                    <g class="hp-traco hp-fino">
+                        <path pathLength="1" style="--d:1.1s" d="M705 500 1450 500M705 530 1450 530M705 560 1450 560M705 590 1450 590M705 620 1450 620"/>
+                        <path pathLength="1" style="--d:1.2s" d="M678 515 900 515 900 528 678 528ZM1232 538 1460 538 1460 556 1232 556Z"/>
+                    </g>
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:1.3s" d="M625 632 1440 640 1440 790M625 632 625 700 830 700"/>
+                        <path pathLength="1" style="--d:1.4s" d="M832 640 1098 648 1098 732 832 720Z"/>
+                        <path pathLength="1" style="--d:1.5s" d="M845 660 1088 666" class="hp-fino"/>
+                    </g>
+                    <!-- coifa / chaminé e pilar -->
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:.2s" d="M1152 0 1152 488M1232 0 1232 488"/>
+                        <path pathLength="1" style="--d:1s" d="M1115 488 1230 488 1230 862 1115 862Z"/>
+                        <path pathLength="1" style="--d:1.2s" d="M1140 560 1210 700 1180 830" class="hp-fino"/>
+                    </g>
+                    <!-- ilha -->
+                    <g class="hp-traco hp-forte">
+                        <path pathLength="1" style="--d:1.4s" d="M150 660 830 690 1600 760"/>
+                        <path pathLength="1" style="--d:1.5s" d="M120 690 120 712 800 856 1600 966"/>
+                        <path pathLength="1" style="--d:1.6s" d="M120 690 800 832 1600 940"/>
+                    </g>
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:1.7s" d="M175 740 175 935 800 1150 800 858"/>
+                        <path pathLength="1" style="--d:1.8s" d="M240 755 240 958M315 770 315 980M410 790 410 1012M510 810 510 1048M635 830 635 1092" class="hp-fino"/>
+                        <path pathLength="1" style="--d:1.8s" d="M800 858 800 1200"/>
+                    </g>
+                    <path class="hp-hachura" d="M802 860 1598 966 1598 1200 802 1200Z" fill="url(#hp-hachura)"/>
+                    <!-- porta à direita -->
+                    <g class="hp-traco">
+                        <path pathLength="1" style="--d:1s" d="M1478 318 1600 312M1478 318 1478 800M1500 345 1600 340M1500 345 1500 780" class="hp-fino"/>
+                    </g>
+                    <!-- cotas -->
+                    <g class="hp-cota">
+                        <path pathLength="1" style="--d:1.9s" d="M660 215 660 175M1480 140 1480 100" class="hp-fino"/>
+                        <path pathLength="1" style="--d:2s" d="M664 190 1476 115" marker-start="url(#hp-seta)" marker-end="url(#hp-seta)"/>
+                        <text x="1060" y="140" transform="rotate(-5.3 1060 140)">2.400</text>
+                        <path pathLength="1" style="--d:2s" d="M1530 222 1530 468" marker-start="url(#hp-seta)" marker-end="url(#hp-seta)"/>
+                        <text x="1546" y="350" transform="rotate(90 1546 350)">700</text>
+                        <path pathLength="1" style="--d:2.1s" d="M90 712 90 935" marker-start="url(#hp-seta)" marker-end="url(#hp-seta)"/>
+                        <text x="72" y="830" transform="rotate(-90 72 830)">900</text>
+                        <path pathLength="1" style="--d:2.1s" d="M180 960 790 1172" marker-start="url(#hp-seta)" marker-end="url(#hp-seta)"/>
+                        <text x="470" y="1046" transform="rotate(19 470 1046)">3.200</text>
+                    </g>
+                    <!-- carimbo -->
+                    <g class="hp-carimbo">
+                        <rect x="1180" y="1040" width="390" height="130"/>
+                        <path d="M1180 1085H1570M1180 1128H1570M1400 1085V1170"/>
+                        <text x="1196" y="1072" class="hp-carimbo-t">Projeto: Cozinha</text>
+                        <text x="1196" y="1114">Ilha + aéreos</text>
+                        <text x="1414" y="1114">Esc. 1:20</text>
+                        <text x="1196" y="1157">Folha 01/04</text>
+                        <text x="1414" y="1157">Tubarão-SC</text>
+                    </g>
+                </svg>
+            </div>
+            <div class="hp-plaina" aria-hidden="true"></div>
+
+            <div class="hp-conteudo">
+                <p class="hp-etapa" aria-hidden="true"><span class="hp-etapa-a">Do projeto</span><span class="hp-etapa-b">ao móvel</span></p>
+                <h1 id="hp-titulo" class="hp-titulo">Móveis Planejados Tubarão</h1>
+                <p class="hp-slogan">Transformando sonhos em realidade com design e qualidade excepcionais</p>
+                <div class="hp-acoes">
+                    <a class="btn btn-primary" href="#orcamento">Pedir orçamento</a>
+                    <a class="btn hp-btn-sec" href="#simulador">Monte o seu</a>
+                    <a class="hp-link" href="cozinhas.html">Ver projetos</a>
+                </div>
+            </div>
+            <p class="hp-dica" aria-hidden="true"><span>Role e veja o desenho virar móvel</span></p>
         </div>
     </header>
+
 
     <main id="conteudo">
         <section class="rooms" aria-labelledby="ambientes-titulo">
@@ -102,25 +217,200 @@
             </ul>
         </section>
 
-        <section class="gallery-section" aria-labelledby="destaques-titulo">
+        <section class="simulador" id="simulador" aria-labelledby="simulador-titulo">
+            <header class="section-head">
+                <h2 id="simulador-titulo">Monte o seu</h2>
+                <p>Troque a madeira, o puxador e a luz e veja o móvel mudar na hora.</p>
+            </header>
+            <div class="sim-grid">
+                <figure class="sim-stage">
+                    <svg class="sim-art" viewBox="0 0 600 400" role="img" aria-labelledby="sim-desc" focusable="false">
+                        <title id="sim-desc">Ilustração do móvel com as opções escolhidas</title>
+                        <defs>
+                            <filter id="sim-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="3" seed="7" result="n"/>
+                                <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -0.95" result="a"/>
+                                <feComposite in="SourceGraphic" in2="a" operator="in"/>
+                            </filter>
+                            <filter id="sim-grain-fine" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.02 0.5" numOctaves="2" seed="3" result="n"/>
+                                <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -0.7" result="a"/>
+                                <feComposite in="SourceGraphic" in2="a" operator="in"/>
+                            </filter>
+                            <pattern id="sim-m-freijo" patternUnits="userSpaceOnUse" width="600" height="400">
+                                <rect width="600" height="400" fill="#bf8f5b"/><rect width="600" height="400" fill="#80552f" filter="url(#sim-grain)"/><rect width="600" height="400" fill="#9a6a3e" filter="url(#sim-grain-fine)" opacity=".5"/>
+                            </pattern>
+                            <pattern id="sim-m-carvalho" patternUnits="userSpaceOnUse" width="600" height="400">
+                                <rect width="600" height="400" fill="#bba88f"/><rect width="600" height="400" fill="#7f6d58" filter="url(#sim-grain)"/><rect width="600" height="400" fill="#988670" filter="url(#sim-grain-fine)" opacity=".5"/>
+                            </pattern>
+                            <pattern id="sim-m-nogueira" patternUnits="userSpaceOnUse" width="600" height="400">
+                                <rect width="600" height="400" fill="#704a2e"/><rect width="600" height="400" fill="#3a2213" filter="url(#sim-grain)"/><rect width="600" height="400" fill="#553520" filter="url(#sim-grain-fine)" opacity=".6"/>
+                            </pattern>
+                            <pattern id="sim-m-branco" patternUnits="userSpaceOnUse" width="600" height="400">
+                                <rect width="600" height="400" fill="#efede7"/><rect width="600" height="400" fill="#d9d6cd" filter="url(#sim-grain-fine)" opacity=".35"/>
+                            </pattern>
+                            <pattern id="sim-m-grafite" patternUnits="userSpaceOnUse" width="600" height="400">
+                                <rect width="600" height="400" fill="#4b4f53"/><rect width="600" height="400" fill="#3a3d40" filter="url(#sim-grain-fine)" opacity=".3"/>
+                            </pattern>
+                            <pattern id="sim-m-salvia" patternUnits="userSpaceOnUse" width="600" height="400">
+                                <rect width="600" height="400" fill="#98a690"/><rect width="600" height="400" fill="#84927c" filter="url(#sim-grain-fine)" opacity=".3"/>
+                            </pattern>
+                            <linearGradient id="sim-shade" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+                                <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+                                <stop offset="1" stop-color="#000" stop-opacity=".14"/>
+                            </linearGradient>
+                            <linearGradient id="sim-ouro" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#e8cc7e"/><stop offset=".5" stop-color="#b98d34"/><stop offset="1" stop-color="#8a6420"/>
+                            </linearGradient>
+                            <linearGradient id="sim-led-down" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#ffd58a" stop-opacity=".85"/>
+                                <stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="sim-led-up" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#ffd58a" stop-opacity=".85"/>
+                                <stop offset="1" stop-color="#ffd58a" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="sim-wall" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#e9e6e0"/><stop offset="1" stop-color="#dcd8d0"/>
+                            </linearGradient>
+                        </defs>
+                        <g class="sim-scene"></g>
+                    </svg>
+                    <figcaption class="sim-note">Cores e padrões ilustrativos. O catálogo real de MDF vai com a gente na visita.</figcaption>
+                </figure>
+
+                <div class="sim-controls" role="group" aria-label="Opções do simulador">
+                    <fieldset class="sim-group">
+                        <legend>Ambiente</legend>
+                        <div class="sim-row">
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-ambiente" value="cozinha" checked><span>Cozinha</span></label>
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-ambiente" value="quarto"><span>Quarto</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="sim-group">
+                        <legend>Padrão do MDF</legend>
+                        <div class="sim-row">
+                            <label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="freijo" checked><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="url(#sim-m-freijo)"/></svg><span>Freijó</span></label>
+                            <label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="carvalho"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="url(#sim-m-carvalho)"/></svg><span>Carvalho Malva</span></label>
+                            <label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="nogueira"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="url(#sim-m-nogueira)"/></svg><span>Nogueira</span></label>
+                            <label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="branco"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="url(#sim-m-branco)"/></svg><span>Branco Tx</span></label>
+                            <label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="grafite"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="url(#sim-m-grafite)"/></svg><span>Grafite</span></label>
+                            <label class="sim-chip sim-swatch"><input type="radio" name="sim-madeira" value="salvia"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="url(#sim-m-salvia)"/></svg><span>Verde Sálvia</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="sim-group">
+                        <legend>Puxador</legend>
+                        <div class="sim-row">
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-puxador" value="cava" checked><span>Perfil embutido (cava)</span></label>
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-puxador" value="preto"><span>Puxador preto</span></label>
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-puxador" value="dourado"><span>Puxador dourado</span></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="sim-group">
+                        <legend>Iluminação</legend>
+                        <div class="sim-row">
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-led" value="sim" checked><span>Com fita de LED</span></label>
+                            <label class="sim-chip sim-chip-text"><input type="radio" name="sim-led" value="nao"><span>Sem LED</span></label>
+                        </div>
+                    </fieldset>
+                    <p class="sim-resumo" aria-live="polite"></p>
+                    <a class="btn btn-primary sim-cta" href="https://wa.me/5548984430815" target="_blank" rel="noopener" data-numero="5548984430815">Quero um orçamento assim</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="gallery-section" id="projetos" aria-labelledby="destaques-titulo">
             <header class="section-head">
                 <h2 id="destaques-titulo">Projetos em destaque</h2>
             </header>
-            <div class="gallery-container">
-            <button class="gallery-item" type="button" style="--ph:#79624a" aria-label="Ampliar foto 1: Cozinha planejada com iluminação embutida">
-                <img src="assets/img/cozinhas/22.webp" srcset="assets/img/cozinhas/22-800.webp 800w, assets/img/cozinhas/22.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Cozinha planejada com iluminação embutida" loading="eager" decoding="async">
+            <div class="filter-bar" role="group" aria-label="Filtrar por ambiente">
+                <button type="button" class="filter-chip" data-filtro="todos" aria-pressed="true">Todos</button>
+                <button type="button" class="filter-chip" data-filtro="cozinhas" aria-pressed="false">Cozinhas</button>
+                <button type="button" class="filter-chip" data-filtro="quartos" aria-pressed="false">Quartos</button>
+                <button type="button" class="filter-chip" data-filtro="salas" aria-pressed="false">Salas</button>
+                <button type="button" class="filter-chip" data-filtro="banheiros" aria-pressed="false">Banheiros</button>
+                <button type="button" class="filter-chip" data-filtro="escritorios" aria-pressed="false">Escritórios</button>
+                <button type="button" class="filter-chip" data-filtro="comerciais" aria-pressed="false">Comerciais</button>
+            </div>
+            <div class="gallery-container gallery-mosaic" data-filtravel>
+            <button class="gallery-item" type="button" data-ambiente="cozinhas" style="--ph:#74675c" aria-label="Ampliar foto 1: Cozinha planejada 1">
+                <img src="assets/img/cozinhas/4.webp" srcset="assets/img/cozinhas/4-800.webp 800w, assets/img/cozinhas/4.webp 360w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="360" height="270" alt="Cozinha planejada 1" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#897462" aria-label="Ampliar foto 2: Quarto planejado com penteadeira iluminada">
-                <img src="assets/img/quartos/23.webp" srcset="assets/img/quartos/23-800.webp 800w, assets/img/quartos/23.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1600" height="1200" alt="Quarto planejado com penteadeira iluminada" loading="eager" decoding="async">
+            <button class="gallery-item" type="button" data-ambiente="cozinhas" style="--ph:#88766e" aria-label="Ampliar foto 2: Cozinha planejada 2">
+                <img src="assets/img/cozinhas/5.webp" srcset="assets/img/cozinhas/5-800.webp 800w, assets/img/cozinhas/5.webp 912w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="912" height="708" alt="Cozinha planejada 2" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#72625b" aria-label="Ampliar foto 3: Banheiro planejado com bancada e espelho iluminado">
-                <img src="assets/img/banheiros/11.webp" srcset="assets/img/banheiros/11-800.webp 800w, assets/img/banheiros/11.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Banheiro planejado com bancada e espelho iluminado" loading="eager" decoding="async">
+            <button class="gallery-item" type="button" data-ambiente="cozinhas" style="--ph:#806f67" aria-label="Ampliar foto 3: Cozinha planejada 3">
+                <img src="assets/img/cozinhas/16.webp" srcset="assets/img/cozinhas/16-800.webp 800w, assets/img/cozinhas/16.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1600" height="1200" alt="Cozinha planejada 3" loading="eager" decoding="async">
             </button>
-            <button class="gallery-item" type="button" style="--ph:#88766e" aria-label="Ampliar foto 4: Cozinha planejada em tons claros">
-                <img src="assets/img/cozinhas/5.webp" srcset="assets/img/cozinhas/5-800.webp 800w, assets/img/cozinhas/5.webp 912w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="912" height="708" alt="Cozinha planejada em tons claros" loading="lazy" decoding="async">
+            <button class="gallery-item" type="button" data-ambiente="quartos" style="--ph:#827a71" aria-label="Ampliar foto 4: Quarto planejado 1">
+                <img src="assets/img/quartos/1.webp" srcset="assets/img/quartos/1-800.webp 800w, assets/img/quartos/1.webp 493w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="493" height="391" alt="Quarto planejado 1" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="quartos" style="--ph:#766d69" aria-label="Ampliar foto 5: Quarto planejado 2">
+                <img src="assets/img/quartos/10.webp" srcset="assets/img/quartos/10-800.webp 800w, assets/img/quartos/10.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Quarto planejado 2" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="quartos" style="--ph:#827871" aria-label="Ampliar foto 6: Quarto planejado 3">
+                <img src="assets/img/quartos/11.webp" srcset="assets/img/quartos/11-800.webp 800w, assets/img/quartos/11.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Quarto planejado 3" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="salas" style="--ph:#787061" aria-label="Ampliar foto 7: Sala planejada 1">
+                <img src="assets/img/salas/1.webp" srcset="assets/img/salas/1-800.webp 800w, assets/img/salas/1.webp 907w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="907" height="928" alt="Sala planejada 1" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="salas" style="--ph:#7e7e7a" aria-label="Ampliar foto 8: Sala planejada 2">
+                <img src="assets/img/salas/2.webp" srcset="assets/img/salas/2-800.webp 800w, assets/img/salas/2.webp 746w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="746" height="948" alt="Sala planejada 2" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="salas" style="--ph:#77706e" aria-label="Ampliar foto 9: Sala planejada 3">
+                <img src="assets/img/salas/3.webp" srcset="assets/img/salas/3-800.webp 800w, assets/img/salas/3.webp 933w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="933" height="711" alt="Sala planejada 3" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="banheiros" style="--ph:#76684d" aria-label="Ampliar foto 10: Banheiro planejado 1">
+                <img src="assets/img/banheiros/1.webp" srcset="assets/img/banheiros/1-800.webp 800w, assets/img/banheiros/1.webp 898w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="898" height="704" alt="Banheiro planejado 1" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="banheiros" style="--ph:#7f7e7f" aria-label="Ampliar foto 11: Banheiro planejado 2">
+                <img src="assets/img/banheiros/2.webp" srcset="assets/img/banheiros/2-800.webp 800w, assets/img/banheiros/2.webp 513w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="513" height="712" alt="Banheiro planejado 2" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="banheiros" style="--ph:#716256" aria-label="Ampliar foto 12: Banheiro planejado 3">
+                <img src="assets/img/banheiros/3.webp" srcset="assets/img/banheiros/3-800.webp 800w, assets/img/banheiros/3.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Banheiro planejado 3" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#827b75" aria-label="Ampliar foto 13: Escritório planejado 1">
+                <img src="assets/img/escritorios/1.webp" srcset="assets/img/escritorios/1-800.webp 800w, assets/img/escritorios/1.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 1" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#6a6c70" aria-label="Ampliar foto 14: Escritório planejado 2">
+                <img src="assets/img/escritorios/2.webp" srcset="assets/img/escritorios/2-800.webp 800w, assets/img/escritorios/2.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 2" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="escritorios" style="--ph:#686055" aria-label="Ampliar foto 15: Escritório planejado 3">
+                <img src="assets/img/escritorios/3.webp" srcset="assets/img/escritorios/3-800.webp 800w, assets/img/escritorios/3.webp 1200w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1200" height="1600" alt="Escritório planejado 3" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="comerciais" style="--ph:#856c59" aria-label="Ampliar foto 16: Móvel comercial planejado 1">
+                <img src="assets/img/comerciais/1.webp" srcset="assets/img/comerciais/1-800.webp 800w, assets/img/comerciais/1.webp 533w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="533" height="794" alt="Móvel comercial planejado 1" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="comerciais" style="--ph:#615f61" aria-label="Ampliar foto 17: Móvel comercial planejado 2">
+                <img src="assets/img/comerciais/2.webp" srcset="assets/img/comerciais/2-800.webp 800w, assets/img/comerciais/2.webp 465w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="465" height="414" alt="Móvel comercial planejado 2" loading="lazy" decoding="async">
+            </button>
+            <button class="gallery-item" type="button" data-ambiente="comerciais" style="--ph:#695850" aria-label="Ampliar foto 18: Móvel comercial planejado 3">
+                <img src="assets/img/comerciais/3.webp" srcset="assets/img/comerciais/3-800.webp 800w, assets/img/comerciais/3.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" width="1600" height="1200" alt="Móvel comercial planejado 3" loading="lazy" decoding="async">
             </button>
             </div>
         </section>
+        <section class="quiz" id="quiz" aria-labelledby="quiz-titulo" data-whatsapp="5548984430815">
+            <div class="quiz-inner">
+                <header class="section-head">
+                    <h2 id="quiz-titulo">Qual é o seu estilo?</h2>
+                    <p class="quiz-lead">Quatro toques e a gente mostra projetos reais com a sua cara.</p>
+                </header>
+                <div class="quiz-card">
+                    <div class="quiz-regua" aria-hidden="true">
+                        <span class="quiz-regua-fill"></span>
+                    </div>
+                    <p class="quiz-progresso" data-quiz-progresso></p>
+                    <div class="quiz-palco" data-quiz-palco aria-live="polite">
+                        <div class="quiz-tela">
+                            <p class="quiz-intro">Responda rapidinho e descubra que tipo de móvel planejado combina com você.</p>
+                            <a class="btn btn-primary" href="#projetos" data-quiz-iniciar>Começar o teste</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <section class="quote" id="orcamento" aria-labelledby="orcamento-titulo">
@@ -189,7 +479,7 @@
 
     <a class="whatsapp-float" href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
 
-    <script src="assets/js/site.js?v=4ba3e4af70" defer></script>
+    <script src="assets/js/site.js?v=d5e7c3e6c5" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -51,10 +51,56 @@ def foto(caminho: str, alt: str, i: int, classe: str = "", prioridade: bool = Fa
     grande = f"{IMG}/{caminho}.webp"
     w, h = Image.open(RAIZ / grande).size
     carregar = 'fetchpriority="high"' if prioridade else ('loading="eager"' if i < 3 else 'loading="lazy"')
-    sizes = "100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+    # banner: no celular a foto é recortada (cover) e ampliada, então pede a versão grande
+    sizes = "(max-width: 760px) 220vw, 100vw" if prioridade else "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
     cls = f' class="{classe}"' if classe else ""
     return (f'<img{cls} src="{grande}" srcset="{IMG}/{caminho}-800.webp 800w, {grande} {w}w" sizes="{sizes}" '
             f'width="{w}" height="{h}" alt="{escape(alt)}" {carregar} decoding="async">')
+
+
+# ---------- módulos (cada recurso tem seu parcial HTML, CSS e JS) ----------
+PARCIAIS = RAIZ / "src" / "partials"
+
+
+def parcial(nome: str, **campos: str) -> str:
+    """Lê src/partials/<nome>.html e troca os marcadores {{CHAVE}} pelos valores dados."""
+    arq = PARCIAIS / f"{nome}.html"
+    if not arq.exists():
+        return ""
+    texto = arq.read_text(encoding="utf-8")
+    for chave, valor in {**MARCADORES_GLOBAIS(), **campos}.items():
+        texto = texto.replace("{{" + chave + "}}", valor)
+    return texto
+
+
+def MARCADORES_GLOBAIS() -> dict[str, str]:
+    return {"WHATSAPP_NUMERO": C["telefone_link"].lstrip("+"), "WHATSAPP_URL": C["whatsapp"],
+            "INSTAGRAM_URL": C["instagram"], "TELEFONE": C["telefone"]}
+
+
+def recursos(*modulos: str) -> str:
+    """<link>/<script> versionados para os módulos que existirem em assets/css|js/<nome>."""
+    tags = []
+    for m in modulos:
+        if (RAIZ / f"assets/css/{m}.css").exists():
+            tags.append(f'    <link rel="stylesheet" href="{versao(f"assets/css/{m}.css")}">')
+        if (RAIZ / f"assets/js/{m}.js").exists():
+            tags.append(f'    <script src="{versao(f"assets/js/{m}.js")}" defer></script>')
+    return "\n".join(tags) + ("\n" if tags else "")
+
+
+def dados_fotos() -> str:
+    """assets/data/fotos.json: catálogo de fotos para o quiz e a galeria (estilos vêm de src/estilos.json)."""
+    estilos_arq = RAIZ / "src" / "estilos.json"
+    estilos = json.loads(estilos_arq.read_text(encoding="utf-8")) if estilos_arq.exists() else {}
+    fotos = []
+    for a in DADOS["ambientes"]:
+        for i, n in enumerate(a["fotos"]):
+            c = f'{a["pasta"]}/{n}'
+            fotos.append({"id": c, "ambiente": a["pasta"], "nome_ambiente": a["menu"], "pagina": a["arquivo"],
+                          "src": f"{IMG}/{c}.webp", "src800": f"{IMG}/{c}-800.webp",
+                          "alt": f'{a["alt"]} {i + 1}', "cor": cor_media(c), "estilos": estilos.get(c, [])})
+    return json.dumps(fotos, ensure_ascii=False, indent=1) + "\n"
 
 
 def cor_media(caminho: str) -> str:
@@ -183,7 +229,7 @@ def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
     <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{versao("assets/css/site.css")}">
-{extra}    <script type="application/ld+json">{dados_estruturados()}</script>
+{recursos("galeria")}{extra}    <script type="application/ld+json">{dados_estruturados()}</script>
 </head>
 <body>
 '''
@@ -246,7 +292,8 @@ def rodape() -> str:
 def galeria(fotos: list[tuple[str, str]]) -> str:
     itens = []
     for i, (caminho, alt) in enumerate(fotos):
-        itens.append(f'''            <button class="gallery-item" type="button" style="--ph:{cor_media(caminho)}" aria-label="Ampliar foto {i + 1}: {escape(alt)}">
+        amb = caminho.split("/")[0]
+        itens.append(f'''            <button class="gallery-item" type="button" data-ambiente="{amb}" style="--ph:{cor_media(caminho)}" aria-label="Ampliar foto {i + 1}: {escape(alt)}">
                 {foto(caminho, alt, i)}
             </button>''')
     return "\n".join(itens)
@@ -284,8 +331,16 @@ def pagina_inicial() -> str:
     fotos = [(f["foto"], f["alt"]) for f in h["fotos"]]
     b = f'{IMG}/{h["banner"]}'
     preload = (f'    <link rel="preload" as="image" href="{b}.webp" imagesrcset="{b}-800.webp 800w, {b}.webp 1600w" '
-               f'imagesizes="100vw" fetchpriority="high">\n')
-    return cabeca(DADOS["nome"], DADOS["descricao"], "index.html", preload) + menu() + f'''
+               f'imagesizes="(max-width: 760px) 220vw, 100vw" fetchpriority="high">\n') + recursos("hero", "simulador", "quiz")
+    # destaques: 3 fotos de cada ambiente, para o mosaico com filtros
+    destaques = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for a in DADOS["ambientes"] for i, n in enumerate(a["fotos"][:3])]
+    filtros = "\n".join(
+        ['                <button type="button" class="filter-chip" data-filtro="todos" aria-pressed="true">Todos</button>'] +
+        [f'                <button type="button" class="filter-chip" data-filtro="{a["pasta"]}" aria-pressed="false">{escape(a["menu"])}</button>'
+         for a in DADOS["ambientes"]])
+    hero = parcial("hero", FOTO_BANNER=foto(h["banner"], "Cozinha planejada pronta", 0, prioridade=True),
+                   TITULO=DADOS["nome"], SLOGAN=DADOS["slogan"], PRIMEIRO_AMBIENTE=DADOS["ambientes"][0]["arquivo"])
+    return cabeca(DADOS["nome"], DADOS["descricao"], "index.html", preload) + menu() + (hero or f'''
 
     <header class="hero-banner">
         {foto(h["banner"], "", 0, prioridade=True)}
@@ -297,7 +352,7 @@ def pagina_inicial() -> str:
                 <a class="btn btn-ghost" href="{DADOS["ambientes"][0]["arquivo"]}">Ver projetos</a>
             </div>
         </div>
-    </header>
+    </header>''') + f'''
 
     <main id="conteudo">
         <section class="rooms" aria-labelledby="ambientes-titulo">
@@ -310,14 +365,19 @@ def pagina_inicial() -> str:
             </ul>
         </section>
 
-        <section class="gallery-section" aria-labelledby="destaques-titulo">
+{parcial("simulador")}
+        <section class="gallery-section" id="projetos" aria-labelledby="destaques-titulo">
             <header class="section-head">
                 <h2 id="destaques-titulo">Projetos em destaque</h2>
             </header>
-            <div class="gallery-container">
-{galeria(fotos)}
+            <div class="filter-bar" role="group" aria-label="Filtrar por ambiente">
+{filtros}
+            </div>
+            <div class="gallery-container gallery-mosaic" data-filtravel>
+{galeria(destaques)}
             </div>
         </section>
+{parcial("quiz")}
     </main>
 {formulario_orcamento()}
 ''' + rodape()
@@ -405,7 +465,7 @@ def manifesto() -> str:
 
 
 def arquivos() -> dict[str, str]:
-    saida = {"site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
+    saida = {"assets/data/fotos.json": dados_fotos(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
              "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
     for a in DADOS["ambientes"]:
         saida[a["arquivo"]] = pagina_ambiente(a)
@@ -423,6 +483,7 @@ def main() -> None:
         if atual != conteudo:
             desatualizados.append(nome)
             if not conferir:
+                caminho.parent.mkdir(parents=True, exist_ok=True)
                 caminho.write_text(conteudo, encoding="utf-8", newline="\n")
     if conferir and desatualizados:
         sys.exit("Desatualizados (rode python scripts/build.py): " + ", ".join(desatualizados))

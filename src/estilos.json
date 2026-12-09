@@ -1,0 +1,534 @@
+{
+ "cozinhas/4": [
+  "escuro",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "cozinhas/5": [
+  "claro",
+  "classico"
+ ],
+ "cozinhas/16": [
+  "claro",
+  "aconchegante"
+ ],
+ "cozinhas/7": [
+  "escuro",
+  "moderno"
+ ],
+ "cozinhas/23": [
+  "escuro",
+  "moderno",
+  "vidro"
+ ],
+ "cozinhas/2": [
+  "escuro",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "cozinhas/3": [
+  "escuro",
+  "moderno"
+ ],
+ "cozinhas/9": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "cozinhas/10": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "cozinhas/11": [
+  "claro",
+  "moderno"
+ ],
+ "cozinhas/12": [
+  "escuro",
+  "moderno",
+  "espelho"
+ ],
+ "cozinhas/13": [
+  "claro",
+  "classico",
+  "vidro"
+ ],
+ "cozinhas/14": [
+  "claro",
+  "classico"
+ ],
+ "cozinhas/15": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "cozinhas/17": [
+  "claro",
+  "moderno"
+ ],
+ "cozinhas/18": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "cozinhas/19": [
+  "claro",
+  "moderno",
+  "vidro"
+ ],
+ "cozinhas/20": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "cozinhas/21": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "cozinhas/22": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "cozinhas/24": [
+  "claro",
+  "classico"
+ ],
+ "quartos/1": [
+  "escuro",
+  "moderno",
+  "iluminacao"
+ ],
+ "quartos/10": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/11": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "quartos/12": [
+  "claro",
+  "classico",
+  "espelho"
+ ],
+ "quartos/13": [
+  "claro",
+  "classico",
+  "iluminacao"
+ ],
+ "quartos/14": [
+  "escuro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/15": [
+  "madeirado",
+  "aconchegante",
+  "espelho"
+ ],
+ "quartos/16": [
+  "escuro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/17": [
+  "madeirado",
+  "aconchegante",
+  "espelho"
+ ],
+ "quartos/18": [
+  "escuro",
+  "moderno",
+  "iluminacao"
+ ],
+ "quartos/19": [
+  "escuro",
+  "moderno",
+  "iluminacao"
+ ],
+ "quartos/2": [
+  "claro",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "quartos/20": [
+  "claro",
+  "moderno",
+  "espelho"
+ ],
+ "quartos/21": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/22": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/23": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/24": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/25": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "quartos/26": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/27": [
+  "madeirado",
+  "classico"
+ ],
+ "quartos/28": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/29": [
+  "claro",
+  "classico"
+ ],
+ "quartos/3": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho",
+  "vidro"
+ ],
+ "quartos/30": [
+  "claro",
+  "classico",
+  "espelho"
+ ],
+ "quartos/31": [
+  "claro",
+  "aconchegante",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/4": [
+  "claro",
+  "moderno",
+  "espelho"
+ ],
+ "quartos/5": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "quartos/6": [
+  "claro",
+  "moderno",
+  "espelho"
+ ],
+ "quartos/7": [
+  "claro",
+  "aconchegante",
+  "espelho"
+ ],
+ "quartos/8": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "quartos/9": [
+  "claro",
+  "aconchegante",
+  "espelho"
+ ],
+ "salas/1": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "salas/2": [
+  "escuro",
+  "moderno",
+  "iluminacao"
+ ],
+ "salas/3": [
+  "madeirado",
+  "aconchegante",
+  "espelho"
+ ],
+ "salas/4": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "salas/5": [
+  "escuro",
+  "moderno"
+ ],
+ "salas/6": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "salas/7": [
+  "claro",
+  "classico",
+  "espelho",
+  "vidro"
+ ],
+ "salas/8": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "salas/9": [
+  "madeirado",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "salas/10": [
+  "escuro",
+  "moderno",
+  "iluminacao"
+ ],
+ "salas/11": [
+  "claro",
+  "classico",
+  "iluminacao"
+ ],
+ "salas/12": [
+  "madeirado",
+  "aconchegante",
+  "espelho"
+ ],
+ "salas/13": [
+  "madeirado",
+  "aconchegante",
+  "vidro"
+ ],
+ "salas/14": [
+  "madeirado",
+  "moderno",
+  "espelho"
+ ],
+ "salas/15": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "salas/16": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "salas/17": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "salas/18": [
+  "claro",
+  "moderno"
+ ],
+ "salas/19": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "salas/20": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "salas/21": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "salas/22": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "salas/23": [
+  "madeirado",
+  "moderno",
+  "iluminacao"
+ ],
+ "salas/24": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "banheiros/1": [
+  "claro",
+  "classico",
+  "iluminacao",
+  "espelho"
+ ],
+ "banheiros/2": [
+  "claro",
+  "moderno",
+  "espelho"
+ ],
+ "banheiros/3": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "banheiros/4": [
+  "claro",
+  "moderno",
+  "espelho",
+  "vidro"
+ ],
+ "banheiros/5": [
+  "escuro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "banheiros/6": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao",
+  "espelho",
+  "vidro"
+ ],
+ "banheiros/7": [
+  "escuro",
+  "classico",
+  "espelho"
+ ],
+ "banheiros/8": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "banheiros/9": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "banheiros/10": [
+  "madeirado",
+  "moderno",
+  "iluminacao",
+  "espelho",
+  "vidro"
+ ],
+ "banheiros/11": [
+  "claro",
+  "moderno",
+  "iluminacao",
+  "espelho"
+ ],
+ "banheiros/12": [
+  "claro",
+  "moderno",
+  "espelho"
+ ],
+ "banheiros/13": [
+  "claro",
+  "classico",
+  "espelho"
+ ],
+ "banheiros/14": [
+  "claro",
+  "classico",
+  "espelho"
+ ],
+ "banheiros/15": [
+  "escuro",
+  "moderno",
+  "espelho",
+  "vidro"
+ ],
+ "banheiros/16": [
+  "claro",
+  "moderno",
+  "espelho"
+ ],
+ "banheiros/17": [
+  "claro",
+  "classico",
+  "espelho",
+  "vidro"
+ ],
+ "banheiros/18": [
+  "escuro",
+  "classico",
+  "espelho",
+  "vidro"
+ ],
+ "escritorios/1": [
+  "madeirado",
+  "aconchegante",
+  "iluminacao"
+ ],
+ "escritorios/2": [
+  "claro",
+  "moderno"
+ ],
+ "escritorios/3": [
+  "madeirado",
+  "moderno",
+  "iluminacao"
+ ],
+ "escritorios/4": [
+  "claro",
+  "moderno"
+ ],
+ "escritorios/5": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "comerciais/1": [
+  "madeirado",
+  "aconchegante"
+ ],
+ "comerciais/2": [
+  "madeirado",
+  "moderno",
+  "iluminacao",
+  "vidro"
+ ],
+ "comerciais/3": [
+  "claro",
+  "moderno",
+  "iluminacao"
+ ],
+ "comerciais/4": [
+  "claro",
+  "moderno"
+ ],
+ "comerciais/5": [
+  "madeirado",
+  "aconchegante"
+ ]
+}

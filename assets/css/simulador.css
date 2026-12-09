@@ -1,0 +1,103 @@
+/* Simulador de acabamentos */
+.simulador {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 2.5rem) 0;
+}
+.sim-grid { display: grid; gap: 1.25rem; min-width: 0; }
+.sim-stage {
+  position: sticky;
+  top: calc(var(--nav-h) + .25rem);
+  z-index: 2;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: .5rem;
+  box-shadow: 0 10px 24px -18px rgba(31, 45, 58, .6);
+}
+.sim-art { display: block; width: 100%; height: auto; border-radius: 3px; }
+.sim-note { font-size: .82rem; color: var(--ink-soft); padding: .5rem .25rem .1rem; }
+
+/* troca de madeira: o padrão antigo some devagar por cima do novo */
+.sim-ghost { animation: sim-fade .55s var(--ease) forwards; pointer-events: none; }
+@keyframes sim-fade { to { opacity: 0; } }
+.sim-entra { animation: sim-in .5s var(--ease); }
+@keyframes sim-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* puxadores */
+.sim-h-cava, .sim-h-bar { transition: opacity .35s var(--ease); }
+.simulador .sim-h-bar { opacity: 0; fill: #1b1b1b; }
+.simulador[data-puxador="preto"] .sim-h-bar { opacity: 1; }
+.simulador[data-puxador="dourado"] .sim-h-bar { opacity: 1; fill: url(#sim-ouro); }
+.simulador:not([data-puxador="cava"]) .sim-h-cava { opacity: 0; }
+
+/* porta entreabre ao trocar o puxador */
+.sim-door { transform-box: fill-box; transform-origin: left center; }
+.sim-door[data-lado="l"] { transform-origin: right center; }
+.sim-peek { animation: sim-peek .9s var(--ease); }
+@keyframes sim-peek { 35%, 55% { transform: scaleX(.82); } }
+
+/* LED */
+.sim-led { opacity: 0; transition: opacity .7s ease; }
+.simulador[data-led="sim"] .sim-led { opacity: 1; }
+
+/* controles */
+.sim-controls { display: grid; gap: 1rem; min-width: 0; }
+.sim-group { border: 0; min-width: 0; }
+.sim-group legend { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); margin-bottom: .45rem; }
+.sim-row {
+  display: flex;
+  gap: .5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  margin: -3px;
+  scroll-snap-type: x proximity;
+}
+.sim-row::-webkit-scrollbar { display: none; }
+.sim-chip {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .35rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color .2s, background-color .2s, color .2s;
+}
+.sim-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sim-chip:hover { border-color: var(--wood); }
+.sim-chip:has(input:checked) { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sim-chip:has(input:focus-visible) { outline: 3px solid var(--wood); outline-offset: 2px; }
+.sim-swatch { padding-left: .3rem; }
+.sim-swatch svg { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); flex: none; }
+.sim-swatch:has(input:checked) svg { box-shadow: 0 0 0 2px #fff; }
+
+.sim-resumo {
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  color: var(--ink);
+  border-left: 3px solid var(--wood);
+  padding: .2rem 0 .2rem .8rem;
+}
+.sim-cta { justify-self: start; min-height: 48px; }
+
+@media (max-width: 899px) {
+  .sim-stage { margin: 0 -.25rem; }
+  .sim-note { font-size: .75rem; }
+}
+@media (min-width: 900px) {
+  .sim-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
+  .sim-row { flex-wrap: wrap; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-ghost, .sim-entra, .sim-peek { animation: none; }
+  .sim-led, .sim-h-cava, .sim-h-bar, .sim-chip { transition: none; }
+}

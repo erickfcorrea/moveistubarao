@@ -37,6 +37,18 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
+  // Botão flutuante do WhatsApp some quando uma seção com o próprio botão de contato está na tela
+  const flutuante = document.querySelector('.whatsapp-float');
+  const comContato = document.querySelectorAll('#simulador, #quiz, #orcamento, .cta');
+  if (flutuante && comContato.length && 'IntersectionObserver' in window) {
+    const visiveis = new Set();
+    const obs = new IntersectionObserver((entradas) => {
+      entradas.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
+      flutuante.classList.toggle('is-hidden', visiveis.size > 0);
+    }, { threshold: 0.15 });
+    comContato.forEach((el) => obs.observe(el));
+  }
+
   // Ano no rodapé
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
@@ -66,85 +78,4 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
       if (nome.value.trim()) { nome.removeAttribute('aria-invalid'); erro.hidden = true; }
     });
   }
-
-  // Visualizador de fotos
-  const items = Array.from(document.querySelectorAll('.gallery-item'));
-  if (!items.length) return;
-
-  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const box = document.createElement('div');
-  box.className = 'lightbox';
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Foto ampliada');
-  box.innerHTML = `
-    <button class="lightbox-close" type="button" aria-label="Fechar">${icon('M6 6l12 12M18 6L6 18')}</button>
-    <button class="lightbox-prev" type="button" aria-label="Foto anterior">${icon('M15 5l-7 7 7 7')}</button>
-    <figure><img alt=""><figcaption></figcaption></figure>
-    <button class="lightbox-next" type="button" aria-label="Próxima foto">${icon('M9 5l7 7-7 7')}</button>
-    <p class="lightbox-count" aria-live="polite"></p>`;
-  document.body.appendChild(box);
-
-  const img = box.querySelector('img');
-  const count = box.querySelector('.lightbox-count');
-  const caption = box.querySelector('figcaption');
-  // Conteúdo atrás do visualizador fica inacessível ao teclado/leitor de tela enquanto ele está aberto
-  const fundo = Array.from(document.body.children).filter((el) => el !== box && el.tagName !== 'SCRIPT');
-  const preload = (i) => { const el = items[(i + items.length) % items.length].querySelector('img'); const im = new Image(); im.src = el.currentSrc || el.src; };
-  let index = 0;
-  let lastFocus = null;
-
-  const show = (i) => {
-    index = (i + items.length) % items.length;
-    const src = items[index].querySelector('img');
-    img.src = src.currentSrc || src.src;
-    img.alt = src.alt;
-    caption.textContent = src.alt;
-    preload(index + 1);
-    preload(index - 1);
-    count.textContent = `${index + 1} de ${items.length}`;
-  };
-  const open = (i) => {
-    lastFocus = document.activeElement;
-    show(i);
-    box.classList.add('is-open');
-    fundo.forEach((el) => { el.inert = true; });
-    document.body.style.overflow = 'hidden';
-    box.querySelector('.lightbox-close').focus();
-  };
-  const close = () => {
-    box.classList.remove('is-open');
-    fundo.forEach((el) => { el.inert = false; });
-    document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
-  };
-
-  items.forEach((item, i) => item.addEventListener('click', () => open(i)));
-  box.querySelector('.lightbox-close').addEventListener('click', close);
-  box.querySelector('.lightbox-prev').addEventListener('click', () => show(index - 1));
-  box.querySelector('.lightbox-next').addEventListener('click', () => show(index + 1));
-  box.addEventListener('click', (e) => { if (e.target === box || e.target.tagName === 'FIGURE') close(); });
-
-  document.addEventListener('keydown', (e) => {
-    if (!box.classList.contains('is-open')) return;
-    if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowLeft') show(index - 1);
-    else if (e.key === 'ArrowRight') show(index + 1);
-    else if (e.key === 'Tab') {
-      const btns = Array.from(box.querySelectorAll('button'));
-      const at = btns.indexOf(document.activeElement);
-      e.preventDefault();
-      btns[(at + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
-    }
-  });
-
-  // Deslizar no celular
-  let startX = null;
-  box.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener('touchend', (e) => {
-    if (startX === null) return;
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
-    startX = null;
-  });
 })();

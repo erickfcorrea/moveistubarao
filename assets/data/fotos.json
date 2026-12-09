@@ -1,0 +1,1574 @@
+[
+ {
+  "id": "cozinhas/4",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/4.webp",
+  "src800": "assets/img/cozinhas/4-800.webp",
+  "alt": "Cozinha planejada 1",
+  "cor": "#74675c",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "cozinhas/5",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/5.webp",
+  "src800": "assets/img/cozinhas/5-800.webp",
+  "alt": "Cozinha planejada 2",
+  "cor": "#88766e",
+  "estilos": [
+   "claro",
+   "classico"
+  ]
+ },
+ {
+  "id": "cozinhas/16",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/16.webp",
+  "src800": "assets/img/cozinhas/16-800.webp",
+  "alt": "Cozinha planejada 3",
+  "cor": "#806f67",
+  "estilos": [
+   "claro",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "cozinhas/7",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/7.webp",
+  "src800": "assets/img/cozinhas/7-800.webp",
+  "alt": "Cozinha planejada 4",
+  "cor": "#6a6b6b",
+  "estilos": [
+   "escuro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "cozinhas/23",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/23.webp",
+  "src800": "assets/img/cozinhas/23-800.webp",
+  "alt": "Cozinha planejada 5",
+  "cor": "#6b6c6b",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "vidro"
+  ]
+ },
+ {
+  "id": "cozinhas/2",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/2.webp",
+  "src800": "assets/img/cozinhas/2-800.webp",
+  "alt": "Cozinha planejada 6",
+  "cor": "#5d5c5a",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "cozinhas/3",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/3.webp",
+  "src800": "assets/img/cozinhas/3-800.webp",
+  "alt": "Cozinha planejada 7",
+  "cor": "#6a6867",
+  "estilos": [
+   "escuro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "cozinhas/9",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/9.webp",
+  "src800": "assets/img/cozinhas/9-800.webp",
+  "alt": "Cozinha planejada 8",
+  "cor": "#756f67",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "cozinhas/10",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/10.webp",
+  "src800": "assets/img/cozinhas/10-800.webp",
+  "alt": "Cozinha planejada 9",
+  "cor": "#76685c",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "cozinhas/11",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/11.webp",
+  "src800": "assets/img/cozinhas/11-800.webp",
+  "alt": "Cozinha planejada 10",
+  "cor": "#807c7a",
+  "estilos": [
+   "claro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "cozinhas/12",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/12.webp",
+  "src800": "assets/img/cozinhas/12-800.webp",
+  "alt": "Cozinha planejada 11",
+  "cor": "#756555",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "cozinhas/13",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/13.webp",
+  "src800": "assets/img/cozinhas/13-800.webp",
+  "alt": "Cozinha planejada 12",
+  "cor": "#766960",
+  "estilos": [
+   "claro",
+   "classico",
+   "vidro"
+  ]
+ },
+ {
+  "id": "cozinhas/14",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/14.webp",
+  "src800": "assets/img/cozinhas/14-800.webp",
+  "alt": "Cozinha planejada 13",
+  "cor": "#695a51",
+  "estilos": [
+   "claro",
+   "classico"
+  ]
+ },
+ {
+  "id": "cozinhas/15",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/15.webp",
+  "src800": "assets/img/cozinhas/15-800.webp",
+  "alt": "Cozinha planejada 14",
+  "cor": "#7a776e",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "cozinhas/17",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/17.webp",
+  "src800": "assets/img/cozinhas/17-800.webp",
+  "alt": "Cozinha planejada 15",
+  "cor": "#7b7977",
+  "estilos": [
+   "claro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "cozinhas/18",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/18.webp",
+  "src800": "assets/img/cozinhas/18-800.webp",
+  "alt": "Cozinha planejada 16",
+  "cor": "#817168",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "cozinhas/19",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/19.webp",
+  "src800": "assets/img/cozinhas/19-800.webp",
+  "alt": "Cozinha planejada 17",
+  "cor": "#6c6965",
+  "estilos": [
+   "claro",
+   "moderno",
+   "vidro"
+  ]
+ },
+ {
+  "id": "cozinhas/20",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/20.webp",
+  "src800": "assets/img/cozinhas/20-800.webp",
+  "alt": "Cozinha planejada 18",
+  "cor": "#896f5d",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "cozinhas/21",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/21.webp",
+  "src800": "assets/img/cozinhas/21-800.webp",
+  "alt": "Cozinha planejada 19",
+  "cor": "#846d54",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "cozinhas/22",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/22.webp",
+  "src800": "assets/img/cozinhas/22-800.webp",
+  "alt": "Cozinha planejada 20",
+  "cor": "#79624a",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "cozinhas/24",
+  "ambiente": "cozinhas",
+  "nome_ambiente": "Cozinhas",
+  "pagina": "cozinhas.html",
+  "src": "assets/img/cozinhas/24.webp",
+  "src800": "assets/img/cozinhas/24-800.webp",
+  "alt": "Cozinha planejada 21",
+  "cor": "#6d6e6b",
+  "estilos": [
+   "claro",
+   "classico"
+  ]
+ },
+ {
+  "id": "quartos/1",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/1.webp",
+  "src800": "assets/img/quartos/1-800.webp",
+  "alt": "Quarto planejado 1",
+  "cor": "#827a71",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/10",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/10.webp",
+  "src800": "assets/img/quartos/10-800.webp",
+  "alt": "Quarto planejado 2",
+  "cor": "#766d69",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/11",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/11.webp",
+  "src800": "assets/img/quartos/11-800.webp",
+  "alt": "Quarto planejado 3",
+  "cor": "#827871",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/12",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/12.webp",
+  "src800": "assets/img/quartos/12-800.webp",
+  "alt": "Quarto planejado 4",
+  "cor": "#777b7d",
+  "estilos": [
+   "claro",
+   "classico",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/13",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/13.webp",
+  "src800": "assets/img/quartos/13-800.webp",
+  "alt": "Quarto planejado 5",
+  "cor": "#8b817c",
+  "estilos": [
+   "claro",
+   "classico",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/14",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/14.webp",
+  "src800": "assets/img/quartos/14-800.webp",
+  "alt": "Quarto planejado 6",
+  "cor": "#6b6965",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/15",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/15.webp",
+  "src800": "assets/img/quartos/15-800.webp",
+  "alt": "Quarto planejado 7",
+  "cor": "#7d7778",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/16",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/16.webp",
+  "src800": "assets/img/quartos/16-800.webp",
+  "alt": "Quarto planejado 8",
+  "cor": "#625441",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/17",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/17.webp",
+  "src800": "assets/img/quartos/17-800.webp",
+  "alt": "Quarto planejado 9",
+  "cor": "#836d5a",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/18",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/18.webp",
+  "src800": "assets/img/quartos/18-800.webp",
+  "alt": "Quarto planejado 10",
+  "cor": "#6c6459",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/19",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/19.webp",
+  "src800": "assets/img/quartos/19-800.webp",
+  "alt": "Quarto planejado 11",
+  "cor": "#72685b",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/2",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/2.webp",
+  "src800": "assets/img/quartos/2-800.webp",
+  "alt": "Quarto planejado 12",
+  "cor": "#979291",
+  "estilos": [
+   "claro",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/20",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/20.webp",
+  "src800": "assets/img/quartos/20-800.webp",
+  "alt": "Quarto planejado 13",
+  "cor": "#7a7d7f",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/21",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/21.webp",
+  "src800": "assets/img/quartos/21-800.webp",
+  "alt": "Quarto planejado 14",
+  "cor": "#897263",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/22",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/22.webp",
+  "src800": "assets/img/quartos/22-800.webp",
+  "alt": "Quarto planejado 15",
+  "cor": "#8d7565",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/23",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/23.webp",
+  "src800": "assets/img/quartos/23-800.webp",
+  "alt": "Quarto planejado 16",
+  "cor": "#897462",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/24",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/24.webp",
+  "src800": "assets/img/quartos/24-800.webp",
+  "alt": "Quarto planejado 17",
+  "cor": "#776a65",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/25",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/25.webp",
+  "src800": "assets/img/quartos/25-800.webp",
+  "alt": "Quarto planejado 18",
+  "cor": "#867b6d",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "quartos/26",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/26.webp",
+  "src800": "assets/img/quartos/26-800.webp",
+  "alt": "Quarto planejado 19",
+  "cor": "#7d7a7b",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/27",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/27.webp",
+  "src800": "assets/img/quartos/27-800.webp",
+  "alt": "Quarto planejado 20",
+  "cor": "#877c6d",
+  "estilos": [
+   "madeirado",
+   "classico"
+  ]
+ },
+ {
+  "id": "quartos/28",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/28.webp",
+  "src800": "assets/img/quartos/28-800.webp",
+  "alt": "Quarto planejado 21",
+  "cor": "#76726f",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/29",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/29.webp",
+  "src800": "assets/img/quartos/29-800.webp",
+  "alt": "Quarto planejado 22",
+  "cor": "#6a5848",
+  "estilos": [
+   "claro",
+   "classico"
+  ]
+ },
+ {
+  "id": "quartos/3",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/3.webp",
+  "src800": "assets/img/quartos/3-800.webp",
+  "alt": "Quarto planejado 23",
+  "cor": "#898077",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "quartos/30",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/30.webp",
+  "src800": "assets/img/quartos/30-800.webp",
+  "alt": "Quarto planejado 24",
+  "cor": "#6c5a4b",
+  "estilos": [
+   "claro",
+   "classico",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/31",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/31.webp",
+  "src800": "assets/img/quartos/31-800.webp",
+  "alt": "Quarto planejado 25",
+  "cor": "#6d5545",
+  "estilos": [
+   "claro",
+   "aconchegante",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/4",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/4.webp",
+  "src800": "assets/img/quartos/4-800.webp",
+  "alt": "Quarto planejado 26",
+  "cor": "#8c7d72",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/5",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/5.webp",
+  "src800": "assets/img/quartos/5-800.webp",
+  "alt": "Quarto planejado 27",
+  "cor": "#958576",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "quartos/6",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/6.webp",
+  "src800": "assets/img/quartos/6-800.webp",
+  "alt": "Quarto planejado 28",
+  "cor": "#8c7d72",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/7",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/7.webp",
+  "src800": "assets/img/quartos/7-800.webp",
+  "alt": "Quarto planejado 29",
+  "cor": "#88785f",
+  "estilos": [
+   "claro",
+   "aconchegante",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/8",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/8.webp",
+  "src800": "assets/img/quartos/8-800.webp",
+  "alt": "Quarto planejado 30",
+  "cor": "#685143",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "quartos/9",
+  "ambiente": "quartos",
+  "nome_ambiente": "Quartos",
+  "pagina": "quartos.html",
+  "src": "assets/img/quartos/9.webp",
+  "src800": "assets/img/quartos/9-800.webp",
+  "alt": "Quarto planejado 31",
+  "cor": "#6f675e",
+  "estilos": [
+   "claro",
+   "aconchegante",
+   "espelho"
+  ]
+ },
+ {
+  "id": "salas/1",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/1.webp",
+  "src800": "assets/img/salas/1-800.webp",
+  "alt": "Sala planejada 1",
+  "cor": "#787061",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/2",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/2.webp",
+  "src800": "assets/img/salas/2-800.webp",
+  "alt": "Sala planejada 2",
+  "cor": "#7e7e7a",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/3",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/3.webp",
+  "src800": "assets/img/salas/3-800.webp",
+  "alt": "Sala planejada 3",
+  "cor": "#77706e",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "espelho"
+  ]
+ },
+ {
+  "id": "salas/4",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/4.webp",
+  "src800": "assets/img/salas/4-800.webp",
+  "alt": "Sala planejada 4",
+  "cor": "#81746c",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/5",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/5.webp",
+  "src800": "assets/img/salas/5-800.webp",
+  "alt": "Sala planejada 5",
+  "cor": "#766d61",
+  "estilos": [
+   "escuro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "salas/6",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/6.webp",
+  "src800": "assets/img/salas/6-800.webp",
+  "alt": "Sala planejada 6",
+  "cor": "#817367",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "salas/7",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/7.webp",
+  "src800": "assets/img/salas/7-800.webp",
+  "alt": "Sala planejada 7",
+  "cor": "#888681",
+  "estilos": [
+   "claro",
+   "classico",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "salas/8",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/8.webp",
+  "src800": "assets/img/salas/8-800.webp",
+  "alt": "Sala planejada 8",
+  "cor": "#6d645e",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/9",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/9.webp",
+  "src800": "assets/img/salas/9-800.webp",
+  "alt": "Sala planejada 9",
+  "cor": "#735f44",
+  "estilos": [
+   "madeirado",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "salas/10",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/10.webp",
+  "src800": "assets/img/salas/10-800.webp",
+  "alt": "Sala planejada 10",
+  "cor": "#554927",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/11",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/11.webp",
+  "src800": "assets/img/salas/11-800.webp",
+  "alt": "Sala planejada 11",
+  "cor": "#796a5c",
+  "estilos": [
+   "claro",
+   "classico",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/12",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/12.webp",
+  "src800": "assets/img/salas/12-800.webp",
+  "alt": "Sala planejada 12",
+  "cor": "#77716e",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "espelho"
+  ]
+ },
+ {
+  "id": "salas/13",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/13.webp",
+  "src800": "assets/img/salas/13-800.webp",
+  "alt": "Sala planejada 13",
+  "cor": "#7c7369",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "vidro"
+  ]
+ },
+ {
+  "id": "salas/14",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/14.webp",
+  "src800": "assets/img/salas/14-800.webp",
+  "alt": "Sala planejada 14",
+  "cor": "#786c62",
+  "estilos": [
+   "madeirado",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "salas/15",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/15.webp",
+  "src800": "assets/img/salas/15-800.webp",
+  "alt": "Sala planejada 15",
+  "cor": "#7d7169",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/16",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/16.webp",
+  "src800": "assets/img/salas/16-800.webp",
+  "alt": "Sala planejada 16",
+  "cor": "#595450",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "salas/17",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/17.webp",
+  "src800": "assets/img/salas/17-800.webp",
+  "alt": "Sala planejada 17",
+  "cor": "#5e4b3e",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/18",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/18.webp",
+  "src800": "assets/img/salas/18-800.webp",
+  "alt": "Sala planejada 18",
+  "cor": "#898787",
+  "estilos": [
+   "claro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "salas/19",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/19.webp",
+  "src800": "assets/img/salas/19-800.webp",
+  "alt": "Sala planejada 19",
+  "cor": "#866a44",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/20",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/20.webp",
+  "src800": "assets/img/salas/20-800.webp",
+  "alt": "Sala planejada 20",
+  "cor": "#958571",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "salas/21",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/21.webp",
+  "src800": "assets/img/salas/21-800.webp",
+  "alt": "Sala planejada 21",
+  "cor": "#837c76",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "salas/22",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/22.webp",
+  "src800": "assets/img/salas/22-800.webp",
+  "alt": "Sala planejada 22",
+  "cor": "#807875",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "salas/23",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/23.webp",
+  "src800": "assets/img/salas/23-800.webp",
+  "alt": "Sala planejada 23",
+  "cor": "#807771",
+  "estilos": [
+   "madeirado",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "salas/24",
+  "ambiente": "salas",
+  "nome_ambiente": "Salas",
+  "pagina": "sala.html",
+  "src": "assets/img/salas/24.webp",
+  "src800": "assets/img/salas/24-800.webp",
+  "alt": "Sala planejada 24",
+  "cor": "#908887",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "banheiros/1",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/1.webp",
+  "src800": "assets/img/banheiros/1-800.webp",
+  "alt": "Banheiro planejado 1",
+  "cor": "#76684d",
+  "estilos": [
+   "claro",
+   "classico",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/2",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/2.webp",
+  "src800": "assets/img/banheiros/2-800.webp",
+  "alt": "Banheiro planejado 2",
+  "cor": "#7f7e7f",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/3",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/3.webp",
+  "src800": "assets/img/banheiros/3-800.webp",
+  "alt": "Banheiro planejado 3",
+  "cor": "#716256",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/4",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/4.webp",
+  "src800": "assets/img/banheiros/4-800.webp",
+  "alt": "Banheiro planejado 4",
+  "cor": "#736e6d",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "banheiros/5",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/5.webp",
+  "src800": "assets/img/banheiros/5-800.webp",
+  "alt": "Banheiro planejado 5",
+  "cor": "#777779",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/6",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/6.webp",
+  "src800": "assets/img/banheiros/6-800.webp",
+  "alt": "Banheiro planejado 6",
+  "cor": "#64605b",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "banheiros/7",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/7.webp",
+  "src800": "assets/img/banheiros/7-800.webp",
+  "alt": "Banheiro planejado 7",
+  "cor": "#737271",
+  "estilos": [
+   "escuro",
+   "classico",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/8",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/8.webp",
+  "src800": "assets/img/banheiros/8-800.webp",
+  "alt": "Banheiro planejado 8",
+  "cor": "#746961",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/9",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/9.webp",
+  "src800": "assets/img/banheiros/9-800.webp",
+  "alt": "Banheiro planejado 9",
+  "cor": "#6c5f54",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/10",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/10.webp",
+  "src800": "assets/img/banheiros/10-800.webp",
+  "alt": "Banheiro planejado 10",
+  "cor": "#72634e",
+  "estilos": [
+   "madeirado",
+   "moderno",
+   "iluminacao",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "banheiros/11",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/11.webp",
+  "src800": "assets/img/banheiros/11-800.webp",
+  "alt": "Banheiro planejado 11",
+  "cor": "#72625b",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/12",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/12.webp",
+  "src800": "assets/img/banheiros/12-800.webp",
+  "alt": "Banheiro planejado 12",
+  "cor": "#847f7d",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/13",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/13.webp",
+  "src800": "assets/img/banheiros/13-800.webp",
+  "alt": "Banheiro planejado 13",
+  "cor": "#7c6d64",
+  "estilos": [
+   "claro",
+   "classico",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/14",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/14.webp",
+  "src800": "assets/img/banheiros/14-800.webp",
+  "alt": "Banheiro planejado 14",
+  "cor": "#7b7f80",
+  "estilos": [
+   "claro",
+   "classico",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/15",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/15.webp",
+  "src800": "assets/img/banheiros/15-800.webp",
+  "alt": "Banheiro planejado 15",
+  "cor": "#8f7c6e",
+  "estilos": [
+   "escuro",
+   "moderno",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "banheiros/16",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/16.webp",
+  "src800": "assets/img/banheiros/16-800.webp",
+  "alt": "Banheiro planejado 16",
+  "cor": "#796f65",
+  "estilos": [
+   "claro",
+   "moderno",
+   "espelho"
+  ]
+ },
+ {
+  "id": "banheiros/17",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/17.webp",
+  "src800": "assets/img/banheiros/17-800.webp",
+  "alt": "Banheiro planejado 17",
+  "cor": "#6b6b6a",
+  "estilos": [
+   "claro",
+   "classico",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "banheiros/18",
+  "ambiente": "banheiros",
+  "nome_ambiente": "Banheiros",
+  "pagina": "banheiros.html",
+  "src": "assets/img/banheiros/18.webp",
+  "src800": "assets/img/banheiros/18-800.webp",
+  "alt": "Banheiro planejado 18",
+  "cor": "#686764",
+  "estilos": [
+   "escuro",
+   "classico",
+   "espelho",
+   "vidro"
+  ]
+ },
+ {
+  "id": "escritorios/1",
+  "ambiente": "escritorios",
+  "nome_ambiente": "Escritórios",
+  "pagina": "escritorio.html",
+  "src": "assets/img/escritorios/1.webp",
+  "src800": "assets/img/escritorios/1-800.webp",
+  "alt": "Escritório planejado 1",
+  "cor": "#827b75",
+  "estilos": [
+   "madeirado",
+   "aconchegante",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "escritorios/2",
+  "ambiente": "escritorios",
+  "nome_ambiente": "Escritórios",
+  "pagina": "escritorio.html",
+  "src": "assets/img/escritorios/2.webp",
+  "src800": "assets/img/escritorios/2-800.webp",
+  "alt": "Escritório planejado 2",
+  "cor": "#6a6c70",
+  "estilos": [
+   "claro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "escritorios/3",
+  "ambiente": "escritorios",
+  "nome_ambiente": "Escritórios",
+  "pagina": "escritorio.html",
+  "src": "assets/img/escritorios/3.webp",
+  "src800": "assets/img/escritorios/3-800.webp",
+  "alt": "Escritório planejado 3",
+  "cor": "#686055",
+  "estilos": [
+   "madeirado",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "escritorios/4",
+  "ambiente": "escritorios",
+  "nome_ambiente": "Escritórios",
+  "pagina": "escritorio.html",
+  "src": "assets/img/escritorios/4.webp",
+  "src800": "assets/img/escritorios/4-800.webp",
+  "alt": "Escritório planejado 4",
+  "cor": "#6d6d6c",
+  "estilos": [
+   "claro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "escritorios/5",
+  "ambiente": "escritorios",
+  "nome_ambiente": "Escritórios",
+  "pagina": "escritorio.html",
+  "src": "assets/img/escritorios/5.webp",
+  "src800": "assets/img/escritorios/5-800.webp",
+  "alt": "Escritório planejado 5",
+  "cor": "#716e6f",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "comerciais/1",
+  "ambiente": "comerciais",
+  "nome_ambiente": "Comerciais",
+  "pagina": "comercial.html",
+  "src": "assets/img/comerciais/1.webp",
+  "src800": "assets/img/comerciais/1-800.webp",
+  "alt": "Móvel comercial planejado 1",
+  "cor": "#856c59",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ },
+ {
+  "id": "comerciais/2",
+  "ambiente": "comerciais",
+  "nome_ambiente": "Comerciais",
+  "pagina": "comercial.html",
+  "src": "assets/img/comerciais/2.webp",
+  "src800": "assets/img/comerciais/2-800.webp",
+  "alt": "Móvel comercial planejado 2",
+  "cor": "#615f61",
+  "estilos": [
+   "madeirado",
+   "moderno",
+   "iluminacao",
+   "vidro"
+  ]
+ },
+ {
+  "id": "comerciais/3",
+  "ambiente": "comerciais",
+  "nome_ambiente": "Comerciais",
+  "pagina": "comercial.html",
+  "src": "assets/img/comerciais/3.webp",
+  "src800": "assets/img/comerciais/3-800.webp",
+  "alt": "Móvel comercial planejado 3",
+  "cor": "#695850",
+  "estilos": [
+   "claro",
+   "moderno",
+   "iluminacao"
+  ]
+ },
+ {
+  "id": "comerciais/4",
+  "ambiente": "comerciais",
+  "nome_ambiente": "Comerciais",
+  "pagina": "comercial.html",
+  "src": "assets/img/comerciais/4.webp",
+  "src800": "assets/img/comerciais/4-800.webp",
+  "alt": "Móvel comercial planejado 4",
+  "cor": "#6e6d6c",
+  "estilos": [
+   "claro",
+   "moderno"
+  ]
+ },
+ {
+  "id": "comerciais/5",
+  "ambiente": "comerciais",
+  "nome_ambiente": "Comerciais",
+  "pagina": "comercial.html",
+  "src": "assets/img/comerciais/5.webp",
+  "src800": "assets/img/comerciais/5-800.webp",
+  "alt": "Móvel comercial planejado 5",
+  "cor": "#826d5f",
+  "estilos": [
+   "madeirado",
+   "aconchegante"
+  ]
+ }
+]
