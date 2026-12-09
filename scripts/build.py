@@ -23,7 +23,8 @@ C = DADOS["contato"]
 
 def versao(caminho: str) -> str:
     """Endereço com hash do conteúdo: o arquivo muda -> o endereço muda -> o navegador baixa de novo."""
-    h = hashlib.sha256((RAIZ / caminho).read_bytes()).hexdigest()[:10]
+    # normaliza CRLF -> LF: o hash precisa ser igual no Windows e no Linux (CI)
+    h = hashlib.sha256((RAIZ / caminho).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10]
     return f"{caminho}?v={h}"
 
 
