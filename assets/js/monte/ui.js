@@ -7,6 +7,7 @@ import {
 } from './modelo.js';
 import { plantaSVG } from './planta.js';
 import { validarProjeto } from './validar.js';
+import { gerarPacote, baixarPDF, tirarFoto, enviar, mensagemWhatsApp, linkWhatsApp } from './exportar.js';
 
 export const CHAVE_SALVO = 'monte-projeto-v1';
 const MAX_COMODOS = 6;
@@ -114,6 +115,11 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   let cena = null;
   let carregando = null;
   let timerSalvar = 0;
+  // Envio: fora do `estado` para que o progresso não redesenhe o painel nem a cena.
+  // fase: ocioso | trabalhando | erro | enviado
+  let envio = { fase: 'ocioso', msg: '' };
+  let exportando = false;
+  const inicioMontagem = performance.now();
 
   // ---------- estado ----------
   const obter = () => estado;
@@ -223,7 +229,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
 
   function sincronizarCena() {
     const comodo = comodoDe(estado);
-    if (!cena || !comodo || editor.hidden) return;
+    if (!cena || !comodo || editor.hidden || exportando) return;
     cena.desenhar(estado.projeto, comodo.id);
     cena.definirConflitos([...conflitosDe(comodo)]);
     cena.selecionar(estado.sel);
@@ -489,7 +495,94 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       <div class="mt-campo"><label for="mt-p-nome">Seu nome</label><input id="mt-p-nome" type="text" maxlength="60" autocomplete="name" value="${esc(p.nome)}" data-campo="nome" ${a} data-k="p-nome"></div>
       <div class="mt-campo"><label for="mt-p-cidade">Cidade</label><input id="mt-p-cidade" type="text" maxlength="60" autocomplete="address-level2" value="${esc(p.cidade)}" data-campo="cidade" ${a} data-k="p-cidade"></div>
       <div class="mt-campo"><label for="mt-p-obs">Observações</label><textarea id="mt-p-obs" rows="4" maxlength="2000" data-campo="observacoes" ${a} data-k="p-obs">${esc(p.observacoes)}</textarea></div>
-      <div class="mt-envio" data-envio></div>`;
+      <div class="mt-isca" aria-hidden="true"><label for="mt-p-site">Deixe em branco</label><input id="mt-p-site" name="site" type="text" tabindex="-1" autocomplete="off" data-isca></div>
+      <div class="mt-envio" data-envio>${htmlEnvio()}</div>`;
+  }
+
+  function htmlEnvio() {
+    const ocupado = envio.fase === 'trabalhando' ? ' disabled' : '';
+    const status = envio.msg ? `<p class="mt-envio-status${envio.fase === 'erro' ? ' mt-envio-erro' : ''}" data-envio-status>${esc(envio.msg)}</p>`
+      : '<p class="mt-envio-status" data-envio-status></p>';
+    const reserva = envio.fase !== 'erro' ? '' : `<div class="mt-envio-reserva">
+        <a class="btn btn-outline" href="${esc(linkWhatsApp(raiz.dataset.whatsapp, mensagemWhatsApp(estado.projeto, catalogo)))}" rel="noopener">Enviar só o texto pelo WhatsApp</a>
+        <button type="button" class="btn btn-outline" data-acao="baixar-pdf"${ocupado}>Baixar meu projeto (PDF)</button>
+      </div>`;
+    return `<button type="button" class="btn btn-primary mt-enviar" data-acao="enviar"${ocupado}>Enviar para a marcenaria</button>
+      <p class="mt-dica">Montamos as imagens e o PDF, salvamos o projeto e abrimos o WhatsApp com o link para a marcenaria.</p>
+      <div role="status" aria-live="polite">${status}</div>${reserva}
+      <div class="mt-acoes">
+        ${reserva ? '' : `<button type="button" class="btn btn-outline" data-acao="baixar-pdf"${ocupado}>Baixar meu projeto (PDF)</button>`}
+        <button type="button" class="btn btn-outline" data-acao="tirar-foto"${ocupado}>Tirar foto</button>
+      </div>`;
+  }
+
+  function mostrarEnvio(fase, msg) {
+    envio = { fase, msg };
+    const alvo = conteudo.querySelector('[data-envio]');
+    if (alvo) alvo.innerHTML = htmlEnvio();
+  }
+  function mostrarProgresso(msg) {
+    envio.msg = msg;
+    const alvo = conteudo.querySelector('[data-envio-status]');
+    if (alvo) alvo.textContent = msg;
+  }
+
+  // Gera imagens/PDF trocando o cômodo da cena; no fim devolve a cena ao cômodo da tela.
+  async function exportar(tarefa) {
+    if (envio.fase === 'trabalhando') return;
+    mostrarEnvio('trabalhando', 'Preparando…');
+    const c = await garantirCena();
+    exportando = true;
+    try {
+      return await tarefa(c ?? null);
+    } finally {
+      exportando = false;
+      sincronizarCena();
+    }
+  }
+
+  async function acaoEnviar() {
+    const v = validarProjeto(estado.projeto, catalogo);
+    if (!v.ok) { mostrarEnvio('erro', `O projeto tem dados inválidos: ${v.erros.slice(0, 2).join('; ')}`); return; }
+    const isca = conteudo.querySelector('[data-isca]')?.value ?? '';
+    try {
+      await exportar(async (c) => {
+        const pacote = await gerarPacote(estado.projeto, c, catalogo, {
+          aoProgresso: (f) => mostrarProgresso(`Montando as imagens e o PDF… ${Math.round(f * 100)}%`),
+        });
+        mostrarProgresso('Enviando o projeto…');
+        await enviar(estado.projeto, pacote, {
+          tempoMontagem: (performance.now() - inicioMontagem) / 1000,
+          numeroWhatsApp: raiz.dataset.whatsapp,
+          catalogo,
+          site: isca,
+        });
+      });
+      mostrarEnvio('enviado', 'Projeto salvo. Abrindo o WhatsApp…');
+    } catch (e) {
+      console.warn('[monte]', e);
+      mostrarEnvio('erro', `${e.message} Você ainda pode mandar o resumo pelo WhatsApp e anexar o PDF.`);
+    }
+  }
+
+  async function acaoBaixar(tipo) {
+    // depois de uma falha no envio, os botões de reserva continuam à vista
+    const fase = envio.fase === 'erro' ? 'erro' : 'ocioso';
+    try {
+      await exportar(async (c) => {
+        if (tipo === 'foto') {
+          if (!c) throw new Error('O 3D não abriu neste aparelho, então não há foto para tirar.');
+          await tirarFoto(c);
+        } else {
+          mostrarProgresso('Montando o PDF…');
+          await baixarPDF(estado.projeto, c, catalogo);
+        }
+      });
+      mostrarEnvio(fase, tipo === 'foto' ? 'Foto baixada.' : 'PDF baixado.');
+    } catch (e) {
+      console.warn('[monte]', e);
+      mostrarEnvio(fase, e.message);
+    }
   }
 
   function renderizar() {
@@ -548,6 +641,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       case 'aba': irAba(d.aba); break;
       case 'ir-comodo': atualizar((s) => ({ ...s, comodoId: d.id, sel: null, avisos: [] })); break;
       case 'novo-comodo': mostrarInicio(true); break;
+      case 'enviar': acaoEnviar(); break;
+      case 'baixar-pdf': acaoBaixar('pdf'); break;
+      case 'tirar-foto': acaoBaixar('foto'); break;
       case 'add-movel': adicionarMovel(d.tipo); break;
       case 'selecionar': atualizar((s) => ({ ...s, sel: d.id, aba: 'editar', avisos: [] })); break;
       case 'passo': {

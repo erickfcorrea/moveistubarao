@@ -181,6 +181,14 @@
 .mt-avisos ul { list-style: none; display: grid; gap: .25rem; }
 .mt-nota { margin: 0 0 .25rem; }
 .mt-envio:empty { display: none; }
+.mt-envio { margin-top: 1rem; }
+.mt-enviar { width: 100%; justify-content: center; }
+.mt-envio-status { margin: .5rem 0 0; font-size: .92rem; line-height: 1.4; min-height: 1.3em; }
+.mt-envio-erro { padding: .55rem .8rem; border-radius: var(--radius); background: #fbeaea; border-left: 4px solid #b3261e; }
+.mt-envio-reserva { display: grid; gap: .5rem; margin-top: .6rem; }
+.mt-envio-reserva .btn { justify-content: center; }
+/* campo-isca: fora da tela para pessoas, visível para robôs que preenchem tudo */
+.mt-isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .mt-conteudo > .mt-campo + .mt-campo { margin-top: .6rem; }
 
 @media (max-width: 420px) {

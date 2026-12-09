@@ -1,0 +1,26 @@
+/* Página do projeto enviado (/projeto/<id>) */
+.pj { max-width: 1100px; margin: 0 auto; padding: 0 1rem 3rem; }
+.pj-meta { min-height: 1.4em; }
+.pj-acoes { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: 0 0 1.2rem; }
+.pj-acoes .btn { justify-content: center; }
+.pj-resumo { text-align: center; margin-bottom: 1.5rem; line-height: 1.5; }
+.pj-obs { max-width: 60ch; margin: .4rem auto 0; white-space: pre-line; }
+.pj-comodo { border-top: 1px solid var(--line); padding-top: 1.4rem; margin-top: 1.6rem; }
+.pj-comodo h2 { font-size: 1.5rem; }
+.pj-medidas { color: var(--ink-soft); margin: .2rem 0 1rem; }
+.pj figure { margin: 0; }
+.pj figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.pj figcaption { font-size: .88rem; color: var(--ink-soft); margin-top: .3rem; }
+.pj-planta { max-width: 760px; margin: 0 auto 1rem; }
+.pj-vistas { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-bottom: 1.2rem; }
+.pj-tabela { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pj table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 640px; }
+.pj caption { text-align: left; font-weight: 700; padding-bottom: .4rem; }
+.pj th, .pj td { text-align: left; vertical-align: top; padding: .45rem .5rem; border-bottom: 1px solid var(--line); }
+.pj thead th { background: #eef1f4; }
+.pj-vazio { text-align: center; display: grid; gap: 1rem; justify-items: center; }
+@media (min-width: 760px) {
+  .pj-vistas { grid-template-columns: 1fr 1fr; }
+  .pj-vistas figure:first-child { grid-column: 1 / -1; }
+}
+.pj [hidden] { display: none !important; }

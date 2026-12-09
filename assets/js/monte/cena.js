@@ -512,7 +512,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     return paraBlob('image/png');
   }
 
-  async function renderizarPara(largura, altura, nomeVista = 'perspectiva', { portasFechadas = true } = {}) {
+  async function renderizarPara(largura, altura, nomeVista = 'perspectiva', { portasFechadas = true, qualidade = 0.82 } = {}) {
     if (!comodoAtual) throw new Error('Nenhum cômodo para renderizar.');
     const salvo = [];
     if (portasFechadas) {
@@ -549,7 +549,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     renderer.setPixelRatio(1);
     renderer.setSize(largura, altura, false);
     renderer.render(cena, cam);
-    const blob = paraBlob('image/jpeg', 0.88);
+    const blob = paraBlob('image/jpeg', qualidade);
     // devolve a tela ao estado de antes no mesmo ciclo (o usuário não vê a troca)
     renderer.setPixelRatio(pr);
     realce.visible = realceVisivel;
