@@ -27,7 +27,10 @@ function htmlComodo(c, i, arquivos, base, catalogo, nomes) {
   const vistas = VISTAS.filter(([v]) => tem(`c${i}-${v}.jpg`))
     .map(([v, rot]) => `<figure><img src="${arq(`c${i}-${v}.jpg`)}" alt="${esc(c.nome)}: vista ${rot.toLowerCase()}" width="1600" height="1000" loading="lazy"><figcaption>${rot}</figcaption></figure>`)
     .join('');
-  const linhas = tabelaMoveis(c, catalogo).map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>${esc(textoAcabamento(nomes, m))}</td><td>${esc(m.posicao)}</td></tr>`).join('');
+  // Catálogo mudou depois do envio: mostra a lista pelo tipo em vez de esconder o projeto inteiro.
+  let tabela;
+  try { tabela = tabelaMoveis(c, catalogo); } catch { tabela = (c.moveis || []).map((m) => ({ nome: String(m.tipo), medidas: [m.largura, m.altura, m.profundidade].map((v) => Number(v).toFixed(2).replace('.', ',')).join(' × '), frentes: '', mdf: m.mdf, puxador: m.puxador, posicao: '' })); }
+  const linhas = tabela.map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>${esc(textoAcabamento(nomes, m))}</td><td>${esc(m.posicao)}</td></tr>`).join('');
   const tabela = linhas
     ? `<div class="pj-tabela"><table><caption>Móveis de ${esc(c.nome)}</caption><thead><tr><th scope="col">Móvel</th><th scope="col">Medidas</th><th scope="col">Frentes</th><th scope="col">Acabamento</th><th scope="col">Posição</th></tr></thead><tbody>${linhas}</tbody></table></div>`
     : '<p>Nenhum móvel neste cômodo.</p>';

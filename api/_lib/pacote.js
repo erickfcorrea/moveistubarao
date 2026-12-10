@@ -57,13 +57,18 @@ function excedeLimiteIp(ip, agora) {
     enviosPorIp.set(chave, recentes);
     return true;
   }
-  recentes.push(agora);
   enviosPorIp.set(chave, recentes);
   // Limpeza simples para a memória não crescer sem limite.
   if (enviosPorIp.size > 5000) {
     for (const [k, v] of enviosPorIp) if (!v.some((t) => agora - t < HORA)) enviosPorIp.delete(k);
   }
   return false;
+}
+
+// Só envios gravados com sucesso contam para o limite: uma falha (400, 500) não gasta a cota de quem tenta de novo.
+function registrarEnvio(ip, agora) {
+  const chave = ip || 'desconhecido';
+  enviosPorIp.set(chave, [...(enviosPorIp.get(chave) || []), agora]);
 }
 
 export async function processarEnvio(formData, { ip, agora = Date.now(), armazenar, remover, env = process.env }) {
@@ -136,5 +141,6 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
     }
     throw e;
   }
+  registrarEnvio(ip, agora);
   return { status: 201, corpo: { id, url: `/projeto/${id}` } };
 }

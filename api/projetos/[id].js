@@ -28,6 +28,8 @@ export async function GET(request) {
     headers: {
       'Content-Type': contentTypeDe(nome),
       'Cache-Control': arquivo ? 'private, max-age=86400' : 'no-store',
+      // PDF enviado pelo visitante: baixa em vez de abrir no domínio do site.
+      ...(nome.endsWith('.pdf') ? { 'Content-Disposition': 'attachment; filename="projeto.pdf"' } : {}),
     },
   });
 }

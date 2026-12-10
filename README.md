@@ -44,7 +44,7 @@ Página `monte-seu-projeto.html`. O visitante cria cômodos com as medidas dele,
 - **Modelos prontos:** `src/modelos-monte/*.json`.
 - **Código:** `assets/js/monte/` (modelo, planta, geometria 3D, cena, interface, exportação).
 - **Envio:** `api/projetos.js` guarda o pacote (imagens, planta e PDF) no Vercel Blob **privado** `moveistubarao-projetos`, em `producao/projetos/<id>/` (site oficial) ou `homo/projetos/<id>/` (prévias). O cliente manda pelo WhatsApp o link `/projeto/<id>`, que mostra planta, imagens, lista de móveis e o PDF.
-- **Apagar projetos antigos:** no painel do Vercel → Storage → `moveistubarao-projetos`, ou `vercel blob list` / `vercel blob del <url>`.
+- **Apagar projetos antigos:** os envios não expiram sozinhos; de tempos em tempos apague os antigos (principalmente `homo/`, que são testes): no painel do Vercel → Storage → `moveistubarao-projetos`, ou `vercel blob list` / `vercel blob del <url>`.
 - **Testes:** `node --test "tests/**/*.test.mjs"` (rodam também no GitHub a cada envio).
 
 ## Publicação
