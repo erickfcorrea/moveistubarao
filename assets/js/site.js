@@ -26,7 +26,22 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
   // Link da página atual
   const current = location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('.nav-links a').forEach((a) => {
-    if (a.getAttribute('href') === current) a.setAttribute('aria-current', 'page');
+    const tambem = (a.dataset.tambem || '').split(' ');
+    if (a.getAttribute('href') === current || tambem.includes(current)) a.setAttribute('aria-current', 'page');
+  });
+
+  // Submenu "Projetos": abre ao passar o mouse ou clicar, fecha ao sair, clicar fora ou com Esc
+  document.querySelectorAll('.nav-grupo').forEach((grupo) => {
+    const btn = grupo.querySelector('.nav-grupo-btn');
+    if (grupo.querySelector('[aria-current="page"]')) btn.classList.add('atual');
+    const abrir = (v) => { grupo.classList.toggle('aberto', v); btn.setAttribute('aria-expanded', String(v)); };
+    btn.addEventListener('click', () => abrir(!grupo.classList.contains('aberto')));
+    const hover = window.matchMedia('(hover: hover) and (min-width: 861px)');
+    grupo.addEventListener('mouseenter', () => { if (hover.matches) abrir(true); });
+    grupo.addEventListener('mouseleave', () => { if (hover.matches) abrir(false); });
+    grupo.addEventListener('focusout', (e) => { if (!grupo.contains(e.relatedTarget)) abrir(false); });
+    document.addEventListener('click', (e) => { if (!grupo.contains(e.target)) abrir(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && grupo.classList.contains('aberto')) { abrir(false); btn.focus(); } });
   });
 
   // Sombra da barra ao rolar

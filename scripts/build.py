@@ -217,6 +217,38 @@ def pagina_explorar3d() -> str:
 ''' + rodape()
 
 
+def pagina_projeto3d() -> str:
+    descricao = f'Veja ambientes planejados em 3D ou monte o seu com as medidas da sua casa, e envie para a {DADOS["nome"]} orçar.'
+    return cabeca(f'Seu projeto em 3D - {DADOS["nome"]}', descricao, "projeto-3d.html") + menu() + f'''
+
+    <main id="conteudo" class="hub-3d">
+        <header class="hub-3d-topo">
+            <h1>Seu projeto em 3D</h1>
+            <p>Escolha como quer começar.</p>
+        </header>
+        <div class="hub-3d-opcoes">
+            <a class="hub-3d-card" href="explorar-3d.html">
+                {foto("3d/cozinha-render", "", 0, prioridade=True)}
+                <span class="hub-3d-texto">
+                    <strong>Explorar ambientes prontos</strong>
+                    <span>Entre em cozinha, sala, quarto, banheiro, lavanderia e área gourmet. Abra portas e gavetas e troque o MDF.</span>
+                    <span class="btn btn-primary">Explorar</span>
+                </span>
+            </a>
+            <a class="hub-3d-card" href="monte-seu-projeto.html">
+                {foto("3d/quarto-render", "", 1)}
+                <span class="hub-3d-texto">
+                    <strong>Criar do meu jeito</strong>
+                    <span>Coloque as medidas da sua casa, monte os móveis, escolha portas, gavetas e cores e envie para orçar.</span>
+                    <span class="btn btn-primary">Começar</span>
+                </span>
+            </a>
+        </div>
+    </main>
+
+''' + rodape()
+
+
 def pagina_monte() -> str:
     descricao = f'Monte o seu ambiente com as medidas da sua casa: cômodos, móveis planejados, portas, gavetas e acabamentos, e envie para a {DADOS["nome"]} orçar.'
     extra = f'    <link rel="stylesheet" href="{versao("assets/css/explorar3d.css")}">\n' + recursos("monte")
@@ -375,18 +407,26 @@ def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
 
 
 def menu() -> str:
-    itens = [("index.html", "Home")] + [(a["arquivo"], a["menu"]) for a in DADOS["ambientes"]] + [("explorar-3d.html", "Explorar 3D"), ("monte-seu-projeto.html", "Monte seu projeto")]
-    links = "\n".join(f'                <a href="{h}">{t}</a>' for h, t in itens)
+    seta = '<svg class="nav-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    ambientes = "\n".join(f'                        <a href="{a["arquivo"]}">{a["menu"]}</a>' for a in DADOS["ambientes"])
     return f'''    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <nav class="navbar" aria-label="Principal">
         <div class="nav-container">
             <a href="index.html" class="logo-link" aria-label="{DADOS["nome"]}, página inicial">
-                <span class="logo-tag">Móveis Planejados</span>
-                <img src="{IMG}/marca/logo-simbolo-160.webp" alt="{DADOS["nome"]}" class="nav-logo" width="330" height="160">
+                <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" class="nav-logo" width="501" height="253">
             </a>
             <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
             <div class="nav-links" id="menu">
-{links}
+                <a href="index.html">Início</a>
+                <div class="nav-grupo">
+                    <span class="nav-grupo-rotulo" aria-hidden="true">Projetos</span>
+                    <button class="nav-grupo-btn" type="button" aria-expanded="false" aria-controls="menu-projetos">Projetos {seta}</button>
+                    <div class="nav-sub" id="menu-projetos">
+{ambientes}
+                    </div>
+                </div>
+                <a href="projeto-3d.html" data-tambem="explorar-3d.html monte-seu-projeto.html">Projeto 3D</a>
+                <a class="nav-cta" href="index.html#orcamento">{ICONE["whatsapp"]}Orçamento</a>
             </div>
         </div>
     </nav>'''
@@ -399,7 +439,7 @@ def rodape() -> str:
         <div class="footer-container">
             <div class="footer-marca">
                 <a href="index.html" class="footer-logo" aria-label="{DADOS["nome"]}, página inicial">
-                    <img src="{IMG}/marca/logo-256.webp" alt="{DADOS["nome"]}" width="507" height="256" loading="lazy">
+                    <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" width="501" height="253" loading="lazy">
                 </a>
                 <p class="footer-sobre">Móveis planejados sob medida em Tubarão e região: do projeto à montagem.</p>
                 <a class="btn btn-primary footer-cta" href="{C["whatsapp"]}" {externo}>{ICONE["whatsapp"]}Pedir orçamento</a>
@@ -409,8 +449,7 @@ def rodape() -> str:
                 <h2 class="footer-titulo">Projetos</h2>
                 <ul>
 {ambientes}
-                    <li><a href="explorar-3d.html">Explorar em 3D</a></li>
-                    <li><a href="monte-seu-projeto.html">Monte seu projeto</a></li>
+                    <li><a href="projeto-3d.html">Projeto 3D</a></li>
                 </ul>
             </nav>
 
@@ -597,7 +636,7 @@ def redirecionamento(destino: str) -> str:
 
 
 def sitemap() -> str:
-    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]] + ["explorar-3d.html", "monte-seu-projeto.html"]
+    paginas = [""] + [a["arquivo"] for a in DADOS["ambientes"]] + ["projeto-3d.html", "explorar-3d.html", "monte-seu-projeto.html"]
     urls = "\n".join(f'  <url><loc>{DADOS["url"]}/{p}</loc></url>' for p in paginas)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
 
@@ -625,7 +664,7 @@ def arquivos() -> dict[str, str]:
     saida = {"assets/data/fotos.json": dados_fotos(),
              "assets/data/acabamentos.json": (RAIZ / "src" / "acabamentos.json").read_text(encoding="utf-8"),
              "assets/data/modulos.json": (RAIZ / "src" / "modulos.json").read_text(encoding="utf-8"),
-             "explorar-3d.html": pagina_explorar3d(), "monte-seu-projeto.html": pagina_monte(), "projeto.html": pagina_projeto(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
+             "projeto-3d.html": pagina_projeto3d(), "explorar-3d.html": pagina_explorar3d(), "monte-seu-projeto.html": pagina_monte(), "projeto.html": pagina_projeto(), "site.webmanifest": manifesto(), "index.html": pagina_inicial(), "404.html": pagina_404(), "sitemap.xml": sitemap(),
              "robots.txt": f'User-agent: *\nAllow: /\n\nSitemap: {DADOS["url"]}/sitemap.xml\n'}
     for modelo in sorted((RAIZ / "src" / "modelos-monte").glob("*.json")):
         saida[f"assets/data/modelos-monte/{modelo.name}"] = modelo.read_text(encoding="utf-8")
