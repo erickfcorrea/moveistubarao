@@ -466,7 +466,7 @@ def rodape() -> str:
                     <a href="{C["whatsapp"]}" {externo} aria-label="WhatsApp">{ICONE["whatsapp"]}</a>
                 </div>
             </div>
-        </div>
+{mapa_rodape()}        </div>
 
         <div class="footer-bottom">
             <p>&copy; <span data-year>2025</span> {DADOS["nome"]}. Todos os direitos reservados.</p>
@@ -519,30 +519,18 @@ def navegacao_ambientes(a: dict) -> str:
 
 
 # ---------- páginas ----------
-def secao_mapa() -> str:
+def mapa_rodape() -> str:
     from urllib.parse import quote
     embed = "https://www.google.com/maps?q=" + quote(C["endereco"]) + "&z=16&output=embed"
-    return f'''
-    <section class="mapa" aria-labelledby="mapa-titulo">
-        <div class="mapa-inner">
-            <div class="mapa-info">
-                <h2 id="mapa-titulo">Venha nos visitar</h2>
-                <p class="mapa-endereco">{ICONE["local"]}<span>{C["endereco"]}</span></p>
-                <div class="mapa-acoes">
-                    <a class="btn btn-primary" href="{escape(C["mapa"])}" target="_blank" rel="noopener">Como chegar</a>
-                    <a class="btn btn-ghost" href="tel:{C["telefone_link"]}">Ligar</a>
+    return f'''            <div class="footer-col footer-mapa">
+                <h2 class="footer-titulo">Onde estamos</h2>
+                <div class="mapa-quadro" data-mapa="{escape(embed)}">
+                    <img src="{IMG}/marca/mapa-640.webp" alt="Mapa com a localização da marcenaria em São Martinho, Tubarão - SC" width="640" height="341" loading="lazy" decoding="async">
+                    <button class="mapa-abrir" type="button">Mover e dar zoom</button>
+                    <small class="mapa-credito">© OpenStreetMap</small>
                 </div>
+                <a class="footer-rota" href="{escape(C["mapa"])}" target="_blank" rel="noopener">Como chegar →</a>
             </div>
-            <div class="mapa-quadro" data-mapa="{escape(embed)}">
-                <picture>
-                    <source media="(max-width: 700px)" srcset="{IMG}/marca/mapa-640.webp">
-                    <img src="{IMG}/marca/mapa.webp" alt="Mapa com a localização da marcenaria em São Martinho, Tubarão - SC" width="1200" height="640" loading="lazy" decoding="async">
-                </picture>
-                <button class="mapa-abrir" type="button">Mover e dar zoom no mapa</button>
-                <small class="mapa-credito">© OpenStreetMap</small>
-            </div>
-        </div>
-    </section>
 '''
 
 
@@ -602,7 +590,6 @@ def pagina_inicial() -> str:
 {parcial("quiz")}
     </main>
 {formulario_orcamento()}
-{secao_mapa()}
 ''' + rodape()
 
 
