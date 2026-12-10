@@ -1,0 +1,11 @@
+{
+  "name": "moveis-tubarao",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

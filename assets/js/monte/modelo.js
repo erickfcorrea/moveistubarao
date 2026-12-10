@@ -1,0 +1,450 @@
+// Modelo de dados do "Monte seu projeto": criação, limites, frentes, sobreposição e textos.
+// Módulo puro (sem DOM, sem efeitos colaterais): roda no navegador e no Node (node --test).
+// Medidas em metros, de baixo para cima. Paredes: 0 fundo, 1 direita, 2 frente, 3 esquerda.
+//
+// Convenções de posição (usadas por planta.js e geometria.js):
+// - Móvel encostado na parede (parede 0..3): `posicao` é a distância, ao longo da parede, do
+//   canto de menor x (paredes 0 e 2) ou de menor z (paredes 1 e 3) até a borda do móvel.
+//   `largura` corre ao longo da parede e `profundidade` para dentro do cômodo.
+//   `rotacao` acompanha a parede (parede * 90) e é recalculada pelos limites.
+// - Móvel livre (parede null): `x`, `z` são o canto de menor x e menor z da caixa já girada
+//   (em 90/270 a caixa troca largura e profundidade).
+// - Obstáculo: `x`, `y` são o canto de menor x e menor z em planta (y = z da planta),
+//   `largura` corre em x e `profundidade` em z.
+
+export const VERSAO = 1;
+
+const EPS = 1e-6;
+const LIMITES_COMODO = { ladoMin: 1, ladoMax: 15, peDireitoMin: 2.2, peDireitoMax: 4 };
+const NOMES_PAREDE = ['do fundo', 'direita', 'da frente', 'esquerda'];
+
+// ---------- utilitários ----------
+
+const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
+const arred = (v) => Math.round(v * 1000) / 1000;
+const num = (v, padrao) => (typeof v === 'number' && Number.isFinite(v) ? v : padrao);
+const copiar = (o) => JSON.parse(JSON.stringify(o));
+const fmt = (n) => n.toFixed(2).replace('.', ',');
+
+function novoId(prefixo) {
+  return `${prefixo}_${Math.random().toString(36).slice(2, 10).padEnd(8, '0')}`;
+}
+
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+// ---------- criação ----------
+
+export function criarProjeto() {
+  return { versao: VERSAO, nome: '', cidade: '', observacoes: '', comodos: [] };
+}
+
+export function criarComodo({ nome = 'Cômodo', largura = 3, profundidade = 3, altura = 2.7 } = {}, catalogo) {
+  const lim = catalogo?.comodo ?? LIMITES_COMODO;
+  return {
+    id: novoId('c'),
+    nome: String(nome),
+    largura: limitar(num(largura, 3), lim.ladoMin, lim.ladoMax),
+    profundidade: limitar(num(profundidade, 3), lim.ladoMin, lim.ladoMax),
+    altura: limitar(num(altura, 2.7), lim.peDireitoMin, lim.peDireitoMax),
+    obstaculos: [],
+    moveis: [],
+  };
+}
+
+// Colunas "n" a partir de um modelo de colunas; porta alterna esquerda/direita por coluna.
+function montarColunas(base, n) {
+  const colunas = [];
+  for (let i = 0; i < n; i += 1) {
+    const origem = base[Math.min(i, base.length - 1)];
+    const total = origem.frentes.reduce((s, f) => s + (f.altura ?? 1 / origem.frentes.length), 0);
+    colunas.push({
+      largura: 1 / n,
+      frentes: origem.frentes.map((f) => ({
+        tipo: f.tipo,
+        altura: (f.altura ?? 1 / origem.frentes.length) / total,
+        abre: f.tipo === 'porta' ? (i % 2 === 0 ? 'esquerda' : 'direita') : f.abre,
+      })),
+    });
+  }
+  return colunas;
+}
+
+function colunasPadrao(def, largura) {
+  const spec = def.frentes;
+  if (!spec.colunas.length) return [];
+  if (spec.colunasPorLargura) {
+    const n = Math.max(1, Math.ceil(largura / spec.colunasPorLargura.max - 1e-9));
+    return montarColunas(spec.colunas, n);
+  }
+  return spec.colunas.map((c) => ({
+    largura: 1 / spec.colunas.length,
+    frentes: c.frentes.map((f) => ({
+      tipo: f.tipo,
+      altura: (f.altura ?? 1 / c.frentes.length) / c.frentes.reduce((s, g) => s + (g.altura ?? 1 / c.frentes.length), 0),
+      abre: f.abre,
+    })),
+  }));
+}
+
+export function criarMovel(tipo, catalogo, { parede = 0, posicao = 0, x = 0, z = 0, rotacao = 0 } = {}) {
+  const def = catalogo.modulos[tipo];
+  if (!def) throw new Error(`Tipo de móvel desconhecido: ${tipo}`);
+  const movel = {
+    id: novoId('m'),
+    tipo,
+    parede,
+    posicao: parede === null ? 0 : posicao,
+    rotacao: parede === null ? rotacao : parede * 90,
+    largura: def.largura[0],
+    altura: def.altura[0],
+    profundidade: def.profundidade[0],
+    elevacao: def.elevacao[0],
+    mdf: catalogo.padrao.mdf,
+    puxador: catalogo.padrao.puxador,
+    tampo: Boolean(def.tampo),
+    colunas: [],
+  };
+  if (parede === null) {
+    movel.x = x;
+    movel.z = z;
+  }
+  movel.colunas = colunasPadrao(def, movel.largura);
+  return movel;
+}
+
+// ---------- geometria em planta ----------
+
+// Caixa do móvel em planta, em coordenadas do cômodo (x 0..largura, z 0..profundidade).
+export function caixaPlanta(movel, comodo) {
+  const w = movel.largura;
+  const d = movel.profundidade;
+  const p = movel.posicao;
+  switch (movel.parede) {
+    case 0: return { x0: p, x1: p + w, z0: 0, z1: d };
+    case 1: return { x0: comodo.largura - d, x1: comodo.largura, z0: p, z1: p + w };
+    case 2: return { x0: p, x1: p + w, z0: comodo.profundidade - d, z1: comodo.profundidade };
+    case 3: return { x0: 0, x1: d, z0: p, z1: p + w };
+    default: {
+      const girado = movel.rotacao === 90 || movel.rotacao === 270;
+      const lx = girado ? d : w;
+      const lz = girado ? w : d;
+      return { x0: movel.x, x1: movel.x + lx, z0: movel.z, z1: movel.z + lz };
+    }
+  }
+}
+
+const sobrepoe = (a0, a1, b0, b1) => a0 < b1 - 1e-9 && b0 < a1 - 1e-9;
+
+export function sobreposicoes(comodo) {
+  const itens = comodo.moveis.map((m) => ({
+    id: m.id,
+    movel: true,
+    caixa: caixaPlanta(m, comodo),
+    y0: m.elevacao,
+    y1: m.elevacao + m.altura,
+  }));
+  (comodo.obstaculos ?? []).forEach((o, i) => {
+    itens.push({
+      id: `o_${i}`,
+      movel: false,
+      caixa: { x0: o.x, x1: o.x + o.largura, z0: o.y, z1: o.y + o.profundidade },
+      y0: o.elevacao,
+      y1: o.elevacao + o.altura,
+    });
+  });
+  const pares = [];
+  for (let i = 0; i < itens.length; i += 1) {
+    for (let j = i + 1; j < itens.length; j += 1) {
+      const a = itens[i];
+      const b = itens[j];
+      if (!a.movel && !b.movel) continue;
+      if (sobrepoe(a.caixa.x0, a.caixa.x1, b.caixa.x0, b.caixa.x1)
+        && sobrepoe(a.caixa.z0, a.caixa.z1, b.caixa.z0, b.caixa.z1)
+        && sobrepoe(a.y0, a.y1, b.y0, b.y1)) {
+        pares.push([a.id, b.id]);
+      }
+    }
+  }
+  return pares;
+}
+
+// ---------- frentes ----------
+
+// Menor largura máxima entre os tipos de frente presentes e menor largura de porta.
+function faixaDeColunas(movel, catalogo) {
+  const tipos = new Set(movel.colunas.flatMap((c) => c.frentes.map((f) => f.tipo)));
+  const f = catalogo.frentes;
+  let max = Infinity;
+  if (tipos.has('porta')) max = Math.min(max, f.porta.larguraMax);
+  if (tipos.has('gaveta')) max = Math.min(max, f.gaveta.larguraMax);
+  if (tipos.has('basculante')) max = Math.min(max, f.basculante.larguraMax);
+  const min = tipos.has('porta') ? f.porta.larguraMin : 0;
+  return { min, max };
+}
+
+function nDeColunas(movel, n, catalogo) {
+  const { min, max } = faixaDeColunas(movel, catalogo);
+  const nMin = Number.isFinite(max) ? Math.max(1, Math.ceil(movel.largura / max - 1e-9)) : 1;
+  const nMax = min > 0 ? Math.max(nMin, Math.floor(movel.largura / min + 1e-9)) : Math.max(nMin, Math.floor(n));
+  return limitar(Math.round(n), nMin, nMax);
+}
+
+function colunasDentroDosLimites(movel, catalogo) {
+  const f = catalogo.frentes;
+  return movel.colunas.every((c) => {
+    const w = c.largura * movel.largura;
+    return c.frentes.every((fr) => {
+      if (fr.tipo === 'porta') return w >= f.porta.larguraMin - EPS && w <= f.porta.larguraMax + EPS;
+      if (fr.tipo === 'gaveta') return w <= f.gaveta.larguraMax + EPS;
+      if (fr.tipo === 'basculante') return w <= f.basculante.larguraMax + EPS;
+      return true;
+    });
+  });
+}
+
+export function definirColunas(movel, n, catalogo) {
+  const novo = copiar(movel);
+  if (!novo.colunas.length) return novo;
+  const alvo = nDeColunas(novo, num(n, novo.colunas.length), catalogo);
+  if (alvo === novo.colunas.length && colunasDentroDosLimites(novo, catalogo)) return novo;
+  novo.colunas = montarColunas(novo.colunas, alvo);
+  return novo;
+}
+
+const alturaMax = (tipo, catalogo) => catalogo.frentes[tipo]?.alturaMax ?? Infinity;
+
+// Divide uma frente em partes iguais para que nenhuma passe da altura máxima do tipo.
+function dividirFrente(frente, metros, catalogo) {
+  const max = alturaMax(frente.tipo, catalogo);
+  if (metros <= max + EPS) return [frente];
+  const k = Math.ceil(metros / max - 1e-9);
+  return Array.from({ length: k }, () => ({ ...frente, altura: frente.altura / k }));
+}
+
+function dividirColuna(coluna, alturaMovel, catalogo) {
+  coluna.frentes = coluna.frentes.flatMap((f) => dividirFrente(f, f.altura * alturaMovel, catalogo));
+}
+
+const ABRE_PADRAO = { porta: 'esquerda', gaveta: 'baixo', basculante: 'cima', nicho: 'baixo' };
+const ABRE_VALIDO = {
+  porta: ['esquerda', 'direita'],
+  basculante: ['cima', 'baixo'],
+  gaveta: ['baixo'],
+  nicho: ['baixo'],
+};
+
+// O catálogo é opcional só por compatibilidade: sem ele a frente apenas muda de tipo, sem
+// dividir alturas nem refazer colunas. A interface deve sempre passá-lo.
+export function trocarFrente(movel, col, idx, novoTipo, catalogo) {
+  const novo = copiar(movel);
+  const coluna = novo.colunas[col];
+  const frente = coluna?.frentes[idx];
+  if (!frente || !ABRE_PADRAO[novoTipo] || frente.tipo === novoTipo) return novo;
+  const antigo = frente.tipo;
+  const abreAntigo = frente.abre;
+  const metros = frente.altura * novo.altura;
+  frente.tipo = novoTipo;
+  frente.abre = ABRE_VALIDO[novoTipo].includes(frente.abre) ? frente.abre : ABRE_PADRAO[novoTipo];
+  if (!catalogo) return novo;
+
+  const max = alturaMax(novoTipo, catalogo);
+  const pecas = [frente];
+  if (metros > max + EPS) {
+    let corpo = max;
+    let resto = metros - max;
+    const minGaveta = catalogo.frentes.gaveta.alturaMin;
+    if (novoTipo === 'gaveta' && resto < minGaveta - EPS) {
+      corpo = metros - minGaveta;
+      resto = minGaveta;
+    }
+    frente.altura = corpo / novo.altura;
+    const sobra = { tipo: antigo, altura: resto / novo.altura, abre: ABRE_VALIDO[antigo].includes(abreAntigo) ? abreAntigo : ABRE_PADRAO[antigo] };
+    pecas.push(...dividirFrente(sobra, resto, catalogo));
+  }
+  coluna.frentes.splice(idx, 1, ...pecas);
+  if (!colunasDentroDosLimites(novo, catalogo)) return definirColunas(novo, novo.colunas.length, catalogo);
+  return novo;
+}
+
+// Frentes ficam ordenadas de baixo para cima: delta +1 sobe a frente, -1 desce.
+export function moverFrente(movel, col, idx, delta) {
+  const novo = copiar(movel);
+  const frentes = novo.colunas[col]?.frentes;
+  const destino = idx + delta;
+  if (!frentes || !frentes[idx] || destino < 0 || destino >= frentes.length) return novo;
+  [frentes[idx], frentes[destino]] = [frentes[destino], frentes[idx]];
+  return novo;
+}
+
+export function definirAbertura(movel, col, idx, abre) {
+  const novo = copiar(movel);
+  const frente = novo.colunas[col]?.frentes[idx];
+  if (frente && ABRE_VALIDO[frente.tipo].includes(abre)) frente.abre = abre;
+  return novo;
+}
+
+// ---------- limites ----------
+
+function limitarFrentes(movel, catalogo) {
+  if (!movel.colunas.length) return movel;
+  let novo = definirColunas(movel, movel.colunas.length, catalogo);
+  novo.colunas.forEach((c) => dividirColuna(c, novo.altura, catalogo));
+  return novo;
+}
+
+export function limitarMovel(movel, catalogo, comodo) {
+  const def = catalogo.modulos[movel.tipo];
+  const avisos = [];
+  const m = copiar(movel);
+  const nome = def.nome;
+
+  const campos = [['largura', 'Largura'], ['altura', 'Altura'], ['profundidade', 'Profundidade'], ['elevacao', 'Elevação']];
+  for (const [campo, rotulo] of campos) {
+    const [padrao, min, max] = def[campo];
+    const original = num(m[campo], padrao);
+    const v = limitar(original, min, max);
+    m[campo] = v;
+    if (Math.abs(v - original) > EPS) {
+      avisos.push(`${nome}: ${rotulo.toLowerCase()} ajustada para ${fmt(v)} m (${original > max ? 'máximo' : 'mínimo'} do módulo).`);
+    }
+  }
+
+  if (comodo && m.elevacao + m.altura > comodo.altura + EPS) {
+    const [, minElev] = def.elevacao;
+    const elev = Math.max(minElev, comodo.altura - m.altura);
+    m.elevacao = elev;
+    if (elev + m.altura > comodo.altura + EPS) {
+      m.altura = Math.max(def.altura[1], comodo.altura - elev);
+    }
+    avisos.push(`${nome}: ajustado para caber no pé-direito de ${fmt(comodo.altura)} m.`);
+  }
+
+  if (m.parede === null || m.parede === undefined) {
+    m.parede = null;
+    m.rotacao = [0, 90, 180, 270].includes(m.rotacao) ? m.rotacao : 0;
+    m.posicao = 0;
+    if (comodo) {
+      const girado = m.rotacao === 90 || m.rotacao === 270;
+      const lx = girado ? m.profundidade : m.largura;
+      const lz = girado ? m.largura : m.profundidade;
+      const x = limitar(num(m.x, 0), 0, Math.max(0, comodo.largura - lx));
+      const z = limitar(num(m.z, 0), 0, Math.max(0, comodo.profundidade - lz));
+      if (Math.abs(x - num(m.x, 0)) > EPS || Math.abs(z - num(m.z, 0)) > EPS) {
+        avisos.push(`${nome}: posição ajustada para ficar dentro do cômodo.`);
+      }
+      m.x = arred(x);
+      m.z = arred(z);
+    }
+  } else {
+    m.rotacao = m.parede * 90;
+    delete m.x;
+    delete m.z;
+    if (comodo) {
+      const comprimento = m.parede % 2 === 0 ? comodo.largura : comodo.profundidade;
+      const maxPos = comprimento - m.largura;
+      if (maxPos < 0) {
+        avisos.push(`${nome}: não cabe nesta parede (${fmt(comprimento)} m).`);
+        m.posicao = 0;
+      } else {
+        const pos = limitar(num(m.posicao, 0), 0, maxPos);
+        if (Math.abs(pos - num(m.posicao, 0)) > EPS) avisos.push(`${nome}: posição ajustada para ficar dentro da parede.`);
+        m.posicao = arred(pos);
+      }
+    } else {
+      m.posicao = Math.max(0, num(m.posicao, 0));
+    }
+  }
+
+  const antes = JSON.stringify(m.colunas);
+  const final = limitarFrentes(m, catalogo);
+  if (JSON.stringify(final.colunas) !== antes) avisos.push(`${nome}: frentes reajustadas aos limites de largura e altura.`);
+  return { movel: final, avisos };
+}
+
+// ---------- serialização ----------
+
+export function serializar(projeto) {
+  return JSON.stringify(projeto);
+}
+
+export function desserializar(txt) {
+  let obj;
+  try {
+    obj = JSON.parse(txt);
+  } catch {
+    return { projeto: criarProjeto(), aviso: 'O arquivo do projeto está ilegível. Começando um projeto vazio.' };
+  }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    return { projeto: criarProjeto(), aviso: 'O arquivo do projeto não tem o formato esperado. Começando um projeto vazio.' };
+  }
+  if (obj.versao !== VERSAO) {
+    return { projeto: criarProjeto(), aviso: 'Este projeto foi salvo em outra versão do editor e não pode ser aberto. Começando um projeto vazio.' };
+  }
+  if (!Array.isArray(obj.comodos)) {
+    return { projeto: criarProjeto(), aviso: 'O projeto salvo está incompleto. Começando um projeto vazio.' };
+  }
+  const projeto = {
+    ...obj,
+    nome: typeof obj.nome === 'string' ? obj.nome : '',
+    cidade: typeof obj.cidade === 'string' ? obj.cidade : '',
+    observacoes: typeof obj.observacoes === 'string' ? obj.observacoes : '',
+  };
+  return { projeto, aviso: null };
+}
+
+// ---------- textos ----------
+
+const MEDIDAS = (m) => `${fmt(m.largura)} × ${fmt(m.altura)} × ${fmt(m.profundidade)}`;
+const SIGLA_ABRE = { esquerda: 'esq.', direita: 'dir.', cima: 'cima', baixo: 'baixo' };
+
+function descreverFrentes(movel) {
+  const todas = movel.colunas.flatMap((c) => c.frentes);
+  if (!todas.length) return '—';
+  const grupos = [
+    ['porta', 'porta', 'portas'],
+    ['gaveta', 'gaveta', 'gavetas'],
+    ['basculante', 'basculante', 'basculantes'],
+    ['nicho', 'nicho', 'nichos'],
+  ];
+  const partes = [];
+  for (const [tipo, um, varios] of grupos) {
+    const lista = todas.filter((f) => f.tipo === tipo);
+    if (!lista.length) continue;
+    let texto = plural(lista.length, um, varios);
+    if (tipo === 'porta' || tipo === 'basculante') texto += ` (${lista.map((f) => SIGLA_ABRE[f.abre]).join('/')})`;
+    partes.push(texto);
+  }
+  return partes.join(' + ');
+}
+
+function descreverPosicao(movel) {
+  if (movel.parede === null) return `Livre (x ${fmt(movel.x ?? 0)} m, z ${fmt(movel.z ?? 0)} m)`;
+  return `Parede ${NOMES_PAREDE[movel.parede]}, a ${fmt(movel.posicao)} m do canto`;
+}
+
+export function tabelaMoveis(comodo, catalogo) {
+  return comodo.moveis.map((m) => ({
+    nome: catalogo.modulos[m.tipo]?.nome ?? m.tipo,
+    medidas: MEDIDAS(m),
+    frentes: descreverFrentes(m),
+    mdf: m.mdf,
+    puxador: m.puxador,
+    posicao: descreverPosicao(m),
+  }));
+}
+
+export function resumoTexto(projeto, catalogo) {
+  const linhas = ['Projeto de móveis planejados'];
+  if (projeto.nome) linhas.push(`Projeto: ${projeto.nome}`);
+  if (projeto.cidade) linhas.push(`Cidade: ${projeto.cidade}`);
+  linhas.push('');
+  let totalMoveis = 0;
+  for (const c of projeto.comodos) {
+    totalMoveis += c.moveis.length;
+    linhas.push(`${c.nome} ${fmt(c.largura)} × ${fmt(c.profundidade)} m (pé-direito ${fmt(c.altura)}): ${plural(c.moveis.length, 'móvel', 'móveis')}`);
+  }
+  linhas.push('');
+  linhas.push(`Total: ${plural(projeto.comodos.length, 'cômodo', 'cômodos')}, ${plural(totalMoveis, 'móvel', 'móveis')}.`);
+  if (projeto.observacoes) linhas.push(`Observações: ${projeto.observacoes}`);
+  return linhas.join('\n');
+}

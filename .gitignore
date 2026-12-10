@@ -4,3 +4,7 @@ assets/img/3d/*.png
 *.blend1
 scripts/blender/*.blend
 __pycache__/
+.env*
+.superpowers/
+node_modules/
+docs/superpowers/

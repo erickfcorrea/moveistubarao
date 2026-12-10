@@ -32,7 +32,11 @@ jobs:
           PY
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+      - name: Dependências da API
+        run: npm ci
+      - name: Testes do editor e da API
+        run: node --test "tests/**/*.test.mjs"
       - name: HTML válido
         run: npx --yes html-validate@9 *.html
 

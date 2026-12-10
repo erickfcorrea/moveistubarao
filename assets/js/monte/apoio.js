@@ -1,0 +1,23 @@
+// Apoio compartilhado entre o editor (exportação) e a página do projeto enviado.
+
+// Nomes legíveis do MDF e do puxador (o projeto guarda só os ids).
+export function mapaAcabamentos(acabamentos) {
+  const mapa = (lista) => new Map((lista ?? []).map((x) => [x.id, x.nome]));
+  return { mdf: mapa(acabamentos?.mdf), puxador: mapa(acabamentos?.puxadores) };
+}
+
+let carregando = null;
+/** Lê /assets/data/acabamentos.json uma vez; sem rede, devolve mapas vazios (mostra os ids). */
+export async function nomesAcabamento() {
+  if (!carregando) carregando = fetch('/assets/data/acabamentos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return mapaAcabamentos(await carregando);
+}
+
+export const textoAcabamento = (nomes, linha) =>
+  `MDF ${nomes.mdf.get(linha.mdf) ?? linha.mdf}; puxador ${nomes.puxador.get(linha.puxador) ?? linha.puxador}`;
+
+/** Contato da marcenaria, gravado pelo build em data-* da seção do editor. */
+export function contatoDaPagina() {
+  const d = document.querySelector('.mt')?.dataset ?? {};
+  return { site: d.site ?? location.origin, telefone: d.telefone ?? '', empresa: d.empresa ?? '' };
+}

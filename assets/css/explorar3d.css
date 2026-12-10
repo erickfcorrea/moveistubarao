@@ -165,3 +165,15 @@
   .x3d-barra { gap: .25rem; }
   .x3d-bt { padding: 0 .6rem; font-size: .84rem; }
 }
+
+/* Abas "Ambientes prontos" / "Criar do meu jeito" (também no Explorar 3D) */
+.x3d-modos {
+  display: flex; width: max-content; max-width: 100%; margin: 0 auto 1rem; padding: 4px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+}
+.x3d-modos a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+  text-decoration: none; color: var(--ink-soft); font-size: .95rem; white-space: nowrap;
+}
+.x3d-modos a[aria-current="page"] { background: var(--ink); color: #fff; }
+.x3d-modos a:not([aria-current]):hover { color: var(--ink); background: var(--paper); }
