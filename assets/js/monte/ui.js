@@ -501,7 +501,50 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   function abaPlanta(c) {
     return `<h2 class="mt-titulo">Planta de ${esc(c.nome)}</h2>
       <p class="mt-dica">Medidas em centímetros. A parede do fundo fica em cima.</p>
-      <div class="mt-planta">${plantaSVG(c, catalogo, { largura: 800, destaque: estado.sel })}</div>`;
+      <div class="mt-planta">${plantaSVG(c, catalogo, { largura: larguraPlanta(), fonte: 11, destaque: estado.sel })}</div>
+      <button type="button" class="btn btn-outline mt-ampliar" data-acao="ampliar-planta" data-k="ampliar-planta">Ampliar planta</button>`;
+  }
+
+  // Desenha a planta no tamanho real do painel (1 px do SVG = 1 px na tela), para o texto não encolher.
+  function larguraPlanta() {
+    const w = abasEl.clientWidth || raiz.clientWidth || 340;
+    return Math.max(280, Math.round(w - 34));
+  }
+
+  // Planta em tela cheia, com zoom por botões (o celular também aceita pinça).
+  function ampliarPlanta() {
+    const c = comodoDe(estado);
+    if (!c) return;
+    let zoom = 1;
+    const base = Math.max(320, Math.min(window.innerWidth - 24, 1400));
+    const fundo = document.createElement('div');
+    fundo.className = 'mt-planta-tela';
+    fundo.setAttribute('role', 'dialog');
+    fundo.setAttribute('aria-modal', 'true');
+    fundo.setAttribute('aria-label', `Planta de ${c.nome}`);
+    fundo.innerHTML = `<div class="mt-planta-barra">
+        <strong>Planta de ${esc(c.nome)}</strong>
+        <span class="mt-planta-zoom">
+          <button type="button" class="mt-passo" data-z="-1" aria-label="Diminuir">−</button>
+          <button type="button" class="mt-passo" data-z="1" aria-label="Aumentar">+</button>
+          <button type="button" class="btn btn-primary" data-fechar>Fechar</button>
+        </span></div>
+      <div class="mt-planta-rolagem">${plantaSVG(c, catalogo, { largura: base, fonte: 14, destaque: estado.sel })}</div>`;
+    const svg = fundo.querySelector('svg');
+    const aplicar = () => { svg.style.width = `${Math.round(base * zoom)}px`; svg.style.height = 'auto'; };
+    aplicar();
+    const anterior = document.activeElement;
+    const fechar = () => { fundo.remove(); document.removeEventListener('keydown', tecla); document.documentElement.classList.remove('mt-sem-rolagem'); anterior?.focus?.(); };
+    const tecla = (e) => { if (e.key === 'Escape') fechar(); };
+    fundo.addEventListener('click', (e) => {
+      const z = e.target.closest('[data-z]');
+      if (z) { zoom = Math.min(4, Math.max(1, zoom + Number(z.dataset.z) * 0.5)); aplicar(); }
+      if (e.target.closest('[data-fechar]')) fechar();
+    });
+    document.addEventListener('keydown', tecla);
+    document.documentElement.classList.add('mt-sem-rolagem');
+    document.body.append(fundo);
+    fundo.querySelector('[data-fechar]').focus();
   }
 
   function abaEnviar() {
@@ -663,6 +706,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const fi = Number(d.i);
     switch (d.acao) {
       case 'aba': irAba(d.aba); break;
+      case 'ampliar-planta': ampliarPlanta(); break;
       case 'ir-comodo': atualizar((s) => ({ ...s, comodoId: d.id, sel: null, avisos: [] })); break;
       case 'novo-comodo': mostrarInicio(true); break;
       case 'enviar': acaoEnviar(); break;

@@ -194,6 +194,10 @@ def teaser_3d() -> str:
                     <span class="btn btn-primary">Explorar em 3D</span>
                 </span>
             </a>
+            <a class="teaser-criar" href="monte-seu-projeto.html">
+                <span><strong>Ou monte o seu, com as medidas da sua casa.</strong> Coloque os móveis, escolha portas, gavetas e cores e envie para orçar.</span>
+                <span class="btn btn-primary">Criar do meu jeito</span>
+            </a>
         </section>
 '''
 
@@ -371,7 +375,7 @@ def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
 
 
 def menu() -> str:
-    itens = [("index.html", "Home")] + [(a["arquivo"], a["menu"]) for a in DADOS["ambientes"]] + [("explorar-3d.html", "Explorar 3D")]
+    itens = [("index.html", "Home")] + [(a["arquivo"], a["menu"]) for a in DADOS["ambientes"]] + [("explorar-3d.html", "Explorar 3D"), ("monte-seu-projeto.html", "Monte seu projeto")]
     links = "\n".join(f'                <a href="{h}">{t}</a>' for h, t in itens)
     return f'''    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <nav class="navbar" aria-label="Principal">

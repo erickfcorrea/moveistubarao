@@ -394,6 +394,10 @@ a { color: inherit; }
 .teaser-3d-titulo { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.1; }
 .teaser-3d-sub { font-family: var(--font-hand); font-size: clamp(1rem, 2vw, 1.2rem); opacity: .92; }
 .teaser-3d-link .btn { margin-top: .5rem; }
+.teaser-criar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 1.5rem; margin-top: 1rem; padding: 1.1rem 1.25rem; border-radius: var(--radius); background: #f6ede2; border: 1px solid #e2cdb3; border-left: 6px solid var(--wood); color: var(--ink); text-decoration: none; }
+.teaser-criar > span:first-child { flex: 1 1 18rem; }
+.teaser-criar:hover .btn { background: var(--wood-dark); }
+@media (max-width: 600px) { .teaser-criar .btn { width: 100%; justify-content: center; } }
 
 /* ---------- Trilha de navegação ---------- */
 .breadcrumb {

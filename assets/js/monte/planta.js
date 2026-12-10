@@ -32,23 +32,27 @@ function hachura(x, y, w, h, passo, cor) {
   return d ? `<path d="${d}" stroke="${cor}" stroke-width="1" fill="none"/>` : '';
 }
 
-function texto(x, y, conteudo, fs, { ancora = 'middle', cor = COR.texto, peso = 'normal', rot = 0 } = {}) {
+function texto(x, y, conteudo, fs, { ancora = 'middle', cor = COR.texto, peso = 'normal', rot = 0, halo = null } = {}) {
   const giro = rot ? ` transform="rotate(${rot} ${n2(x)} ${n2(y)})"` : '';
-  return `<text x="${n2(x)}" y="${n2(y)}" font-family="${FAMILIA}" font-size="${n2(fs)}" font-weight="${peso}" fill="${cor}" text-anchor="${ancora}" dominant-baseline="central"${giro}>${esc(conteudo)}</text>`;
+  return `<text x="${n2(x)}" y="${n2(y)}" font-family="${FAMILIA}" font-size="${n2(fs)}" font-weight="${peso}" fill="${cor}" text-anchor="${ancora}" dominant-baseline="central"${halo ? ` stroke="${halo}" stroke-width="${n2(fs * 0.35)}" stroke-linejoin="round" paint-order="stroke"` : ''}${giro}>${esc(conteudo)}</text>`;
 }
 
-export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null } = {}) {
+export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null, fonte = null } = {}) {
   const larg = Number.isFinite(largura) && largura > 0 ? largura : 800;
-  const fs = larg / 60; // tamanho de texto fixo em relação ao desenho, independente do cômodo
+  // Texto: por padrão proporcional ao desenho (PDF); na tela vem em px reais para ficar legível.
+  const fs = Number.isFinite(fonte) && fonte > 0 ? Math.min(fonte, larg / 20) : larg / 60;
   const esp = fs * 0.6; // espessura da parede
   const margem = fs * 7.5;
+  // Desenho estreito (celular): os nomes das paredes laterais saem e as margens dos lados encolhem.
+  const compacta = larg < fs * 45;
+  const margemX = compacta ? fs * 4.9 : margem;
   const titulo = fs * 2.5;
   const W = comodo.largura;
   const D = comodo.profundidade;
-  const s = (larg - 2 * margem) / W;
-  const ox = margem;
+  const s = (larg - 2 * margemX) / W;
+  const ox = margemX;
   const oy = titulo + margem;
-  const alturaTotal = oy + D * s + margem;
+  const alturaTotal = oy + D * s + margem + (compacta ? fs * 1.6 : 0);
   const px = (x) => ox + x * s;
   const pz = (z) => oy + z * s;
   const partes = [];
@@ -91,28 +95,42 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null } =
   // Móveis.
   const cadeias = [[], [], [], []];
   const rotulos = []; // desenhados depois das paredes para não ficarem cobertos
-  for (const m of comodo.moveis ?? []) {
+  // Convenção de planta: móveis de piso cheios; móveis suspensos (aéreos etc.) tracejados por cima.
+  const suspenso = (m) => (m.elevacao ?? 0) >= 1.0;
+  const ordem = [...(comodo.moveis ?? [])].sort((a, b) => suspenso(a) - suspenso(b));
+  const ocupado = []; // caixas já rotuladas, para não escrever um rótulo por cima de outro
+  const sobrepoe = (a, b) => a.x0 < b.x1 - 1e-6 && b.x0 < a.x1 - 1e-6 && a.z0 < b.z1 - 1e-6 && b.z0 < a.z1 - 1e-6;
+  let temSuspenso = false;
+  for (const m of ordem) {
     const c = caixaPlanta(m, comodo);
     const x = px(c.x0);
     const y = pz(c.z0);
     const w = (c.x1 - c.x0) * s;
     const h = (c.z1 - c.z0) * s;
     const marcado = destaque != null && m.id === destaque;
-    partes.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="${marcado ? '#f6c98f' : COR.movel}" stroke="${marcado ? COR.destaque : COR.movelBorda}" stroke-width="${marcado ? 3 : 1.2}"/>`);
+    const alto = suspenso(m);
+    if (alto) temSuspenso = true;
+    const traco = alto ? ` stroke-dasharray="${n2(fs * 0.5)} ${n2(fs * 0.35)}"` : '';
+    const preenche = marcado ? '#f6c98f' : alto ? 'none' : COR.movel;
+    partes.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="${preenche}" stroke="${marcado ? COR.destaque : COR.movelBorda}" stroke-width="${marcado ? 3 : 1.2}"${traco}/>`);
     const nome = catalogo?.modulos?.[m.tipo]?.nome ?? m.tipo;
-    // Módulo fino demais (ex.: painel): a cadeia de cotas já mostra a largura, sem rótulo na caixa.
-    if (Math.min(w, h) >= fs * 1.2) {
+    const livre = !ocupado.some((o) => sobrepoe(o, c));
+    // Módulo fino demais (ex.: painel) ou debaixo de outro rótulo: a cadeia de cotas já mostra a largura.
+    if (livre && Math.min(w, h) >= fs * 1.2) {
+      ocupado.push(c);
       const cabeNome = w >= nome.length * fs * 0.55;
       if (cabeNome && h >= fs * 2.6) {
-        rotulos.push(texto(x + w / 2, y + h / 2 - fs * 0.6, nome, fs * 0.85));
-        rotulos.push(texto(x + w / 2, y + h / 2 + fs * 0.6, cm(m.largura), fs * 0.85, { peso: 'bold' }));
+        rotulos.push(texto(x + w / 2, y + h / 2 - fs * 0.6, nome, fs * 0.85, { halo: COR.movel }));
+        rotulos.push(texto(x + w / 2, y + h / 2 + fs * 0.6, cm(m.largura), fs * 0.85, { peso: 'bold', halo: COR.movel }));
       } else {
-        rotulos.push(texto(x + w / 2, y + h / 2, cm(m.largura), fs * 0.85, { peso: 'bold' }));
+        rotulos.push(texto(x + w / 2, y + h / 2, cm(m.largura), fs * 0.85, { peso: 'bold', halo: COR.movel }));
       }
     }
-    if (m.parede === 0 || m.parede === 2) cadeias[m.parede].push([c.x0, c.x1]);
-    else if (m.parede === 1 || m.parede === 3) cadeias[m.parede].push([c.z0, c.z1]);
+    const faixa = m.parede === 0 || m.parede === 2 ? [c.x0, c.x1] : m.parede === 1 || m.parede === 3 ? [c.z0, c.z1] : null;
+    // Mesma faixa repetida (aéreo em cima do balcão) aparece uma vez só na cadeia de cotas.
+    if (faixa && !cadeias[m.parede].some(([a, b]) => Math.abs(a - faixa[0]) < 0.005 && Math.abs(b - faixa[1]) < 0.005)) cadeias[m.parede].push(faixa);
   }
+  if (temSuspenso) rotulos.push(texto(larg - fs, titulo / 2 + fs * 0.4, 'Tracejado: móvel suspenso', fs * 0.8, { ancora: 'end', cor: COR.cota }));
 
   // Paredes (grossas, por fora do piso) e vãos por cima.
   partes.push(`<rect x="${n2(px(0) - esp / 2)}" y="${n2(pz(0) - esp / 2)}" width="${n2(W * s + esp)}" height="${n2(D * s + esp)}" fill="none" stroke="${COR.parede}" stroke-width="${n2(esp)}"/>`);
@@ -164,9 +182,10 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null } =
   });
   const rot = (i) => `Parede ${i + 1} — ${NOMES_PAREDE[i]}`;
   partes.push(texto(px(W / 2), pz(0) - nivelNome, rot(0), fs, { peso: 'bold' }));
-  partes.push(texto(px(W) + nivelNome, pz(D / 2), rot(1), fs, { peso: 'bold', rot: 90 }));
+  if (!compacta) partes.push(texto(px(W) + nivelNome, pz(D / 2), rot(1), fs, { peso: 'bold', rot: 90 }));
   partes.push(texto(px(W / 2), pz(D) + nivelNome, rot(2), fs, { peso: 'bold' }));
-  partes.push(texto(px(0) - nivelNome, pz(D / 2), rot(3), fs, { peso: 'bold', rot: -90 }));
+  if (!compacta) partes.push(texto(px(0) - nivelNome, pz(D / 2), rot(3), fs, { peso: 'bold', rot: -90 }));
+  else partes.push(texto(larg / 2, pz(D) + nivelNome + fs * 1.3, 'Parede 2 à direita · Parede 4 à esquerda', fs * 0.8, { cor: COR.cota }));
 
   const wTxt = n2(larg);
   const hTxt = n2(alturaTotal);

@@ -173,6 +173,13 @@
 
 .mt-planta { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
 .mt-planta svg { display: block; width: 100%; height: auto; }
+.mt-ampliar { margin-top: .75rem; width: 100%; }
+.mt-sem-rolagem { overflow: hidden; }
+.mt-planta-tela { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: #fff; }
+.mt-planta-barra { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .75rem; padding-top: max(.6rem, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
+.mt-planta-zoom { display: flex; gap: .5rem; align-items: center; }
+.mt-planta-rolagem { flex: 1; overflow: auto; overscroll-behavior: contain; padding: .75rem; padding-bottom: max(.75rem, env(safe-area-inset-bottom)); touch-action: pan-x pan-y pinch-zoom; }
+.mt-planta-rolagem svg { display: block; max-width: none; margin: 0 auto; }
 
 .mt-avisos {
   margin-bottom: .8rem; padding: .55rem .8rem; border-radius: var(--radius);
