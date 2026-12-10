@@ -44,6 +44,22 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && grupo.classList.contains('aberto')) { abrir(false); btn.focus(); } });
   });
 
+  // Mapa: imagem leve primeiro; o Google Maps só carrega quando a pessoa pede
+  document.querySelectorAll('.mapa-quadro[data-mapa]').forEach((quadro) => {
+    const botao = quadro.querySelector('.mapa-abrir');
+    botao.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = quadro.dataset.mapa;
+      f.title = 'Mapa interativo com a localização da marcenaria';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.setAttribute('allowfullscreen', '');
+      quadro.querySelector('picture').replaceWith(f);
+      quadro.classList.add('ativo');
+      f.focus();
+    });
+  });
+
   // Sombra da barra ao rolar
   const navbar = document.querySelector('.navbar');
   if (navbar) {
