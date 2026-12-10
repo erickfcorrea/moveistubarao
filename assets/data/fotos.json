@@ -210,7 +210,7 @@
   "src": "assets/img/cozinhas/15.webp",
   "src800": "assets/img/cozinhas/15-800.webp",
   "alt": "Cozinha planejada 15",
-  "cor": "#79766c",
+  "cor": "#7b786f",
   "estilos": [
    "claro",
    "moderno",
@@ -225,7 +225,7 @@
   "src": "assets/img/cozinhas/2.webp",
   "src800": "assets/img/cozinhas/2-800.webp",
   "alt": "Cozinha planejada 16",
-  "cor": "#5c5b58",
+  "cor": "#5d5c5a",
   "estilos": [
    "escuro",
    "moderno",
@@ -241,7 +241,7 @@
   "src": "assets/img/cozinhas/7.webp",
   "src800": "assets/img/cozinhas/7-800.webp",
   "alt": "Cozinha planejada 17",
-  "cor": "#686a69",
+  "cor": "#6b6c6b",
   "estilos": [
    "escuro",
    "moderno"
@@ -255,7 +255,7 @@
   "src": "assets/img/cozinhas/9.webp",
   "src800": "assets/img/cozinhas/9-800.webp",
   "alt": "Cozinha planejada 18",
-  "cor": "#847d73",
+  "cor": "#756f68",
   "estilos": [
    "madeirado",
    "aconchegante"
@@ -269,7 +269,7 @@
   "src": "assets/img/cozinhas/4.webp",
   "src800": "assets/img/cozinhas/4-800.webp",
   "alt": "Cozinha planejada 19",
-  "cor": "#77695e",
+  "cor": "#73675c",
   "estilos": [
    "escuro",
    "moderno",
@@ -285,7 +285,7 @@
   "src": "assets/img/cozinhas/10.webp",
   "src800": "assets/img/cozinhas/10-800.webp",
   "alt": "Cozinha planejada 20",
-  "cor": "#756559",
+  "cor": "#75675c",
   "estilos": [
    "claro",
    "moderno",
@@ -301,7 +301,7 @@
   "src": "assets/img/cozinhas/3.webp",
   "src800": "assets/img/cozinhas/3-800.webp",
   "alt": "Cozinha planejada 21",
-  "cor": "#73706d",
+  "cor": "#6a6867",
   "estilos": [
    "escuro",
    "moderno"
@@ -482,7 +482,7 @@
   "src": "assets/img/quartos/13.webp",
   "src800": "assets/img/quartos/13-800.webp",
   "alt": "Quarto planejado 12",
-  "cor": "#958881",
+  "cor": "#8c817d",
   "estilos": [
    "claro",
    "classico",
@@ -497,7 +497,7 @@
   "src": "assets/img/quartos/30.webp",
   "src800": "assets/img/quartos/30-800.webp",
   "alt": "Quarto planejado 13",
-  "cor": "#695545",
+  "cor": "#6c5b4c",
   "estilos": [
    "claro",
    "classico",
@@ -512,7 +512,7 @@
   "src": "assets/img/quartos/5.webp",
   "src800": "assets/img/quartos/5-800.webp",
   "alt": "Quarto planejado 14",
-  "cor": "#857261",
+  "cor": "#958677",
   "estilos": [
    "claro",
    "moderno",
@@ -527,7 +527,7 @@
   "src": "assets/img/quartos/12.webp",
   "src800": "assets/img/quartos/12-800.webp",
   "alt": "Quarto planejado 15",
-  "cor": "#6b6e72",
+  "cor": "#787b7e",
   "estilos": [
    "claro",
    "classico",
@@ -542,7 +542,7 @@
   "src": "assets/img/quartos/29.webp",
   "src800": "assets/img/quartos/29-800.webp",
   "alt": "Quarto planejado 16",
-  "cor": "#675242",
+  "cor": "#6a5949",
   "estilos": [
    "claro",
    "classico"
@@ -556,7 +556,7 @@
   "src": "assets/img/quartos/24.webp",
   "src800": "assets/img/quartos/24-800.webp",
   "alt": "Quarto planejado 17",
-  "cor": "#746661",
+  "cor": "#776b66",
   "estilos": [
    "claro",
    "moderno",
@@ -572,7 +572,7 @@
   "src": "assets/img/quartos/31.webp",
   "src800": "assets/img/quartos/31-800.webp",
   "alt": "Quarto planejado 18",
-  "cor": "#735745",
+  "cor": "#6d5646",
   "estilos": [
    "claro",
    "aconchegante",
@@ -588,7 +588,7 @@
   "src": "assets/img/quartos/20.webp",
   "src800": "assets/img/quartos/20-800.webp",
   "alt": "Quarto planejado 19",
-  "cor": "#727576",
+  "cor": "#7b7e7f",
   "estilos": [
    "claro",
    "moderno",
@@ -603,7 +603,7 @@
   "src": "assets/img/quartos/11.webp",
   "src800": "assets/img/quartos/11-800.webp",
   "alt": "Quarto planejado 20",
-  "cor": "#786d65",
+  "cor": "#837972",
   "estilos": [
    "madeirado",
    "aconchegante",
@@ -618,7 +618,7 @@
   "src": "assets/img/quartos/8.webp",
   "src800": "assets/img/quartos/8-800.webp",
   "alt": "Quarto planejado 21",
-  "cor": "#614636",
+  "cor": "#695244",
   "estilos": [
    "claro",
    "moderno",
@@ -634,7 +634,7 @@
   "src": "assets/img/quartos/22.webp",
   "src800": "assets/img/quartos/22-800.webp",
   "alt": "Quarto planejado 22",
-  "cor": "#7b5d49",
+  "cor": "#8d7666",
   "estilos": [
    "madeirado",
    "aconchegante",
@@ -650,7 +650,7 @@
   "src": "assets/img/quartos/3.webp",
   "src800": "assets/img/quartos/3-800.webp",
   "alt": "Quarto planejado 23",
-  "cor": "#8e837a",
+  "cor": "#898078",
   "estilos": [
    "claro",
    "moderno",
@@ -667,7 +667,7 @@
   "src": "assets/img/quartos/28.webp",
   "src800": "assets/img/quartos/28-800.webp",
   "alt": "Quarto planejado 24",
-  "cor": "#807c79",
+  "cor": "#767370",
   "estilos": [
    "claro",
    "moderno",
@@ -683,7 +683,7 @@
   "src": "assets/img/quartos/10.webp",
   "src800": "assets/img/quartos/10-800.webp",
   "alt": "Quarto planejado 25",
-  "cor": "#938681",
+  "cor": "#766e6a",
   "estilos": [
    "claro",
    "moderno",
@@ -699,7 +699,7 @@
   "src": "assets/img/quartos/26.webp",
   "src800": "assets/img/quartos/26-800.webp",
   "alt": "Quarto planejado 26",
-  "cor": "#787476",
+  "cor": "#7e7a7c",
   "estilos": [
    "claro",
    "moderno",
@@ -715,7 +715,7 @@
   "src": "assets/img/quartos/16.webp",
   "src800": "assets/img/quartos/16-800.webp",
   "alt": "Quarto planejado 27",
-  "cor": "#6f5d45",
+  "cor": "#625542",
   "estilos": [
    "escuro",
    "moderno",
@@ -731,7 +731,7 @@
   "src": "assets/img/quartos/1.webp",
   "src800": "assets/img/quartos/1-800.webp",
   "alt": "Quarto planejado 28",
-  "cor": "#736960",
+  "cor": "#837b72",
   "estilos": [
    "escuro",
    "moderno",
@@ -746,7 +746,7 @@
   "src": "assets/img/quartos/2.webp",
   "src800": "assets/img/quartos/2-800.webp",
   "alt": "Quarto planejado 29",
-  "cor": "#6e6665",
+  "cor": "#979392",
   "estilos": [
    "claro",
    "aconchegante",
@@ -987,7 +987,7 @@
   "src": "assets/img/salas/10.webp",
   "src800": "assets/img/salas/10-800.webp",
   "alt": "Sala planejada 14",
-  "cor": "#5e4f26",
+  "cor": "#564a28",
   "estilos": [
    "escuro",
    "moderno",
@@ -1002,7 +1002,7 @@
   "src": "assets/img/salas/11.webp",
   "src800": "assets/img/salas/11-800.webp",
   "alt": "Sala planejada 15",
-  "cor": "#806e5f",
+  "cor": "#796b5d",
   "estilos": [
    "claro",
    "classico",
@@ -1032,7 +1032,7 @@
   "src": "assets/img/salas/6.webp",
   "src800": "assets/img/salas/6-800.webp",
   "alt": "Sala planejada 17",
-  "cor": "#7e6d5f",
+  "cor": "#827468",
   "estilos": [
    "madeirado",
    "aconchegante"
@@ -1046,7 +1046,7 @@
   "src": "assets/img/salas/22.webp",
   "src800": "assets/img/salas/22-800.webp",
   "alt": "Sala planejada 18",
-  "cor": "#7c736f",
+  "cor": "#817976",
   "estilos": [
    "madeirado",
    "aconchegante"
@@ -1060,7 +1060,7 @@
   "src": "assets/img/salas/19.webp",
   "src800": "assets/img/salas/19-800.webp",
   "alt": "Sala planejada 19",
-  "cor": "#9a7748",
+  "cor": "#866b45",
   "estilos": [
    "claro",
    "moderno",
@@ -1075,7 +1075,7 @@
   "src": "assets/img/salas/1.webp",
   "src800": "assets/img/salas/1-800.webp",
   "alt": "Sala planejada 20",
-  "cor": "#7b7161",
+  "cor": "#797063",
   "estilos": [
    "madeirado",
    "aconchegante",
@@ -1090,7 +1090,7 @@
   "src": "assets/img/salas/18.webp",
   "src800": "assets/img/salas/18-800.webp",
   "alt": "Sala planejada 21",
-  "cor": "#a09c9d",
+  "cor": "#898788",
   "estilos": [
    "claro",
    "moderno"
@@ -1104,7 +1104,7 @@
   "src": "assets/img/salas/23.webp",
   "src800": "assets/img/salas/23-800.webp",
   "alt": "Sala planejada 22",
-  "cor": "#796f69",
+  "cor": "#817972",
   "estilos": [
    "madeirado",
    "moderno",
@@ -1119,7 +1119,7 @@
   "src": "assets/img/salas/4.webp",
   "src800": "assets/img/salas/4-800.webp",
   "alt": "Sala planejada 23",
-  "cor": "#7f7068",
+  "cor": "#81746c",
   "estilos": [
    "madeirado",
    "aconchegante",
@@ -1134,7 +1134,7 @@
   "src": "assets/img/salas/2.webp",
   "src800": "assets/img/salas/2-800.webp",
   "alt": "Sala planejada 24",
-  "cor": "#7a7a76",
+  "cor": "#7e7e7b",
   "estilos": [
    "escuro",
    "moderno",
@@ -1181,7 +1181,7 @@
   "src": "assets/img/banheiros/14.webp",
   "src800": "assets/img/banheiros/14-800.webp",
   "alt": "Banheiro planejado 3",
-  "cor": "#828686",
+  "cor": "#7c7f80",
   "estilos": [
    "claro",
    "classico",
@@ -1196,7 +1196,7 @@
   "src": "assets/img/banheiros/7.webp",
   "src800": "assets/img/banheiros/7-800.webp",
   "alt": "Banheiro planejado 4",
-  "cor": "#787675",
+  "cor": "#747271",
   "estilos": [
    "escuro",
    "classico",
@@ -1211,7 +1211,7 @@
   "src": "assets/img/banheiros/6.webp",
   "src800": "assets/img/banheiros/6-800.webp",
   "alt": "Banheiro planejado 5",
-  "cor": "#706b67",
+  "cor": "#64605c",
   "estilos": [
    "madeirado",
    "aconchegante",
@@ -1228,7 +1228,7 @@
   "src": "assets/img/banheiros/12.webp",
   "src800": "assets/img/banheiros/12-800.webp",
   "alt": "Banheiro planejado 6",
-  "cor": "#7a7473",
+  "cor": "#85807f",
   "estilos": [
    "claro",
    "moderno",
@@ -1243,7 +1243,7 @@
   "src": "assets/img/banheiros/18.webp",
   "src800": "assets/img/banheiros/18-800.webp",
   "alt": "Banheiro planejado 7",
-  "cor": "#5f5d5a",
+  "cor": "#696865",
   "estilos": [
    "escuro",
    "classico",
@@ -1259,7 +1259,7 @@
   "src": "assets/img/banheiros/11.webp",
   "src800": "assets/img/banheiros/11-800.webp",
   "alt": "Banheiro planejado 8",
-  "cor": "#66544b",
+  "cor": "#72635c",
   "estilos": [
    "claro",
    "moderno",
@@ -1275,7 +1275,7 @@
   "src": "assets/img/banheiros/10.webp",
   "src800": "assets/img/banheiros/10-800.webp",
   "alt": "Banheiro planejado 9",
-  "cor": "#71604b",
+  "cor": "#72634f",
   "estilos": [
    "madeirado",
    "moderno",
@@ -1292,7 +1292,7 @@
   "src": "assets/img/banheiros/17.webp",
   "src800": "assets/img/banheiros/17-800.webp",
   "alt": "Banheiro planejado 10",
-  "cor": "#666564",
+  "cor": "#6c6c6b",
   "estilos": [
    "claro",
    "classico",
@@ -1308,7 +1308,7 @@
   "src": "assets/img/banheiros/16.webp",
   "src800": "assets/img/banheiros/16-800.webp",
   "alt": "Banheiro planejado 11",
-  "cor": "#8f8272",
+  "cor": "#7a7066",
   "estilos": [
    "claro",
    "moderno",
@@ -1323,7 +1323,7 @@
   "src": "assets/img/banheiros/4.webp",
   "src800": "assets/img/banheiros/4-800.webp",
   "alt": "Banheiro planejado 12",
-  "cor": "#686361",
+  "cor": "#736f6d",
   "estilos": [
    "claro",
    "moderno",
@@ -1339,7 +1339,7 @@
   "src": "assets/img/banheiros/3.webp",
   "src800": "assets/img/banheiros/3-800.webp",
   "alt": "Banheiro planejado 13",
-  "cor": "#6e5d50",
+  "cor": "#726357",
   "estilos": [
    "claro",
    "moderno",
@@ -1355,7 +1355,7 @@
   "src": "assets/img/banheiros/13.webp",
   "src800": "assets/img/banheiros/13-800.webp",
   "alt": "Banheiro planejado 14",
-  "cor": "#79675d",
+  "cor": "#7c6e66",
   "estilos": [
    "claro",
    "classico",
@@ -1370,7 +1370,7 @@
   "src": "assets/img/banheiros/5.webp",
   "src800": "assets/img/banheiros/5-800.webp",
   "alt": "Banheiro planejado 15",
-  "cor": "#818184",
+  "cor": "#78787a",
   "estilos": [
    "escuro",
    "moderno",
@@ -1386,7 +1386,7 @@
   "src": "assets/img/banheiros/8.webp",
   "src800": "assets/img/banheiros/8-800.webp",
   "alt": "Banheiro planejado 16",
-  "cor": "#695b53",
+  "cor": "#746a63",
   "estilos": [
    "claro",
    "moderno",
@@ -1402,7 +1402,7 @@
   "src": "assets/img/banheiros/1.webp",
   "src800": "assets/img/banheiros/1-800.webp",
   "alt": "Banheiro planejado 17",
-  "cor": "#746341",
+  "cor": "#766a4f",
   "estilos": [
    "claro",
    "classico",
@@ -1418,7 +1418,7 @@
   "src": "assets/img/banheiros/2.webp",
   "src800": "assets/img/banheiros/2-800.webp",
   "alt": "Banheiro planejado 18",
-  "cor": "#858486",
+  "cor": "#7f7f7f",
   "estilos": [
    "claro",
    "moderno",
@@ -1447,7 +1447,7 @@
   "src": "assets/img/escritorios/3.webp",
   "src800": "assets/img/escritorios/3-800.webp",
   "alt": "Escritório planejado 2",
-  "cor": "#645b4f",
+  "cor": "#686155",
   "estilos": [
    "madeirado",
    "moderno",
@@ -1462,7 +1462,7 @@
   "src": "assets/img/escritorios/1.webp",
   "src800": "assets/img/escritorios/1-800.webp",
   "alt": "Escritório planejado 3",
-  "cor": "#7e7771",
+  "cor": "#827c75",
   "estilos": [
    "madeirado",
    "aconchegante",
@@ -1477,7 +1477,7 @@
   "src": "assets/img/escritorios/5.webp",
   "src800": "assets/img/escritorios/5-800.webp",
   "alt": "Escritório planejado 4",
-  "cor": "#696666",
+  "cor": "#716f6f",
   "estilos": [
    "claro",
    "moderno",
@@ -1492,7 +1492,7 @@
   "src": "assets/img/escritorios/4.webp",
   "src800": "assets/img/escritorios/4-800.webp",
   "alt": "Escritório planejado 5",
-  "cor": "#686867",
+  "cor": "#6e6e6d",
   "estilos": [
    "claro",
    "moderno"
@@ -1535,7 +1535,7 @@
   "src": "assets/img/comerciais/4.webp",
   "src800": "assets/img/comerciais/4-800.webp",
   "alt": "Móvel comercial planejado 3",
-  "cor": "#696866",
+  "cor": "#6f6e6c",
   "estilos": [
    "claro",
    "moderno"
@@ -1549,7 +1549,7 @@
   "src": "assets/img/comerciais/2.webp",
   "src800": "assets/img/comerciais/2-800.webp",
   "alt": "Móvel comercial planejado 4",
-  "cor": "#5c585b",
+  "cor": "#615f61",
   "estilos": [
    "madeirado",
    "moderno",
@@ -1565,7 +1565,7 @@
   "src": "assets/img/comerciais/5.webp",
   "src800": "assets/img/comerciais/5-800.webp",
   "alt": "Móvel comercial planejado 5",
-  "cor": "#846d5d",
+  "cor": "#816d5e",
   "estilos": [
    "madeirado",
    "aconchegante"
