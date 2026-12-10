@@ -31,7 +31,7 @@
   --font-hand: 'Itim', 'Segoe UI', sans-serif;
   --radius: 6px;
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --nav-h: 76px;
+  --nav-h: 88px;
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -100,7 +100,7 @@ a { color: inherit; }
 }
 
 .logo-link { display: flex; align-items: center; }
-.nav-logo { height: 60px; width: auto; }
+.nav-logo { height: 76px; width: auto; }
 
 .nav-links { display: flex; align-items: center; gap: .25rem; }
 .nav-grupo { position: relative; }
@@ -700,7 +700,7 @@ html { -webkit-tap-highlight-color: rgba(156, 106, 61, .18); }
   .quote-form { grid-template-columns: 1fr; }
   .quote-form .btn { justify-self: stretch; justify-content: center; }
   :root { --nav-h: 66px; }
-  .nav-logo { height: 48px; }
+  .nav-logo { height: 60px; }
   .footer-container { grid-template-columns: 1fr; }
 }
 

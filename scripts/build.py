@@ -413,7 +413,7 @@ def menu() -> str:
     <nav class="navbar" aria-label="Principal">
         <div class="nav-container">
             <a href="index.html" class="logo-link" aria-label="{DADOS["nome"]}, página inicial">
-                <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" class="nav-logo" width="501" height="253">
+                <img src="{IMG}/marca/logo-nav.webp" alt="{DADOS["nome"]}" class="nav-logo" width="396" height="200">
             </a>
             <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
             <div class="nav-links" id="menu">
@@ -439,7 +439,7 @@ def rodape() -> str:
         <div class="footer-container">
             <div class="footer-marca">
                 <a href="index.html" class="footer-logo" aria-label="{DADOS["nome"]}, página inicial">
-                    <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" width="501" height="253" loading="lazy">
+                    <img src="{IMG}/marca/logo-nav.webp" alt="{DADOS["nome"]}" width="396" height="200" loading="lazy">
                 </a>
                 <p class="footer-sobre">Móveis planejados sob medida em Tubarão e região: do projeto à montagem.</p>
                 <a class="btn btn-primary footer-cta" href="{C["whatsapp"]}" {externo}>{ICONE["whatsapp"]}Pedir orçamento</a>
