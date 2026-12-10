@@ -381,7 +381,8 @@ def menu() -> str:
     <nav class="navbar" aria-label="Principal">
         <div class="nav-container">
             <a href="index.html" class="logo-link" aria-label="{DADOS["nome"]}, página inicial">
-                <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" class="nav-logo" width="501" height="253">
+                <span class="logo-tag">Móveis Planejados</span>
+                <img src="{IMG}/marca/logo-simbolo-160.webp" alt="{DADOS["nome"]}" class="nav-logo" width="330" height="160">
             </a>
             <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
             <div class="nav-links" id="menu">
@@ -393,23 +394,38 @@ def menu() -> str:
 
 def rodape() -> str:
     externo = 'target="_blank" rel="noopener"'
+    ambientes = "\n".join(f'                    <li><a href="{a["arquivo"]}">{a["menu"]}</a></li>' for a in DADOS["ambientes"])
     return f'''    <footer class="footer">
         <div class="footer-container">
-            <div class="footer-logo">
-                <img src="{IMG}/marca/logo.webp" alt="{DADOS["nome"]}" width="501" height="253" loading="lazy">
+            <div class="footer-marca">
+                <a href="index.html" class="footer-logo" aria-label="{DADOS["nome"]}, página inicial">
+                    <img src="{IMG}/marca/logo-256.webp" alt="{DADOS["nome"]}" width="507" height="256" loading="lazy">
+                </a>
+                <p class="footer-sobre">Móveis planejados sob medida em Tubarão e região: do projeto à montagem.</p>
+                <a class="btn btn-primary footer-cta" href="{C["whatsapp"]}" {externo}>{ICONE["whatsapp"]}Pedir orçamento</a>
             </div>
 
-            <address class="footer-contact">
-                <div class="contact-item">{ICONE["email"]}<a href="mailto:{C["email"]}">{C["email"]}</a></div>
-                <div class="contact-item">{ICONE["telefone"]}<a href="tel:{C["telefone_link"]}">{C["telefone"]}</a></div>
-                <div class="contact-item">{ICONE["local"]}<a href="{escape(C["mapa"])}" {externo}>{C["endereco"]}</a></div>
-            </address>
+            <nav class="footer-col" aria-label="Projetos">
+                <h2 class="footer-titulo">Projetos</h2>
+                <ul>
+{ambientes}
+                    <li><a href="explorar-3d.html">Explorar em 3D</a></li>
+                    <li><a href="monte-seu-projeto.html">Monte seu projeto</a></li>
+                </ul>
+            </nav>
 
-            <div class="footer-social">
-                <a href="{C["instagram"]}" {externo} aria-label="Instagram">{ICONE["instagram"]}</a>
-                <a href="{C["facebook"]}" {externo} aria-label="Facebook">{ICONE["facebook"]}</a>
-                <a href="{C["whatsapp"]}" {externo} aria-label="WhatsApp">{ICONE["whatsapp"]}</a>
-                <a href="{escape(C["mapa"])}" {externo} aria-label="Como chegar">{ICONE["local"]}</a>
+            <div class="footer-col">
+                <h2 class="footer-titulo">Contato</h2>
+                <address class="footer-contact">
+                    <div class="contact-item">{ICONE["telefone"]}<a href="tel:{C["telefone_link"]}">{C["telefone"]}</a></div>
+                    <div class="contact-item">{ICONE["email"]}<a href="mailto:{C["email"]}">{C["email"]}</a></div>
+                    <div class="contact-item">{ICONE["local"]}<a href="{escape(C["mapa"])}" {externo}>{C["endereco"]}</a></div>
+                </address>
+                <div class="footer-social">
+                    <a href="{C["instagram"]}" {externo} aria-label="Instagram">{ICONE["instagram"]}</a>
+                    <a href="{C["facebook"]}" {externo} aria-label="Facebook">{ICONE["facebook"]}</a>
+                    <a href="{C["whatsapp"]}" {externo} aria-label="WhatsApp">{ICONE["whatsapp"]}</a>
+                </div>
             </div>
         </div>
 

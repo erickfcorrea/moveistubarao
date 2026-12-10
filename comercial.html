@@ -20,7 +20,7 @@
     <link rel="manifest" href="site.webmanifest">
     <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/css/site.css?v=049768a47a">
+    <link rel="stylesheet" href="assets/css/site.css?v=6fee52d096">
     <link rel="stylesheet" href="assets/css/galeria.css?v=09615e4c73">
     <script defer src="assets/js/galeria.js?v=03e2867e22"></script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": "https://moveistubarao.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "Comerciais", "item": "https://moveistubarao.vercel.app/comercial.html"}]}</script>
@@ -31,7 +31,8 @@
     <nav class="navbar" aria-label="Principal">
         <div class="nav-container">
             <a href="index.html" class="logo-link" aria-label="Móveis Planejados Tubarão, página inicial">
-                <img src="assets/img/marca/logo.webp" alt="Móveis Planejados Tubarão" class="nav-logo" width="501" height="253">
+                <span class="logo-tag">Móveis Planejados</span>
+                <img src="assets/img/marca/logo-simbolo-160.webp" alt="Móveis Planejados Tubarão" class="nav-logo" width="330" height="160">
             </a>
             <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
             <div class="nav-links" id="menu">
@@ -93,21 +94,40 @@
 
     <footer class="footer">
         <div class="footer-container">
-            <div class="footer-logo">
-                <img src="assets/img/marca/logo.webp" alt="Móveis Planejados Tubarão" width="501" height="253" loading="lazy">
+            <div class="footer-marca">
+                <a href="index.html" class="footer-logo" aria-label="Móveis Planejados Tubarão, página inicial">
+                    <img src="assets/img/marca/logo-256.webp" alt="Móveis Planejados Tubarão" width="507" height="256" loading="lazy">
+                </a>
+                <p class="footer-sobre">Móveis planejados sob medida em Tubarão e região: do projeto à montagem.</p>
+                <a class="btn btn-primary footer-cta" href="https://wa.me/5548984430815" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg>Pedir orçamento</a>
             </div>
 
-            <address class="footer-contact">
-                <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:tubarao_moveis@hotmail.com">tubarao_moveis@hotmail.com</a></div>
-                <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><a href="tel:+5548984430815">+55 (48) 98443-0815</a></div>
-                <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><a href="https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z" target="_blank" rel="noopener">Rua Antônia Goulart Pereira, nº4241 - São Martinho, Tubarão - SC, 88708-736</a></div>
-            </address>
+            <nav class="footer-col" aria-label="Projetos">
+                <h2 class="footer-titulo">Projetos</h2>
+                <ul>
+                    <li><a href="cozinhas.html">Cozinhas</a></li>
+                    <li><a href="quartos.html">Quartos</a></li>
+                    <li><a href="sala.html">Salas</a></li>
+                    <li><a href="banheiros.html">Banheiros</a></li>
+                    <li><a href="escritorio.html">Escritórios</a></li>
+                    <li><a href="comercial.html">Comerciais</a></li>
+                    <li><a href="explorar-3d.html">Explorar em 3D</a></li>
+                    <li><a href="monte-seu-projeto.html">Monte seu projeto</a></li>
+                </ul>
+            </nav>
 
-            <div class="footer-social">
-                <a href="https://www.instagram.com/moveisplanejadostubarao/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
-                <a href="https://www.facebook.com/MoveisTubarao" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5z"/></svg></a>
-                <a href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
-                <a href="https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z" target="_blank" rel="noopener" aria-label="Como chegar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
+            <div class="footer-col">
+                <h2 class="footer-titulo">Contato</h2>
+                <address class="footer-contact">
+                    <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><a href="tel:+5548984430815">+55 (48) 98443-0815</a></div>
+                    <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:tubarao_moveis@hotmail.com">tubarao_moveis@hotmail.com</a></div>
+                    <div class="contact-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><a href="https://www.google.com/maps/dir//Rua+Ant%C3%B4nia+Goulart+Pereira,+n%C2%BA4241+-+S%C3%A3o+Martinho,+Tubar%C3%A3o+-+SC,+88708-736/@-28.446704,-49.0256874,15z" target="_blank" rel="noopener">Rua Antônia Goulart Pereira, nº4241 - São Martinho, Tubarão - SC, 88708-736</a></div>
+                </address>
+                <div class="footer-social">
+                    <a href="https://www.instagram.com/moveisplanejadostubarao/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+                    <a href="https://www.facebook.com/MoveisTubarao" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5z"/></svg></a>
+                    <a href="https://wa.me/5548984430815" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.95 9.95 0 1 0 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.07.9.92-2.99-.2-.31a8.2 8.2 0 1 1 6.85 3.73zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.34-2.92c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.17 3.68c1.55.67 2.16.73 2.93.61.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.15-1.17-.06-.1-.22-.16-.47-.28z"/></svg></a>
+                </div>
             </div>
         </div>
 
