@@ -337,21 +337,31 @@ def chamada_contato(titulo: str, texto: str) -> str:
 
 
 def formulario_orcamento() -> str:
-    """Formulário que monta a mensagem e abre o WhatsApp (não precisa de servidor)."""
+    """Formulário que envia o pedido por e-mail (api/orcamento) e oferece o WhatsApp como alternativa."""
     opcoes = "\n".join(f'                        <option>{escape(a["menu"])}</option>' for a in DADOS["ambientes"])
     return f'''
     <section class="quote" id="orcamento" aria-labelledby="orcamento-titulo">
         <div class="quote-inner">
             <div class="quote-intro">
                 <h2 id="orcamento-titulo">Peça seu orçamento</h2>
-                <p>Conte o que você precisa. Ao enviar, a conversa abre no WhatsApp com tudo preenchido.</p>
+                <p>Conte o que você precisa. O pedido chega direto para a nossa equipe e respondemos pelo WhatsApp ou por e-mail.</p>
                 <p class="quote-alt">Prefere ligar? <a href="tel:{C["telefone_link"]}">{C["telefone"]}</a></p>
             </div>
-            <form class="quote-form" data-whatsapp="{C["telefone_link"].lstrip("+")}" novalidate>
+            <form class="quote-form" action="/api/orcamento" method="post" data-whatsapp="{C["telefone_link"].lstrip("+")}" novalidate>
                 <div class="field">
                     <label for="f-nome">Seu nome</label>
-                    <input id="f-nome" type="text" name="nome" autocomplete="name" required>
+                    <input id="f-nome" type="text" name="nome" autocomplete="name" maxlength="80" required aria-describedby="f-nome-erro">
                     <p class="field-error" id="f-nome-erro" role="alert" hidden>Informe seu nome.</p>
+                </div>
+                <div class="field">
+                    <label for="f-telefone">WhatsApp ou telefone</label>
+                    <input id="f-telefone" type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="(48) 99999-9999" required aria-describedby="f-telefone-erro">
+                    <p class="field-error" id="f-telefone-erro" role="alert" hidden>Informe um número com DDD.</p>
+                </div>
+                <div class="field">
+                    <label for="f-email">E-mail <span class="optional">(opcional)</span></label>
+                    <input id="f-email" type="email" name="email" autocomplete="email" maxlength="120" aria-describedby="f-email-erro">
+                    <p class="field-error" id="f-email-erro" role="alert" hidden>Confira o e-mail.</p>
                 </div>
                 <div class="field">
                     <label for="f-ambiente">Ambiente</label>
@@ -360,15 +370,20 @@ def formulario_orcamento() -> str:
                         <option>Outro / mais de um</option>
                     </select>
                 </div>
-                <div class="field">
+                <div class="field field-wide">
                     <label for="f-cidade">Cidade e bairro <span class="optional">(opcional)</span></label>
-                    <input id="f-cidade" type="text" name="cidade" autocomplete="address-level2">
+                    <input id="f-cidade" type="text" name="cidade" autocomplete="address-level2" maxlength="80">
                 </div>
                 <div class="field field-wide">
                     <label for="f-mensagem">O que você imagina? <span class="optional">(opcional)</span></label>
-                    <textarea id="f-mensagem" name="mensagem" rows="4" placeholder="Medidas aproximadas, cores, prazo…"></textarea>
+                    <textarea id="f-mensagem" name="mensagem" rows="4" maxlength="2000" placeholder="Medidas aproximadas, cores, prazo…"></textarea>
                 </div>
-                <button class="btn btn-primary field-wide" type="submit">{ICONE["whatsapp"]}Enviar pelo WhatsApp</button>
+                <div class="field-oculto" aria-hidden="true"><label for="f-site">Não preencha</label><input id="f-site" type="text" name="site" tabindex="-1" autocomplete="off"></div>
+                <div class="quote-acoes field-wide">
+                    <button class="btn btn-primary" type="submit">{ICONE["email"]}Enviar pedido</button>
+                    <button class="quote-whats" type="button">{ICONE["whatsapp"]}Prefiro pelo WhatsApp</button>
+                </div>
+                <p class="quote-status field-wide" role="status" aria-live="polite" hidden></p>
             </form>
         </div>
     </section>

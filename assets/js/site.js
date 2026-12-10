@@ -85,30 +85,72 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
   // Ano no rodapé
   document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-  // Formulário de orçamento -> WhatsApp
+  // Formulário de orçamento: envia por e-mail (servidor); WhatsApp como alternativa
   const form = document.querySelector('.quote-form');
   if (form) {
-    const nome = form.elements.nome;
-    const erro = document.getElementById('f-nome-erro');
-    nome.setAttribute('aria-describedby', 'f-nome-erro');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const valor = nome.value.trim();
-      nome.setAttribute('aria-invalid', String(!valor));
-      erro.hidden = Boolean(valor);
-      if (!valor) { nome.focus(); return; }
-      const f = form.elements;
+    const f = form.elements;
+    const status = form.querySelector('.quote-status');
+    const enviar = form.querySelector('[type="submit"]');
+    const regras = {
+      nome: (v) => v.length >= 2,
+      telefone: (v) => { const d = v.replace(/\D/g, ''); return d.length >= 10 && d.length <= 13; },
+      email: (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    };
+    const marcar = (campo, ok) => {
+      const el = f[campo];
+      const msg = document.getElementById(`f-${campo}-erro`);
+      if (ok) el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid', 'true');
+      if (msg) msg.hidden = ok;
+      return ok;
+    };
+    const validar = (campos) => {
+      let primeiro = null;
+      campos.forEach((c) => { if (!marcar(c, regras[c](f[c].value.trim())) && !primeiro) primeiro = f[c]; });
+      if (primeiro) primeiro.focus();
+      return !primeiro;
+    };
+    const dados = () => ({
+      nome: f.nome.value.trim(), telefone: f.telefone.value.trim(), email: f.email.value.trim(),
+      ambiente: f.ambiente.value, cidade: f.cidade.value.trim(), mensagem: f.mensagem.value.trim(), site: f.site.value,
+    });
+    const mostrar = (texto, tipo) => { status.textContent = texto; status.dataset.tipo = tipo; status.hidden = false; };
+    const abrirWhats = () => {
+      const d = dados();
       const linhas = [
-        `Olá! Meu nome é ${valor} e gostaria de um orçamento.`,
-        `Ambiente: ${f.ambiente.value}`,
-        f.cidade.value.trim() && `Local: ${f.cidade.value.trim()}`,
-        f.mensagem.value.trim() && `Detalhes: ${f.mensagem.value.trim()}`,
+        `Olá! Meu nome é ${d.nome} e gostaria de um orçamento.`,
+        `Ambiente: ${d.ambiente}`,
+        d.cidade && `Local: ${d.cidade}`,
+        d.mensagem && `Detalhes: ${d.mensagem}`,
       ].filter(Boolean);
       if (window.va) window.va('event', { name: 'orcamento_whatsapp' });
       window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener');
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validar(['nome', 'telefone', 'email'])) return;
+      enviar.disabled = true;
+      mostrar('Enviando…', 'info');
+      try {
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados()) });
+        const corpo = await r.json().catch(() => ({}));
+        if (r.ok) {
+          if (window.va) window.va('event', { name: 'orcamento_email' });
+          form.reset();
+          mostrar(`Pedido enviado! Obrigado, logo entramos em contato.`, 'ok');
+        } else {
+          if (corpo.campos) Object.keys(corpo.campos).forEach((c) => f[c] && marcar(c, false));
+          mostrar(`${corpo.erro || 'Não conseguimos enviar agora.'} Se preferir, use o botão do WhatsApp.`, 'erro');
+        }
+      } catch {
+        mostrar('Sem conexão agora. Tente de novo ou use o botão do WhatsApp.', 'erro');
+      } finally {
+        enviar.disabled = false;
+      }
     });
-    nome.addEventListener('input', () => {
-      if (nome.value.trim()) { nome.removeAttribute('aria-invalid'); erro.hidden = true; }
-    });
+    form.querySelector('.quote-whats').addEventListener('click', () => { if (validar(['nome'])) abrirWhats(); });
+    ['nome', 'telefone', 'email'].forEach((c) => f[c].addEventListener('input', () => {
+      if (f[c].getAttribute('aria-invalid') && regras[c](f[c].value.trim())) marcar(c, true);
+    }));
   }
 })();
