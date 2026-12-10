@@ -44,20 +44,22 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && grupo.classList.contains('aberto')) { abrir(false); btn.focus(); } });
   });
 
-  // Mapa: imagem leve primeiro; o Google Maps só carrega quando a pessoa pede
+  // Mapa do rodapé: imagem leve primeiro; o Google Maps (satélite, com zoom) só carrega quando o rodapé se aproxima da tela
   document.querySelectorAll('.mapa-quadro[data-mapa]').forEach((quadro) => {
-    const botao = quadro.querySelector('.mapa-abrir');
-    botao.addEventListener('click', () => {
+    const carregar = () => {
+      if (quadro.querySelector('iframe')) return;
       const f = document.createElement('iframe');
       f.src = quadro.dataset.mapa;
-      f.title = 'Mapa interativo com a localização da marcenaria';
-      f.loading = 'lazy';
+      f.title = 'Mapa em satélite com a localização da marcenaria';
       f.referrerPolicy = 'no-referrer-when-downgrade';
       f.setAttribute('allowfullscreen', '');
-      quadro.querySelector('picture').replaceWith(f);
-      quadro.classList.add('ativo');
-      f.focus();
-    });
+      f.addEventListener('load', () => quadro.classList.add('ativo'));
+      quadro.appendChild(f);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); carregar(); } }, { rootMargin: '400px 0px' });
+      io.observe(quadro);
+    } else carregar();
   });
 
   // Sombra da barra ao rolar

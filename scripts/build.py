@@ -521,12 +521,11 @@ def navegacao_ambientes(a: dict) -> str:
 # ---------- páginas ----------
 def mapa_rodape() -> str:
     from urllib.parse import quote
-    embed = "https://www.google.com/maps?q=" + quote(C["endereco"]) + "&z=16&output=embed"
+    embed = "https://www.google.com/maps?q=" + quote(C["endereco"]) + "&t=k&z=17&output=embed"
     return f'''            <div class="footer-col footer-mapa">
                 <h2 class="footer-titulo">Onde estamos</h2>
                 <div class="mapa-quadro" data-mapa="{escape(embed)}">
                     <img src="{IMG}/marca/mapa-640.webp" alt="Mapa com a localização da marcenaria em São Martinho, Tubarão - SC" width="640" height="341" loading="lazy" decoding="async">
-                    <button class="mapa-abrir" type="button">Mover e dar zoom</button>
                     <small class="mapa-credito">© OpenStreetMap</small>
                 </div>
                 <a class="footer-rota" href="{escape(C["mapa"])}" target="_blank" rel="noopener">Como chegar →</a>
