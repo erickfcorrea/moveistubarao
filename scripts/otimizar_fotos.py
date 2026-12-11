@@ -6,8 +6,8 @@ Uso:
 Exemplo (fotos novas de cozinha):
     python scripts/otimizar_fotos.py "C:/Fotos/novas" cozinhas
 
-Gera assets/img/<ambiente>/<nome>.webp e <nome>-800.webp.
-Depois, adicione os nomes em src/site.json e rode scripts/build.py.
+Gera public/assets/img/<ambiente>/<nome>.webp e <nome>-800.webp.
+Depois, adicione os nomes em src/dados/site.json e rode npm run imagens.
 """
 import sys
 from pathlib import Path
@@ -33,4 +33,4 @@ def otimizar(origem: Path, destino: Path) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    otimizar(Path(sys.argv[1]), RAIZ / "assets" / "img" / sys.argv[2])
+    otimizar(Path(sys.argv[1]), RAIZ / "public" / "assets" / "img" / sys.argv[2])

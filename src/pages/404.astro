@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { DADOS, C } from '../lib/site.mjs';
+---
+<Base titulo={`Página não encontrada - ${DADOS.nome}`} descricao={DADOS.descricao} arquivo="404.html" semIndice>
+  <main class="gallery-section not-found" id="conteudo">
+    <header class="page-head">
+      <h1>Página não encontrada</h1>
+      <p>O endereço pode ter mudado. Escolha um ambiente para ver nossos projetos.</p>
+      <p class="not-found-acoes"><a class="btn btn-primary" href="index.html#orcamento">Pedir orçamento</a> <a class="btn btn-outline" href={C.whatsapp} target="_blank" rel="noopener">Falar no WhatsApp</a> <a class="btn btn-outline" href="projeto-3d.html">Ver em 3D</a></p>
+    </header>
+    <nav aria-label="Ambientes">
+      <ul class="rooms-list">
+        {DADOS.ambientes.map((a) => [<li><a href={a.arquivo}>{a.menu}</a></li>, '\n'])}
+      </ul>
+    </nav>
+  </main>
+</Base>

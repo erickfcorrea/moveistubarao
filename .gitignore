@@ -8,3 +8,7 @@ __pycache__/
 .superpowers/
 node_modules/
 docs/superpowers/
+
+# Astro
+dist/
+.astro/

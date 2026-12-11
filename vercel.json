@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "redirects": [
     {
       "source": "/cosinhas.html",
@@ -15,10 +17,19 @@
   ],
   "functions": {
     "api/**/*.js": {
-      "includeFiles": "assets/{data,js/monte}/**"
+      "includeFiles": "{src/dados,public/assets/js/monte}/**"
     }
   },
   "headers": [
+    {
+      "source": "/assets/astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
     {
       "source": "/assets/(css|fonts)/(.*)",
       "headers": [
@@ -75,7 +86,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'self' https://erickdeveloper.vercel.app; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; frame-src https://www.google.com https://maps.google.com; frame-ancestors 'self' https://erickdeveloper.vercel.app; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",

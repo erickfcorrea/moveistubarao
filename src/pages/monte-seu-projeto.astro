@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { DADOS, recursos, parcial, versao } from '../lib/site.mjs';
+const extra = `<link rel="stylesheet" href="${versao('assets/css/explorar3d.css')}">\n` + recursos('monte');
+---
+<Base titulo={`Monte seu projeto - ${DADOS.nome}`} descricao={`Monte o seu ambiente com as medidas da sua casa: cômodos, móveis planejados, portas, gavetas e acabamentos, e envie para a ${DADOS.nome} orçar.`}
+  arquivo="monte-seu-projeto.html" extra={extra} og="3d/cozinha-render">
+  <main id="conteudo" class="pagina-3d" set:html={parcial('monte')} />
+</Base>

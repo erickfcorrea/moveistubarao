@@ -1,0 +1,7 @@
+---
+import { fotoHtml } from '../lib/site.mjs';
+interface Props { caminho: string; alt: string; i: number; classe?: string; prioridade?: boolean }
+const { caminho, alt, i, classe = '', prioridade = false } = Astro.props;
+const html = await fotoHtml(caminho, alt, i, classe, prioridade);
+---
+<Fragment set:html={html} />

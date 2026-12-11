@@ -15,15 +15,20 @@ for (const t of telas) {
   const ctx = await navegador.newContext({ viewport: { width: t.width, height: t.height }, isMobile: !!t.celular, hasTouch: !!t.celular });
   for (const pg of paginas) {
     const p = await ctx.newPage();
+    const bloqueios = [];
+    p.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) bloqueios.push(m.text().slice(0, 120)); });
     await p.goto(`${base}/${pg}`, { waitUntil: 'networkidle' }).catch(() => {});
     const r = await p.evaluate(async (fonte) => {
       (0, eval)(fonte);
       const vis = (e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && !e.closest('[inert]'); };
       const pequenos = [...document.querySelectorAll('a, button')].filter((e) => vis(e) && !e.closest('p')).filter((e) => { const b = e.getBoundingClientRect(); return b.width < 44 || b.height < 44; }).map((e) => e.outerHTML.slice(0, 80));
       const a = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
-      return { largura: document.documentElement.scrollWidth, pequenos, axe: a.violations.map((v) => `${v.id} (${v.nodes.length})`) };
+      const csp = !!document.querySelector('meta[http-equiv="content-security-policy"]');
+      return { csp, largura: document.documentElement.scrollWidth, pequenos, axe: a.violations.map((v) => `${v.id} (${v.nodes.length})`) };
     }, axe);
     const onde = `${pg} em ${t.width}px`;
+    if (!r.csp) falhas.push(`${onde}: sem a política de segurança (meta CSP)`);
+    if (bloqueios.length) falhas.push(`${onde}: bloqueado pela CSP: ${bloqueios[0]}`);
     if (r.largura > t.width) falhas.push(`${onde}: página mais larga que a tela (${r.largura}px)`);
     if (t.celular && r.pequenos.length) falhas.push(`${onde}: alvos de toque menores que 44px: ${r.pequenos.slice(0, 3).join(' | ')}`);
     if (r.axe.length) falhas.push(`${onde}: acessibilidade: ${r.axe.join(', ')}`);

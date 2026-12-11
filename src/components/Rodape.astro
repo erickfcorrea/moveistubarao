@@ -1,0 +1,43 @@
+---
+import { DADOS, C, IMG, ICONE, versao } from '../lib/site.mjs';
+import MapaRodape from './MapaRodape.astro';
+---
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-marca">
+      <a href="index.html" class="footer-logo" aria-label={`${DADOS.nome}, página inicial`}>
+        <img src={`${IMG}/marca/logo-nav.webp`} alt={DADOS.nome} width="396" height="200" loading="lazy" />
+      </a>
+      <p class="footer-sobre">Móveis planejados sob medida em Tubarão e região: do projeto à montagem.</p>
+      <a class="btn btn-primary footer-cta" href={C.whatsapp} target="_blank" rel="noopener"><Fragment set:html={ICONE.whatsapp} />Pedir orçamento</a>
+    </div>
+    <nav class="footer-col" aria-label="Projetos">
+      <h2 class="footer-titulo">Projetos</h2>
+      <ul>
+        {DADOS.ambientes.map((a) => [<li><a href={a.arquivo}>{a.menu}</a></li>, '\n'])}
+        <li><a href="projeto-3d.html">Projeto 3D</a></li>
+      </ul>
+    </nav>
+    <div class="footer-col">
+      <h2 class="footer-titulo">Contato</h2>
+      <address class="footer-contact">
+        <div class="contact-item"><Fragment set:html={ICONE.telefone} /><a href={`tel:${C.telefone_link}`}>{C.telefone}</a></div>
+        <div class="contact-item"><Fragment set:html={ICONE.email} /><a href={`mailto:${C.email}`}>{C.email}</a></div>
+        <div class="contact-item"><Fragment set:html={ICONE.local} /><a href={C.mapa} target="_blank" rel="noopener">{C.endereco}</a></div>
+      </address>
+      <div class="footer-social">
+        <a href={C.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Fragment set:html={ICONE.instagram} /></a>
+        <a href={C.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Fragment set:html={ICONE.facebook} /></a>
+        <a href={C.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Fragment set:html={ICONE.whatsapp} /></a>
+      </div>
+    </div>
+    <MapaRodape />
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; <span data-year>2025</span> {DADOS.nome}. Todos os direitos reservados.</p>
+    <p>Desenvolvido por {DADOS.desenvolvedor}</p>
+  </div>
+  <a class="whatsapp-float" href={C.whatsapp} target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><Fragment set:html={ICONE.whatsapp} /></a>
+</footer>
+<script is:inline src={versao('assets/js/site.js')} defer></script>
+<script is:inline defer src="/_vercel/insights/script.js"></script>
