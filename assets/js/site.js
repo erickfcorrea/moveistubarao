@@ -132,7 +132,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
       enviar.disabled = true;
       mostrar('Enviando…', 'info');
       try {
-        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados()) });
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados()), signal: AbortSignal.timeout(15000) });
         const corpo = await r.json().catch(() => ({}));
         if (r.ok) {
           if (window.va) window.va('event', { name: 'orcamento_email' });
@@ -142,7 +142,8 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
           if (corpo.campos) Object.keys(corpo.campos).forEach((c) => f[c] && marcar(c, false));
           mostrar(`${corpo.erro || 'Não conseguimos enviar agora.'} Se preferir, use o botão do WhatsApp.`, 'erro');
         }
-      } catch {
+      } catch (erro) {
+        if (erro.name === 'TimeoutError') { mostrar('O envio está demorando mais que o normal. Tente de novo ou use o botão do WhatsApp.', 'erro'); return; }
         mostrar('Sem conexão agora. Tente de novo ou use o botão do WhatsApp.', 'erro');
       } finally {
         enviar.disabled = false;

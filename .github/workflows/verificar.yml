@@ -2,7 +2,7 @@ name: Verificar site
 
 on:
   push:
-    branches: [main]
+    branches: [main, homo]
   pull_request:
 
 jobs:

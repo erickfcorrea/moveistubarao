@@ -208,7 +208,7 @@ ORDEM_3D = ["cozinha", "sala", "quarto", "banheiro", "lavanderia", "area_gourmet
 def pagina_explorar3d() -> str:
     descricao = f'Explore em 3D uma cozinha planejada da {DADOS["nome"]}: abra portas e gavetas e troque os acabamentos.'
     extra = recursos("explorar3d")
-    return cabeca(f'Explorar em 3D - {DADOS["nome"]}', descricao, "explorar-3d.html", extra) + menu() + f'''
+    return cabeca(f'Explorar em 3D - {DADOS["nome"]}', descricao, "explorar-3d.html", extra, og="3d/cozinha-render") + menu() + f'''
 
     <main id="conteudo" class="pagina-3d">
 {parcial("explorar3d", AMBIENTES_3D=",".join(a for a in ORDEM_3D if (RAIZ / "assets/3d" / f"{a}.glb").exists()))}
@@ -219,7 +219,7 @@ def pagina_explorar3d() -> str:
 
 def pagina_projeto3d() -> str:
     descricao = f'Veja ambientes planejados em 3D ou monte o seu com as medidas da sua casa, e envie para a {DADOS["nome"]} orçar.'
-    return cabeca(f'Seu projeto em 3D - {DADOS["nome"]}', descricao, "projeto-3d.html") + menu() + f'''
+    return cabeca(f'Seu projeto em 3D - {DADOS["nome"]}', descricao, "projeto-3d.html", og="3d/cozinha-render") + menu() + f'''
 
     <main id="conteudo" class="hub-3d">
         <header class="hub-3d-topo">
@@ -252,7 +252,7 @@ def pagina_projeto3d() -> str:
 def pagina_monte() -> str:
     descricao = f'Monte o seu ambiente com as medidas da sua casa: cômodos, móveis planejados, portas, gavetas e acabamentos, e envie para a {DADOS["nome"]} orçar.'
     extra = f'    <link rel="stylesheet" href="{versao("assets/css/explorar3d.css")}">\n' + recursos("monte")
-    return cabeca(f'Monte seu projeto - {DADOS["nome"]}', descricao, "monte-seu-projeto.html", extra) + menu() + f'''
+    return cabeca(f'Monte seu projeto - {DADOS["nome"]}', descricao, "monte-seu-projeto.html", extra, og="3d/cozinha-render") + menu() + f'''
 
     <main id="conteudo" class="pagina-3d">
 {parcial("monte")}
@@ -390,7 +390,25 @@ def formulario_orcamento() -> str:
 '''
 
 
-def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
+def imagem_og(caminho: str | None) -> str:
+    """Imagem 1200x630 (JPG, que o WhatsApp e o Facebook leem bem) recortada de uma foto do site."""
+    if not caminho:
+        return f"{IMG}/marca/og.jpg"
+    origem = RAIZ / IMG / f"{caminho}.webp"
+    alvo = RAIZ / IMG / "og" / f"{caminho.replace('/', '-')}.jpg"
+    if not alvo.exists() or alvo.stat().st_mtime < origem.stat().st_mtime:
+        alvo.parent.mkdir(exist_ok=True)
+        im = Image.open(origem).convert("RGB")
+        w, h = im.size
+        if w / h > 1200 / 630:
+            nw = round(h * 1200 / 630); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+        else:
+            nh = round(w * 630 / 1200); im = im.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+        im.resize((1200, 630), Image.LANCZOS).save(alvo, "JPEG", quality=82, optimize=True, progressive=True)
+    return f"{IMG}/og/{caminho.replace('/', '-')}.jpg"
+
+
+def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "", og: str | None = None) -> str:
     url = f'{DADOS["url"]}/{"" if arquivo == "index.html" else arquivo}'
     return f'''<!DOCTYPE html>
 <html lang="pt-br">
@@ -407,7 +425,9 @@ def cabeca(titulo: str, descricao: str, arquivo: str, extra: str = "") -> str:
     <meta property="og:title" content="{escape(titulo)}">
     <meta property="og:description" content="{escape(descricao)}">
     <meta property="og:url" content="{url}">
-    <meta property="og:image" content="{DADOS["url"]}/{IMG}/marca/og.jpg">
+    <meta property="og:image" content="{DADOS["url"]}/{imagem_og(og)}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="192x192" href="{IMG}/marca/icone-192.png">
     <link rel="apple-touch-icon" href="{IMG}/marca/icone-180.png">
@@ -487,9 +507,8 @@ def rodape() -> str:
             <p>&copy; <span data-year>2025</span> {DADOS["nome"]}. Todos os direitos reservados.</p>
             <p>Desenvolvido por {DADOS["desenvolvedor"]}</p>
         </div>
+        <a class="whatsapp-float" href="{C["whatsapp"]}" {externo} aria-label="Conversar no WhatsApp">{ICONE["whatsapp"]}</a>
     </footer>
-
-    <a class="whatsapp-float" href="{C["whatsapp"]}" {externo} aria-label="Conversar no WhatsApp">{ICONE["whatsapp"]}</a>
 
     <script src="{versao("assets/js/site.js")}" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
@@ -611,7 +630,7 @@ def pagina_ambiente(a: dict) -> str:
     fotos = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for i, n in enumerate(a["fotos"])]
     descricao = f'{a["menu"]} planejados sob medida pela {DADOS["nome"]}, em Tubarão - SC.'
     extra = f'    <script type="application/ld+json">{trilha(a)}</script>\n'
-    return cabeca(f'{a["menu"]} - {DADOS["nome"]}', descricao, a["arquivo"], extra) + menu() + f'''
+    return cabeca(f'{a["menu"]} - {DADOS["nome"]}', descricao, a["arquivo"], extra, og=f'{a["pasta"]}/{a["fotos"][0]}') + menu() + f'''
 
     <main class="gallery-section" id="conteudo">
         <header class="page-head">
@@ -636,6 +655,7 @@ def pagina_404() -> str:
         <header class="page-head">
             <h1>Página não encontrada</h1>
             <p>O endereço pode ter mudado. Escolha um ambiente para ver nossos projetos.</p>
+            <p class="not-found-acoes"><a class="btn btn-primary" href="index.html#orcamento">Pedir orçamento</a> <a class="btn btn-outline" href="{C["whatsapp"]}" target="_blank" rel="noopener">Falar no WhatsApp</a> <a class="btn btn-outline" href="projeto-3d.html">Ver em 3D</a></p>
         </header>
         <nav aria-label="Ambientes">
             <ul class="rooms-list">

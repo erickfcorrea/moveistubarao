@@ -462,6 +462,7 @@ a { color: inherit; }
 
 /* ---------- 404 ---------- */
 .not-found { min-height: 55vh; }
+.not-found-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
 
 /* ---------- Orçamento (home) ---------- */
 .quote {
@@ -516,9 +517,9 @@ a { color: inherit; }
 .quote-acoes .btn:disabled { opacity: .6; cursor: progress; }
 .quote-whats {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .3rem; border: 0; background: none; cursor: pointer;
-  font: inherit; font-family: var(--font-hand); color: #1b8f4c; text-decoration: underline; text-underline-offset: 3px;
+  font: inherit; font-family: var(--font-hand); color: #157a3f; text-decoration: underline; text-underline-offset: 3px;
 }
-.quote-whats:hover { color: #146c39; }
+.quote-whats:hover { color: #0f5c2f; }
 .quote-status { margin: 0; padding: .8rem 1rem; border-radius: 10px; font-family: var(--font-hand); }
 .quote-status[data-tipo="ok"] { background: #e6f4ea; color: #1d5e32; }
 .quote-status[data-tipo="erro"] { background: #fdecea; color: #8a2b22; }
