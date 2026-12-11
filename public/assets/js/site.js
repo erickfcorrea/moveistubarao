@@ -126,8 +126,11 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
       window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener');
     };
 
+    // sem action: o envio por e-mail ainda não está ligado no servidor, então o botão abre o WhatsApp
+    const porEmail = form.hasAttribute('action');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!porEmail) { if (validar(['nome'])) abrirWhats(); return; }
       if (!validar(['nome', 'telefone', 'email'])) return;
       enviar.disabled = true;
       mostrar('Enviando…', 'info');
@@ -149,7 +152,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
         enviar.disabled = false;
       }
     });
-    form.querySelector('.quote-whats').addEventListener('click', () => { if (validar(['nome'])) abrirWhats(); });
+    form.querySelector('.quote-whats')?.addEventListener('click', () => { if (validar(['nome'])) abrirWhats(); });
     ['nome', 'telefone', 'email'].forEach((c) => f[c].addEventListener('input', () => {
       if (f[c].getAttribute('aria-invalid') && regras[c](f[c].value.trim())) marcar(c, true);
     }));

@@ -1,15 +1,17 @@
 ---
 // Envia o pedido por e-mail (api/orcamento) e oferece o WhatsApp como alternativa.
 import { DADOS, C, ICONE } from '../lib/site.mjs';
+// O e-mail só é oferecido quando a chave do Resend está configurada no Vercel; sem ela, o pedido vai pelo WhatsApp.
+const porEmail = !!process.env.RESEND_API_KEY;
 ---
 <section class="quote" id="orcamento" aria-labelledby="orcamento-titulo">
   <div class="quote-inner">
     <div class="quote-intro">
       <h2 id="orcamento-titulo">Peça seu orçamento</h2>
-      <p>Conte o que você precisa. O pedido chega direto para a nossa equipe e respondemos pelo WhatsApp ou por e-mail.</p>
+      <p>{porEmail ? 'Conte o que você precisa. O pedido chega direto para a nossa equipe e respondemos pelo WhatsApp ou por e-mail.' : 'Conte o que você precisa. Ao enviar, a conversa abre no WhatsApp com tudo preenchido.'}</p>
       <p class="quote-alt">Prefere ligar? <a href={`tel:${C.telefone_link}`}>{C.telefone}</a></p>
     </div>
-    <form class="quote-form" action="/api/orcamento" method="post" data-whatsapp={C.telefone_link.replace(/^\+/, '')} novalidate>
+    <form class="quote-form" action={porEmail ? '/api/orcamento' : undefined} method={porEmail ? 'post' : undefined} data-whatsapp={C.telefone_link.replace(/^\+/, '')} novalidate>
       <div class="field">
         <label for="f-nome">Seu nome</label>
         <input id="f-nome" type="text" name="nome" autocomplete="name" maxlength="80" required aria-describedby="f-nome-erro" />
@@ -42,8 +44,10 @@ import { DADOS, C, ICONE } from '../lib/site.mjs';
       </div>
       <div class="field-oculto" aria-hidden="true"><label for="f-site">Não preencha</label><input id="f-site" type="text" name="site" tabindex="-1" autocomplete="off" /></div>
       <div class="quote-acoes field-wide">
-        <button class="btn btn-primary" type="submit"><Fragment set:html={ICONE.email} />Enviar pedido</button>
-        <button class="quote-whats" type="button"><Fragment set:html={ICONE.whatsapp} />Prefiro pelo WhatsApp</button>
+        {porEmail ? <>
+          <button class="btn btn-primary" type="submit"><Fragment set:html={ICONE.email} />Enviar pedido</button>
+          <button class="quote-whats" type="button"><Fragment set:html={ICONE.whatsapp} />Prefiro pelo WhatsApp</button>
+        </> : <button class="btn btn-primary" type="submit"><Fragment set:html={ICONE.whatsapp} />Enviar pelo WhatsApp</button>}
       </div>
       <p class="quote-status field-wide" role="status" aria-live="polite" hidden></p>
     </form>
