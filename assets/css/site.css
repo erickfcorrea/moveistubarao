@@ -462,6 +462,7 @@ a { color: inherit; }
 
 /* ---------- 404 ---------- */
 .not-found { min-height: 55vh; }
+.not-found-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.25rem; }
 
 /* ---------- Orçamento (home) ---------- */
 .quote {
