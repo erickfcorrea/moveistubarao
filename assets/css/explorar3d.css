@@ -178,7 +178,12 @@
 .x3d-modos a[aria-current="page"] { background: var(--ink); color: #fff; }
 .x3d-modos a:not([aria-current]):hover { color: var(--ink); background: var(--paper); }
 .x3d-modos a.x3d-modo-criar:not([aria-current]) { color: var(--wood-dark); font-weight: 700; gap: .4rem; }
-.x3d-novo { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .15rem .45rem; border-radius: 999px; background: var(--wood); color: #fff; }
+@media (max-width: 420px) {
+  .x3d-modos { width: 100%; }
+  .x3d-modos a { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.15; padding: .35rem .6rem; font-size: .9rem; }
+  .x3d-modos a.x3d-modo-criar:not([aria-current]) { flex-wrap: wrap; gap: .15rem .35rem; }
+}
+.x3d-novo { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .15rem .45rem; border-radius: 999px; background: var(--wood); color: #fff; }
 .x3d-cta-criar {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap;
   max-width: 1320px; margin: 0 auto 1.5rem; padding: 1.1rem 1.25rem; border-radius: var(--radius);

@@ -228,10 +228,13 @@
     fundoDe(box).forEach((el) => { el.inert = true; });
     document.body.style.overflow = 'hidden';
     box.querySelector(modo === 'stories' ? '.stories-close' : '.lightbox-close').focus();
+    // botão "voltar" do celular fecha a galeria em vez de sair da página
+    if (!(history.state && history.state.galeria)) history.pushState({ galeria: true }, '');
   };
-  const fechar = () => {
+  const fechar = (porVoltar) => {
     const box = modo === 'stories' ? st : lb;
     if (!modo) return;
+    if (porVoltar !== true && history.state && history.state.galeria) { history.back(); return; }
     box.classList.remove('is-open');
     fundoDe(box).forEach((el) => { el.inert = false; });
     document.body.style.overflow = '';
@@ -240,6 +243,8 @@
     modo = null;
     if (lastFocus) lastFocus.focus();
   };
+
+  window.addEventListener('popstate', () => { if (modo) fechar(true); });
 
   containers.forEach((c) => c.addEventListener('click', (e) => {
     const item = e.target.closest('.gallery-item');

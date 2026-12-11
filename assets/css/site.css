@@ -564,7 +564,7 @@ a { color: inherit; }
 }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
 .footer-col li a {
-  display: inline-flex; align-items: center; min-height: 40px; color: rgba(255, 255, 255, .8);
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: rgba(255, 255, 255, .8);
   text-decoration: none; font-family: var(--font-hand); transition: color .2s;
 }
 .footer-col li a:hover { color: #e2b886; }
@@ -742,7 +742,7 @@ html { -webkit-tap-highlight-color: rgba(156, 106, 61, .18); }
   box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
 }
 .mapa-abrir:hover { background: #111a24; }
-.mapa-credito { position: absolute; right: .35rem; bottom: .25rem; font-size: .62rem; color: #444; background: rgba(255, 255, 255, .75); padding: 0 .25rem; border-radius: 3px; }
+.mapa-credito { position: absolute; right: .35rem; bottom: .25rem; font-size: .75rem; color: #444; background: rgba(255, 255, 255, .75); padding: 0 .25rem; border-radius: 3px; }
 .mapa-quadro.ativo .mapa-abrir, .mapa-quadro.ativo .mapa-credito { display: none; }
 .footer-rota { display: inline-flex; align-items: center; min-height: 44px; margin-top: .3rem; color: #e2b886; font-family: var(--font-hand); text-decoration: none; }
 .footer-rota:hover { color: #fff; }

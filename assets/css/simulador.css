@@ -35,7 +35,7 @@
 .simulador[data-puxador="dourado"] .sim-h-bar { opacity: 1; fill: url(#sim-ouro); }
 .simulador[data-puxador="inox"] .sim-h-bar { opacity: 1; fill: #c4c8cc; stroke: rgba(0, 0, 0, .3); stroke-width: .5; }
 /* push: sem puxador, nada aparece */
-.sim-swatch small { display: block; font-family: var(--font-hand); font-size: .72rem; color: var(--ink-soft); line-height: 1.1; }
+.sim-swatch small { display: block; font-family: var(--font-hand); font-size: .78rem; color: var(--ink-soft); line-height: 1.1; }
 
 /* porta entreabre ao trocar o puxador */
 .sim-door { transform-box: fill-box; transform-origin: left center; }
