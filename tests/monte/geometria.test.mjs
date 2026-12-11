@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as THREE from '../../assets/vendor/three/three.module.min.js';
-import { criarComodo, criarMovel } from '../../assets/js/monte/modelo.js';
-import { criarMateriais, construirMovel, construirComodo, posicionarMovel } from '../../assets/js/monte/geometria.js';
+import * as THREE from '../../public/assets/vendor/three/three.module.min.js';
+import { criarComodo, criarMovel } from '../../public/assets/js/monte/modelo.js';
+import { criarMateriais, construirMovel, construirComodo, posicionarMovel } from '../../public/assets/js/monte/geometria.js';
 
-const cat = JSON.parse(fs.readFileSync('src/modulos.json', 'utf8'));
+const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
 const mats = criarMateriais(THREE);
 
 const nomes = (g, re) => {

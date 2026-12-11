@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { criarProjeto, criarComodo } from '../../assets/js/monte/modelo.js';
+import { criarProjeto, criarComodo } from '../../public/assets/js/monte/modelo.js';
 import { novoId, tipoArquivo, nomeValido, prefixo, processarEnvio } from '../../api/_lib/pacote.js';
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
@@ -138,8 +138,8 @@ test('auxiliares', () => {
 
 test('catalogo_da_api_igual_ao_fonte', () => {
   assert.deepEqual(
-    JSON.parse(fs.readFileSync('assets/data/modulos.json', 'utf8')),
-    JSON.parse(fs.readFileSync('src/modulos.json', 'utf8')),
+    JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8')),
+    JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8')),
   );
 });
 

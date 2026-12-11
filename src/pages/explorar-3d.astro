@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { DADOS, recursos, parcial, existe, ORDEM_3D } from '../lib/site.mjs';
+const lista = ORDEM_3D.filter((a) => existe(`public/assets/3d/${a}.glb`)).join(',');
+---
+<Base titulo={`Explorar em 3D - ${DADOS.nome}`} descricao={`Explore em 3D uma cozinha planejada da ${DADOS.nome}: abra portas e gavetas e troque os acabamentos.`}
+  arquivo="explorar-3d.html" extra={recursos('explorar3d')} og="3d/cozinha-render">
+  <main id="conteudo" class="pagina-3d" set:html={parcial('explorar3d', { AMBIENTES_3D: lista })} />
+</Base>

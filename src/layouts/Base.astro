@@ -1,0 +1,46 @@
+---
+// Estrutura de toda página: cabeça (SEO, compartilhamento, dados para o Google), menu, conteúdo e rodapé.
+import { DADOS, IMG, versao, recursos, dadosEstruturados, og as imagemOg } from '../lib/site.mjs';
+import Menu from '../components/Menu.astro';
+import Rodape from '../components/Rodape.astro';
+interface Props { titulo: string; descricao: string; arquivo: string; og?: string; extra?: string; semIndice?: boolean }
+const { titulo, descricao, arquivo, og, extra = '', semIndice = false } = Astro.props;
+const url = `${DADOS.url}/${arquivo === 'index.html' ? '' : arquivo}`;
+const imagem = await imagemOg(og);
+---
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  {semIndice && <base href="/" />}
+  {semIndice && <meta name="robots" content="noindex" />}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{titulo}</title>
+  <meta name="description" content={descricao} />
+  <link rel="canonical" href={url} />
+  <meta name="theme-color" content="#1f2d3a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content={DADOS.nome} />
+  <meta property="og:title" content={titulo} />
+  <meta property="og:description" content={descricao} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={`${DADOS.url}/${imagem}`} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="192x192" href={`${IMG}/marca/icone-192.png`} />
+  <link rel="apple-touch-icon" href={`${IMG}/marca/icone-180.png`} />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preload" href="assets/fonts/bona-nova-sc-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href={versao('assets/css/site.css')} />
+  <Fragment set:html={recursos('galeria') + extra} />
+  <script is:inline type="application/ld+json" set:html={dadosEstruturados()} />
+</head>
+<body>
+  <Menu />
+  <slot />
+  <Rodape />
+</body>
+</html>

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { criarComodo, criarMovel, limitarMovel } from '../../assets/js/monte/modelo.js';
-import { plantaSVG } from '../../assets/js/monte/planta.js';
+import { criarComodo, criarMovel, limitarMovel } from '../../public/assets/js/monte/modelo.js';
+import { plantaSVG } from '../../public/assets/js/monte/planta.js';
 
-const cat = JSON.parse(fs.readFileSync('src/modulos.json', 'utf8'));
+const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
 
 function textos(svg) {
   return [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);

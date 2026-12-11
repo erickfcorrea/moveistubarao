@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import Galeria from '../components/Galeria.astro';
+import FormularioOrcamento from '../components/FormularioOrcamento.astro';
+import { DADOS, IMG, recursos, parcial, fotoHtml, retrato, cor, existe, simuladorCampos } from '../lib/site.mjs';
+const h = DADOS.home;
+const b = `${IMG}/${h.banner}`;
+const preload = `<link rel="preload" as="image" href="${await retrato(h.banner)}" media="(max-width: 760px)" fetchpriority="high">\n`
+  + `<link rel="preload" as="image" href="${b}.webp" imagesrcset="${b}-800.webp 800w, ${b}.webp 1600w" imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high">\n`
+  + recursos('hero', 'simulador', 'quiz');
+const destaques = DADOS.ambientes.flatMap((a) => a.fotos.slice(0, 3).map((n, i) => [`${a.pasta}/${n}`, `${a.alt} ${i + 1}`]));
+const hero = parcial('hero', { FOTO_BANNER: await fotoHtml(h.banner, 'Cozinha planejada pronta', 0, '', true), TITULO: DADOS.nome, SLOGAN: DADOS.slogan, PRIMEIRO_AMBIENTE: DADOS.ambientes[0].arquivo });
+const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
+  const caminho = `${a.pasta}/${a.capa ?? a.fotos[0]}`;
+  return { a, i, caminho, ph: await cor(caminho), n: a.fotos.length };
+}));
+const temTeaser = existe(`public/${IMG}/3d/cozinha-render.webp`);
+---
+<Base titulo={DADOS.nome} descricao={DADOS.descricao} arquivo="index.html" extra={preload}>
+  <Fragment set:html={hero} />
+  <main id="conteudo">
+    <section class="rooms" aria-labelledby="ambientes-titulo">
+      <header class="section-head">
+        <h2 id="ambientes-titulo">Ambientes</h2>
+        <p>Escolha um ambiente para ver os projetos que já entregamos.</p>
+      </header>
+      <ul class="room-cards">
+        {cartoes.map(({ a, i, caminho, ph, n }) => [(
+          <li>
+            <a class="room-card" href={a.arquivo} style={`--ph:${ph}`}>
+              <Foto caminho={caminho} alt="" i={i} />
+              <span class="room-card-text"><span class="room-card-name">{a.menu}</span><span class="room-card-count">{n} {n === 1 ? 'foto' : 'fotos'}</span></span>
+            </a>
+          </li>
+        ), '\n'])}
+      </ul>
+    </section>
+    <Fragment set:html={parcial('simulador', simuladorCampos())} />
+    {temTeaser && (
+      <section class="teaser-3d" aria-labelledby="teaser-3d-titulo">
+        <a class="teaser-3d-link" href="explorar-3d.html">
+          <Foto caminho="3d/cozinha-render" alt="Cozinha planejada renderizada em 3D" i={9} />
+          <span class="teaser-3d-texto">
+            <span class="teaser-3d-titulo" id="teaser-3d-titulo">Entre na cozinha em 3D</span>
+            <span class="teaser-3d-sub">Gire, ande pelo ambiente, abra portas e gavetas e troque o MDF.</span>
+            <span class="btn btn-primary">Explorar em 3D</span>
+          </span>
+        </a>
+        <a class="teaser-criar" href="monte-seu-projeto.html">
+          <span><strong>Ou monte o seu, com as medidas da sua casa.</strong> Coloque os móveis, escolha portas, gavetas e cores e envie para orçar.</span>
+          <span class="btn btn-primary">Criar do meu jeito</span>
+        </a>
+      </section>
+    )}
+    <section class="gallery-section" id="projetos" aria-labelledby="destaques-titulo">
+      <header class="section-head">
+        <h2 id="destaques-titulo">Projetos em destaque</h2>
+      </header>
+      <div class="filter-bar" role="group" aria-label="Filtrar por ambiente">
+        <button type="button" class="filter-chip" data-filtro="todos" aria-pressed="true">Todos</button>
+        {DADOS.ambientes.map((a) => [<button type="button" class="filter-chip" data-filtro={a.pasta} aria-pressed="false">{a.menu}</button>, '\n'])}
+      </div>
+      <div class="gallery-container gallery-mosaic" data-filtravel>
+        <Galeria fotos={destaques} />
+      </div>
+    </section>
+    <Fragment set:html={parcial('quiz')} />
+  </main>
+  <FormularioOrcamento />
+</Base>
