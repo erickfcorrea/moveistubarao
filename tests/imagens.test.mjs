@@ -37,7 +37,8 @@ test('não regenera a miniatura se ela é mais nova que a de 800', async () => {
   const futuro = new Date(Date.now() + 60_000);
   utimesSync(alvo, futuro, futuro);
   await gerarDerivadas(raiz, 'cozinhas/1');
-  assert.equal(statSync(alvo).mtimeMs, futuro.getTime());
+  // o sistema de arquivos do Linux guarda a data com precisão diferente (diferença < 1 ms)
+  assert.ok(Math.abs(statSync(alvo).mtimeMs - futuro.getTime()) < 1);
 });
 
 test('medidas devolve largura, altura e larguras das versões menores', async () => {
