@@ -1,0 +1,36 @@
+/* Cena "Da chapa ao ambiente" (home): 3D fixo ao fundo, capítulos de texto rolando por cima */
+.cena { position: relative; background: #f3f1ea; }
+.cena-palco { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: hidden; }
+.cena-poster, .cena-canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.cena-poster { object-fit: cover; display: block; }
+.cena-canvas { z-index: 1; }
+.cena-cap { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--nav-h) + 1rem) 1.5rem 2rem; pointer-events: none; }
+.cena-parada { display: none; }
+.cena-texto { pointer-events: auto; max-width: 30rem; background: rgba(243, 241, 234, .88); backdrop-filter: blur(6px); padding: 1.5rem 1.75rem; border-radius: var(--radius); box-shadow: 0 10px 30px rgba(31, 45, 58, .12); color: var(--ink); }
+.cena-etapa { font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--wood-dark); margin-bottom: .5rem; }
+.cena-titulo { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin-bottom: .75rem; }
+.cena-subtitulo { font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.1; margin-bottom: .6rem; }
+.cena-slogan { font-size: 1.15rem; margin-bottom: 1.25rem; }
+.cena-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.cena-link { color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.cena-dica { margin-top: 1.25rem; font-size: .9rem; color: var(--ink-soft); }
+@media (max-width: 760px) {
+  .cena-cap { align-items: flex-end; padding-bottom: 1.25rem; }
+  .cena-texto { padding: 1.1rem 1.2rem; }
+}
+/* sem 3D (sem WebGL ou "reduzir movimento"): imagem de cada capítulo no fluxo da página */
+.sem-3d .cena .cena-palco { display: none; }
+.sem-3d .cena .cena-cap { min-height: 0; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.5rem; }
+.sem-3d .cena .cena-cap:first-child { padding-top: calc(var(--nav-h) + 1rem); }
+.sem-3d .cena .cena-parada { display: block; width: 100%; height: auto; border-radius: var(--radius); max-width: 60rem; margin: 0 auto; }
+.sem-3d .cena .cena-texto { max-width: 60rem; margin: 0 auto; width: 100%; backdrop-filter: none; }
+.sem-3d .cena .cena-dica { display: none; }
+/* final: a foto real da cozinha */
+.cena-final { position: relative; color: #fff; }
+.cena-final-foto { width: 100%; height: 80vh; height: 80svh; object-fit: cover; display: block; }
+.cena-final-texto { position: absolute; inset: auto 0 0; padding: 3rem 1.5rem 2rem; background: linear-gradient(transparent, rgba(15, 20, 26, .78)); }
+.cena-final-texto h2 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin-bottom: .4rem; }
+.cena-final-texto p { margin-bottom: 1rem; max-width: 34rem; }
+/* rolagem suave (Lenis) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }

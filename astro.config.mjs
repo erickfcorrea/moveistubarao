@@ -5,7 +5,7 @@ import react from '@astrojs/react';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Trechos condicionais ({x && ...}) deixam linhas só com espaços; tira espaço no fim das linhas do HTML final.
+// Arruma o HTML final: tira espaço no fim das linhas (trechos condicionais) e ajusta o que as ilhas React geram.
 const semEspacoNoFim = {
   name: 'sem-espaco-no-fim',
   hooks: {
@@ -13,7 +13,13 @@ const semEspacoNoFim = {
       const pasta = fileURLToPath(dir);
       for (const f of readdirSync(pasta).filter((n) => n.endsWith('.html'))) {
         const caminho = `${pasta}/${f}`;
-        writeFileSync(caminho, readFileSync(caminho, 'utf8').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n'));
+        let html = readFileSync(caminho, 'utf8').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n');
+        // ilhas React: tags vazias no estilo HTML (<img>, não <img/>) e o <style> das ilhas no <head>
+        html = html.replace(/<(img|link|meta|source|br|hr|input)(\b[^>]*?)\s*\/>/g, '<$1$2>');
+        const estilos = [];
+        html = html.replace(/<body>[\s\S]*<\/body>/, (corpo) => corpo.replace(/<style>[\s\S]*?<\/style>/g, (m) => { estilos.push(m); return ''; }));
+        if (estilos.length) html = html.replace('</head>', `${estilos.join('')}\n</head>`);
+        writeFileSync(caminho, html);
       }
     },
   },
