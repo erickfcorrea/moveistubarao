@@ -18,6 +18,7 @@
     "build": "astro build",
     "dev": "astro dev",
     "preview": "astro preview",
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "imagens": "node scripts/imagens.mjs"
   }
 }
