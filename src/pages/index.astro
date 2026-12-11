@@ -3,15 +3,14 @@ import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
 import Galeria from '../components/Galeria.astro';
 import FormularioOrcamento from '../components/FormularioOrcamento.astro';
-import ChapaAoAmbiente from '../components/cena/ChapaAoAmbiente.tsx';
-import { DADOS, IMG, recursos, parcial, cor, existe, simuladorCampos, versao } from '../lib/site.mjs';
-// imagens paradas da cena (capturas da própria cena 3D): primeira tela antes do 3D carregar e versão sem animação
-const imagens = [1, 2, 3, 4].map((n) => `${IMG}/cena/capitulo-${n}.webp`);
-const preload = `<script src="${versao('assets/js/cena-modo.js')}"></script>\n<link rel="preload" as="image" href="${imagens[0]}" fetchpriority="high">\n`
-  + `<link rel="stylesheet" href="${versao('assets/css/cena.css')}">`;
-// CSS e JS do simulador e do quiz vão junto das seções (mais abaixo): assim não seguram a primeira pintura
-const abaixo = recursos('simulador', 'quiz');
+import { DADOS, IMG, recursos, parcial, fotoHtml, retrato, cor, existe, simuladorCampos } from '../lib/site.mjs';
+const h = DADOS.home;
+const b = `${IMG}/${h.banner}`;
+const preload = `<link rel="preload" as="image" href="${await retrato(h.banner)}" media="(max-width: 760px)" fetchpriority="high">\n`
+  + `<link rel="preload" as="image" href="${b}.webp" imagesrcset="${b}-800.webp 800w, ${b}.webp 1600w" imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high">\n`
+  + recursos('hero', 'simulador', 'quiz');
 const destaques = DADOS.ambientes.flatMap((a) => a.fotos.slice(0, 3).map((n, i) => [`${a.pasta}/${n}`, `${a.alt} ${i + 1}`]));
+const hero = parcial('hero', { FOTO_BANNER: await fotoHtml(h.banner, 'Cozinha planejada pronta', 0, '', true), TITULO: DADOS.nome, SLOGAN: DADOS.slogan, PRIMEIRO_AMBIENTE: DADOS.ambientes[0].arquivo });
 const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
   const caminho = `${a.pasta}/${a.capa ?? a.fotos[0]}`;
   return { a, i, caminho, ph: await cor(caminho), n: a.fotos.length };
@@ -19,15 +18,7 @@ const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
 const temTeaser = existe(`public/${IMG}/3d/cozinha-render.webp`);
 ---
 <Base titulo={DADOS.nome} descricao={DADOS.descricao} arquivo="index.html" extra={preload}>
-  <ChapaAoAmbiente client:idle titulo={DADOS.nome} slogan={DADOS.slogan} primeiroAmbiente={DADOS.ambientes[0].arquivo} imagens={imagens} largura={1280} altura={800} />
-  <section class="cena-final" aria-labelledby="cena-final-titulo">
-    <Foto caminho="cozinhas/21" alt="Cozinha planejada entregue pela Móveis Planejados Tubarão" i={9} classe="cena-final-foto" />
-    <div class="cena-final-texto">
-      <h2 id="cena-final-titulo">Pronta para morar</h2>
-      <p>Esta cozinha saiu da nossa marcenaria. A próxima pode ser a sua.</p>
-      <a class="btn btn-primary" href="#orcamento">Pedir orçamento</a>
-    </div>
-  </section>
+  <Fragment set:html={hero} />
   <main id="conteudo">
     <section class="rooms" aria-labelledby="ambientes-titulo">
       <header class="section-head">
@@ -45,7 +36,6 @@ const temTeaser = existe(`public/${IMG}/3d/cozinha-render.webp`);
         ), '\n'])}
       </ul>
     </section>
-    <Fragment set:html={abaixo} />
     <Fragment set:html={parcial('simulador', simuladorCampos())} />
     {temTeaser && (
       <section class="teaser-3d" aria-labelledby="teaser-3d-titulo">

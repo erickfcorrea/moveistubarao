@@ -37,19 +37,5 @@ for (const t of telas) {
   await ctx.close();
 }
 await navegador.close();
-
-// Cena da home sem animação: "reduzir movimento" ligado ou navegador sem WebGL mostram 4 imagens paradas e nenhum 3D.
-for (const [modo, opcoes, args] of [['reduzir movimento', { reducedMotion: 'reduce' }, []], ['sem WebGL', {}, ['--disable-webgl', '--disable-3d-apis']]]) {
-  const nav = await chromium.launch({ args });
-  const p = await (await nav.newContext({ viewport: { width: 390, height: 844 }, ...opcoes })).newPage();
-  await p.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
-  await p.waitForSelector('.cena--parado', { timeout: 10000 }).catch(() => {});
-  const r = await p.evaluate(() => ({
-    canvas: document.querySelectorAll('.cena canvas').length,
-    imagens: [...document.querySelectorAll('.cena-parada')].filter((i) => i.getBoundingClientRect().height > 0).length,
-  }));
-  if (r.canvas || r.imagens !== 4) falhas.push(`index.html (${modo}): esperado 4 imagens paradas e nenhum 3D; veio ${r.imagens} imagens e ${r.canvas} canvas`);
-  await nav.close();
-}
 console.log(falhas.join('\n') || 'Tudo certo no celular e no computador.');
 process.exit(falhas.length ? 1 : 0);
