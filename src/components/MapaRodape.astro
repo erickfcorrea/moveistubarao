@@ -1,0 +1,12 @@
+---
+import { C, IMG } from '../lib/site.mjs';
+const embed = `https://www.google.com/maps?q=${encodeURIComponent(C.endereco).replace(/%2C/g, '%2C')}&t=k&z=17&output=embed`;
+---
+<div class="footer-col footer-mapa">
+  <h2 class="footer-titulo">Onde estamos</h2>
+  <div class="mapa-quadro" data-mapa={embed}>
+    <img src={`${IMG}/marca/mapa-640.webp`} alt="Mapa com a localização da marcenaria em São Martinho, Tubarão - SC" width="640" height="341" loading="lazy" decoding="async" />
+    <small class="mapa-credito">© OpenStreetMap</small>
+  </div>
+  <a class="footer-rota" href={C.mapa} target="_blank" rel="noopener">Como chegar →</a>
+</div>

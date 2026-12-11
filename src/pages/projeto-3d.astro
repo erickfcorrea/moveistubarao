@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import { DADOS } from '../lib/site.mjs';
+---
+<Base titulo={`Seu projeto em 3D - ${DADOS.nome}`} descricao={`Veja ambientes planejados em 3D ou monte o seu com as medidas da sua casa, e envie para a ${DADOS.nome} orçar.`}
+  arquivo="projeto-3d.html" og="3d/cozinha-render">
+  <main id="conteudo" class="hub-3d">
+    <header class="hub-3d-topo">
+      <h1>Seu projeto em 3D</h1>
+      <p>Escolha como quer começar.</p>
+    </header>
+    <div class="hub-3d-opcoes">
+      <a class="hub-3d-card" href="explorar-3d.html">
+        <Foto caminho="3d/cozinha-render" alt="" i={0} prioridade />
+        <span class="hub-3d-texto">
+          <strong>Explorar ambientes prontos</strong>
+          <span>Entre em cozinha, sala, quarto, banheiro, lavanderia e área gourmet. Abra portas e gavetas e troque o MDF.</span>
+          <span class="btn btn-primary">Explorar</span>
+        </span>
+      </a>
+      <a class="hub-3d-card" href="monte-seu-projeto.html">
+        <Foto caminho="3d/quarto-render" alt="" i={1} />
+        <span class="hub-3d-texto">
+          <strong>Criar do meu jeito</strong>
+          <span>Coloque as medidas da sua casa, monte os móveis, escolha portas, gavetas e cores e envie para orçar.</span>
+          <span class="btn btn-primary">Começar</span>
+        </span>
+      </a>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,17 @@
+---
+import { C, ICONE } from '../lib/site.mjs';
+interface Props { titulo: string; texto: string }
+const { titulo, texto } = Astro.props;
+---
+<section class="cta" aria-labelledby="cta-titulo">
+  <div class="cta-inner">
+    <div>
+      <h2 id="cta-titulo">{titulo}</h2>
+      <p>{texto}</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="index.html#orcamento">Pedir orçamento</a>
+      <a class="btn btn-outline" href={C.instagram} target="_blank" rel="noopener"><Fragment set:html={ICONE.instagram} />Mais projetos no Instagram</a>
+    </div>
+  </div>
+</section>

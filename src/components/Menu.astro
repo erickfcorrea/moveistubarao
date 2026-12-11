@@ -1,0 +1,24 @@
+---
+import { DADOS, IMG, ICONE } from '../lib/site.mjs';
+---
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<nav class="navbar" aria-label="Principal">
+  <div class="nav-container">
+    <a href="index.html" class="logo-link" aria-label={`${DADOS.nome}, página inicial`}>
+      <img src={`${IMG}/marca/logo-nav.webp`} alt={DADOS.nome} class="nav-logo" width="396" height="200" />
+    </a>
+    <button class="mobile-menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="menu">
+      <a href="index.html">Início</a>
+      <div class="nav-grupo">
+        <span class="nav-grupo-rotulo" aria-hidden="true">Projetos</span>
+        <button class="nav-grupo-btn" type="button" aria-expanded="false" aria-controls="menu-projetos">Projetos <svg class="nav-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+        <div class="nav-sub" id="menu-projetos">
+          {DADOS.ambientes.map((a) => [<a href={a.arquivo}>{a.menu}</a>, '\n'])}
+        </div>
+      </div>
+      <a href="projeto-3d.html" data-tambem="explorar-3d.html monte-seu-projeto.html">Projeto 3D</a>
+      <a class="nav-cta" href="index.html#orcamento"><Fragment set:html={ICONE.whatsapp} />Orçamento</a>
+    </div>
+  </div>
+</nav>

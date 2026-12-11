@@ -1,0 +1,11 @@
+---
+import { cor } from '../lib/site.mjs';
+import Foto from './Foto.astro';
+interface Props { fotos: [string, string][] }
+const itens = await Promise.all(Astro.props.fotos.map(async ([caminho, alt]) => ({ caminho, alt, ph: await cor(caminho) })));
+---
+{itens.map(({ caminho, alt, ph }, i) => [(
+  <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} style={`--ph:${ph}`} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
+    <Foto caminho={caminho} alt={alt} i={i} />
+  </button>
+), '\n'])}

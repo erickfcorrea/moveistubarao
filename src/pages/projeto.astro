@@ -1,0 +1,8 @@
+---
+// /projeto/<id> é reescrito para cá (vercel.json); não entra no sitemap.
+import Base from '../layouts/Base.astro';
+import { DADOS, recursos, parcial } from '../lib/site.mjs';
+---
+<Base titulo={`Projeto - ${DADOS.nome}`} descricao={`Projeto montado no site da ${DADOS.nome}.`} arquivo="projeto.html" extra={recursos('projeto')} semIndice>
+  <main id="conteudo" set:html={parcial('projeto')} />
+</Base>
