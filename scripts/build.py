@@ -128,6 +128,14 @@ def recursos(*modulos: str) -> str:
     return "\n".join(tags) + ("\n" if tags else "")
 
 
+DESCRICOES = json.loads((RAIZ / "src" / "descricoes.json").read_text(encoding="utf-8"))
+
+
+def descricao_foto(a: dict, i: int, nome: str) -> str:
+    """Texto alternativo da foto: a descrição escrita para ela, ou o nome do ambiente com o número."""
+    return DESCRICOES.get(f'{a["pasta"]}/{nome}', f'{a["alt"]} {i + 1}')
+
+
 def dados_fotos() -> str:
     """assets/data/fotos.json: catálogo de fotos para o quiz e a galeria (estilos vêm de src/estilos.json)."""
     estilos_arq = RAIZ / "src" / "estilos.json"
@@ -138,7 +146,7 @@ def dados_fotos() -> str:
             c = f'{a["pasta"]}/{n}'
             fotos.append({"id": c, "ambiente": a["pasta"], "nome_ambiente": a["menu"], "pagina": a["arquivo"],
                           "src": f"{IMG}/{c}.webp", "src800": f"{IMG}/{c}-800.webp",
-                          "alt": f'{a["alt"]} {i + 1}', "cor": cor_media(c), "estilos": estilos.get(c, [])})
+                          "alt": descricao_foto(a, i, n), "cor": cor_media(c), "estilos": estilos.get(c, [])})
     return json.dumps(fotos, ensure_ascii=False, indent=1) + "\n"
 
 
@@ -627,7 +635,7 @@ def pagina_inicial() -> str:
 
 
 def pagina_ambiente(a: dict) -> str:
-    fotos = [(f'{a["pasta"]}/{n}', f'{a["alt"]} {i + 1}') for i, n in enumerate(a["fotos"])]
+    fotos = [(f'{a["pasta"]}/{n}', descricao_foto(a, i, n)) for i, n in enumerate(a["fotos"])]
     descricao = f'{a["menu"]} planejados sob medida pela {DADOS["nome"]}, em Tubarão - SC.'
     extra = f'    <script type="application/ld+json">{trilha(a)}</script>\n'
     return cabeca(f'{a["menu"]} - {DADOS["nome"]}', descricao, a["arquivo"], extra, og=f'{a["pasta"]}/{a["fotos"][0]}') + menu() + f'''

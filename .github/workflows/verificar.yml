@@ -50,3 +50,18 @@ jobs:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
+
+  celular:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Navegador e axe (só para este teste)
+        run: npm i --no-save playwright@1 axe-core@4 && npx playwright install --with-deps chromium
+      - name: Celular, alvos de toque e acessibilidade
+        run: |
+          python3 -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          node scripts/verificar-celular.mjs http://127.0.0.1:8000
