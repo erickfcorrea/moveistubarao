@@ -6,54 +6,57 @@ Site de portfólio da marcenaria Móveis Planejados Tubarão (Tubarão - SC).
 
 ## Como o projeto é organizado
 
+O site é gerado pelo [Astro](https://astro.build) no build do Vercel (`npm run build` → `dist/`). Nenhum HTML gerado fica no git.
+
 ```
-src/site.json            dados do site: contatos, ambientes e lista de fotos
-scripts/build.py         gera os .html da raiz a partir de src/site.json
-scripts/otimizar_fotos.py converte fotos novas para WebP (1600px e 800px)
-assets/css/site.css      estilos de todas as páginas
-assets/js/site.js        menu mobile, visualizador de fotos, formulário de orçamento
-assets/fonts/            fontes Bona Nova SC e Itim (servidas pelo próprio site)
-assets/img/<ambiente>/   fotos otimizadas
-*.html, sitemap.xml, robots.txt, site.webmanifest   gerados — não edite à mão
-vercel.json              redirecionamentos, cache e cabeçalhos de segurança (CSP)
+src/dados/site.json        contatos, ambientes e lista de fotos
+src/dados/descricoes.json  descrição de cada foto (leitor de tela e Google Imagens)
+src/dados/*.json           acabamentos do simulador, catálogo do editor, estilos do quiz
+src/pages/                 páginas (cada ambiente sai de [ambiente].astro)
+src/components/, layouts/  menu, rodapé, galeria, formulário, cabeça da página
+src/partials/              blocos de HTML do hero, simulador, quiz, 3D e editor
+src/lib/                   dados compartilhados e versões derivadas das fotos
+public/assets/             CSS, JS, fontes, imagens e modelos 3D (servidos como estão)
+api/                       funções do Vercel (orçamento por e-mail, projetos do editor)
+vercel.json                build, redirecionamentos, cache e cabeçalhos de segurança
 ```
 
 ## Tarefas comuns
 
-Requer Python 3 e Pillow (`pip install pillow`).
+Requer Node 22 (`npm install` uma vez).
+
+**Ver localmente:** `npm run dev` (ou `npm run build` e `python scripts/servir.py dist 8000`, que usa a mesma CSP do Vercel).
 
 **Adicionar fotos a um ambiente**
 
 ```bash
-python scripts/otimizar_fotos.py "C:/caminho/das/fotos" cozinhas
-# acrescente os nomes (sem extensão) em "fotos" do ambiente, em src/site.json
-python scripts/build.py
+python scripts/otimizar_fotos.py "C:/caminho/das/fotos" cozinhas   # requer Python 3 + Pillow
+# acrescente os nomes (sem extensão) em "fotos" do ambiente, em src/dados/site.json
+npm run imagens   # gera miniaturas de 480 px e a imagem de compartilhamento
 ```
 
-**Trocar padrões de MDF ou puxadores do simulador:** edite `src/acabamentos.json` (nome, marca, cores aproximadas) e rode `python scripts/build.py`.
+**Trocar padrões de MDF ou puxadores do simulador:** edite `src/dados/acabamentos.json`.
 
-**Mudar telefone, e-mail ou endereço:** edite `src/site.json` e rode `python scripts/build.py`.
-
-**Ver localmente:** abra `index.html` no navegador.
+**Mudar telefone, e-mail ou endereço:** edite `src/dados/site.json`.
 
 ## Monte seu projeto (editor 3D)
 
 Página `monte-seu-projeto.html`. O visitante cria cômodos com as medidas dele, coloca móveis, edita portas e gavetas, baixa foto/PDF e envia para a marcenaria.
 
-- **Catálogo de móveis e limites de medidas:** `src/modulos.json` (padrão, mínimo e máximo de cada tipo). Depois de editar, rode `python scripts/build.py`.
-- **Modelos prontos:** `src/modelos-monte/*.json`.
-- **Código:** `assets/js/monte/` (modelo, planta, geometria 3D, cena, interface, exportação).
+- **Catálogo de móveis e limites de medidas:** `src/dados/modulos.json` (padrão, mínimo e máximo de cada tipo). 
+- **Modelos prontos:** `src/dados/modelos-monte/*.json`.
+- **Código:** `public/assets/js/monte/` (modelo, planta, geometria 3D, cena, interface, exportação).
 - **Envio:** `api/projetos.js` guarda o pacote (imagens, planta e PDF) no Vercel Blob **privado** `moveistubarao-projetos`, em `producao/projetos/<id>/` (site oficial) ou `homo/projetos/<id>/` (prévias). O cliente manda pelo WhatsApp o link `/projeto/<id>`, que mostra planta, imagens, lista de móveis e o PDF.
 - **Apagar projetos antigos:** os envios não expiram sozinhos; de tempos em tempos apague os antigos (principalmente `homo/`, que são testes): no painel do Vercel → Storage → `moveistubarao-projetos`, ou `vercel blob list` / `vercel blob del <url>`.
-- **Testes:** `node --test "tests/**/*.test.mjs"` (rodam também no GitHub a cada envio).
+- **Testes:** `npm test` (rodam também no GitHub a cada envio).
 
 ## Publicação
 
 O projeto está ligado ao Vercel: cada push na `main` publica o site automaticamente.
-O GitHub Actions confere se as páginas foram geradas, se o HTML é válido, se nenhum link ou imagem está quebrado
-e roda o Lighthouse (desempenho, acessibilidade, SEO).
+O GitHub Actions roda os testes, gera o site, confere HTML, links e imagens, testa celular (320/390 px),
+alvos de toque, acessibilidade (axe) e a CSP, e roda o Lighthouse.
 
 CSS e JS são versionados pelo conteúdo (`site.css?v=<hash>`) e ficam em cache por 1 ano:
-sempre rode `python scripts/build.py` depois de editá-los, para o endereço mudar.
+o hash é calculado no build, então o endereço muda sozinho quando o arquivo muda.
 
-A capa de cada ambiente na home é a primeira foto da lista, ou o campo `capa` em `src/site.json`.
+A capa de cada ambiente na home é a primeira foto da lista, ou o campo `capa` em `src/dados/site.json`.

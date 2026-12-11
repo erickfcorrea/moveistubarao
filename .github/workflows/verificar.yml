@@ -10,58 +10,66 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install pillow
-      - name: Páginas geradas estão atualizadas
-        run: python scripts/build.py --check
-      - name: Links e imagens locais existem
-        run: |
-          python - <<'PY'
-          import re, pathlib, sys
-          falhas = []
-          for html in pathlib.Path('.').glob('*.html'):
-              texto = html.read_text(encoding='utf-8')
-              for ref in re.findall(r'(?:src|href)="([^"#:?]+)"', texto) + re.findall(r'([\w/.-]+\.webp) \d+w', texto):
-                  # caminhos absolutos (/_vercel/...) são servidos pelo Vercel, não existem no repositório
-                  if not ref.startswith('/') and not pathlib.Path(ref).exists():
-                      falhas.append(f'{html}: {ref}')
-          print('\n'.join(falhas) or 'Tudo certo')
-          sys.exit(1 if falhas else 0)
-          PY
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Dependências da API
-        run: npm ci
-      - name: Testes do editor e da API
-        run: node --test "tests/**/*.test.mjs"
+      - run: npm ci
+      - name: Testes do editor, da API e das imagens
+        run: npm test
+      - name: Gerar o site (Astro)
+        run: npm run build
+      - name: Links e imagens locais existem
+        run: |
+          node --input-type=module -e '
+          import { readFileSync, readdirSync, existsSync } from "node:fs";
+          const falhas = [];
+          for (const f of readdirSync("dist").filter((n) => n.endsWith(".html"))) {
+            const t = readFileSync(`dist/${f}`, "utf8");
+            const refs = [...t.matchAll(/(?:src|href)="([^"#:?]+)"/g)].map((m) => m[1]).concat([...t.matchAll(/([\w/.-]+\.webp) \d+w/g)].map((m) => m[1]));
+            // caminhos absolutos (/_vercel/...) são servidos pelo Vercel
+            for (const r of refs) if (!r.startsWith("/") && !existsSync(`dist/${r}`)) falhas.push(`${f}: ${r}`);
+          }
+          console.log(falhas.join("\n") || "Tudo certo");
+          process.exit(falhas.length ? 1 : 0);'
       - name: HTML válido
-        run: npx --yes html-validate@9 *.html
+        run: npx --yes html-validate@9 "dist/*.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
 
-  lighthouse:
+  celular:
+    needs: verificar
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+      - name: Navegador e axe (só para este teste)
+        run: npm i --no-save playwright@1 axe-core@4 && npx playwright install --with-deps chromium
+      - name: Celular, alvos de toque, acessibilidade e CSP
+        run: |
+          python3 scripts/servir.py dist 8000 &
+          sleep 2
+          node scripts/verificar-celular.mjs http://127.0.0.1:8000
+
+  lighthouse:
+    needs: verificar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
       - name: Lighthouse (index, cozinhas, quartos)
         uses: treosh/lighthouse-ci-action@v12
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
-
-  celular:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Navegador e axe (só para este teste)
-        run: npm i --no-save playwright@1 axe-core@4 && npx playwright install --with-deps chromium
-      - name: Celular, alvos de toque e acessibilidade
-        run: |
-          python3 -m http.server 8000 >/dev/null 2>&1 &
-          sleep 2
-          node scripts/verificar-celular.mjs http://127.0.0.1:8000
