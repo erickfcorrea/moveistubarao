@@ -15,7 +15,7 @@
   ],
   "functions": {
     "api/**/*.js": {
-      "includeFiles": "assets/{data,js/monte}/**"
+      "includeFiles": "{src/dados,public/assets/js/monte}/**"
     }
   },
   "headers": [

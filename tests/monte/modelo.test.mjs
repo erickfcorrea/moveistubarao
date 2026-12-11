@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import {
   criarProjeto, criarComodo, criarMovel, limitarMovel, definirColunas, trocarFrente, moverFrente,
   definirAbertura, sobreposicoes, serializar, desserializar, resumoTexto, tabelaMoveis,
-} from '../../assets/js/monte/modelo.js';
-import { validarProjeto } from '../../assets/js/monte/validar.js';
+} from '../../public/assets/js/monte/modelo.js';
+import { validarProjeto } from '../../public/assets/js/monte/validar.js';
 
-const cat = JSON.parse(fs.readFileSync('src/modulos.json', 'utf8'));
+const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
 const tol = 1e-9;
 
 test('criarMovel_balcao_padrao', () => {
@@ -225,10 +225,10 @@ test('validar_aceita_projeto_criado_e_limitado', () => {
 });
 
 test('modelos_validos', () => {
-  const arquivos = fs.readdirSync('src/modelos-monte').filter((f) => f.endsWith('.json'));
+  const arquivos = fs.readdirSync('src/dados/modelos-monte').filter((f) => f.endsWith('.json'));
   assert.deepEqual(arquivos.sort(), ['cozinha.json', 'lavanderia.json', 'quarto.json', 'vazio.json']);
   for (const f of arquivos) {
-    const p = JSON.parse(fs.readFileSync(`src/modelos-monte/${f}`, 'utf8'));
+    const p = JSON.parse(fs.readFileSync(`src/dados/modelos-monte/${f}`, 'utf8'));
     const r = validarProjeto(p, cat);
     assert.deepEqual(r.erros, [], f);
     assert.ok(r.ok, f);

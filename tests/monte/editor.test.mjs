@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { criarComodo, criarMovel, limitarMovel } from '../../assets/js/monte/modelo.js';
-import { encaixarNaParede } from '../../assets/js/monte/cena.js';
-import { lugarParaNovo, alturaDaFrente, renovarIds } from '../../assets/js/monte/ui.js';
-import { validarProjeto } from '../../assets/js/monte/validar.js';
+import { criarComodo, criarMovel, limitarMovel } from '../../public/assets/js/monte/modelo.js';
+import { encaixarNaParede } from '../../public/assets/js/monte/cena.js';
+import { lugarParaNovo, alturaDaFrente, renovarIds } from '../../public/assets/js/monte/ui.js';
+import { validarProjeto } from '../../public/assets/js/monte/validar.js';
 
-const cat = JSON.parse(fs.readFileSync('src/modulos.json', 'utf8'));
+const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
 
 test('encaixe_pontas_e_vizinhos', () => {
   assert.equal(encaixarNaParede(0.03, 0.8, 3), 0);
@@ -43,7 +43,7 @@ test('altura_da_frente_redistribui', () => {
 });
 
 test('renovar_ids_de_modelo', () => {
-  const dados = JSON.parse(fs.readFileSync('src/modelos-monte/cozinha.json', 'utf8'));
+  const dados = JSON.parse(fs.readFileSync('src/dados/modelos-monte/cozinha.json', 'utf8'));
   const c = renovarIds(dados.comodos[0]);
   assert.notEqual(c.id, dados.comodos[0].id);
   assert.equal(new Set(c.moveis.map((m) => m.id)).size, c.moveis.length);

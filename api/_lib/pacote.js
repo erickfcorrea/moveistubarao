@@ -1,9 +1,9 @@
 // Validação e gravação dos pacotes de projeto enviados pelo "Monte seu projeto".
 // O armazenamento é injetado (`armazenar`) para que a lógica seja testável sem o Blob.
 import fs from 'node:fs';
-import { validarProjeto } from '../../assets/js/monte/validar.js';
+import { validarProjeto } from '../../public/assets/js/monte/validar.js';
 
-const catalogo = JSON.parse(fs.readFileSync(new URL('../../assets/data/modulos.json', import.meta.url), 'utf8'));
+const catalogo = JSON.parse(fs.readFileSync(new URL('../../src/dados/modulos.json', import.meta.url), 'utf8'));
 
 const MB = 1024 * 1024;
 const LIMITE_TOTAL = 4 * MB;

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { criarProjeto, criarComodo } from '../../assets/js/monte/modelo.js';
+import { criarProjeto, criarComodo } from '../../public/assets/js/monte/modelo.js';
 import {
   gerarDentroDoLimite, tamanhoTotal, mensagemWhatsApp, linkWhatsApp, latin1, dataArquivo, ETAPAS, LIMITE_ENVIO,
   LIMITE_PDF, montarArquivos, totalDoPacote, tempoDeMontagem,
-} from '../../assets/js/monte/exportar.js';
+} from '../../public/assets/js/monte/exportar.js';
 
-const cat = JSON.parse(fs.readFileSync('src/modulos.json', 'utf8'));
+const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
 
 test('etapas_comecam_em_1600x1000_q82_e_so_diminuem', () => {
   assert.deepEqual(ETAPAS[0], { largura: 1600, altura: 1000, qualidade: 0.82, planta: 1200 });

@@ -7,5 +7,17 @@
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0"
+  },
+  "devDependencies": {
+    "@astrojs/react": "^7.1.10",
+    "astro": "^7.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "test": "node --test \"tests/**/*.test.mjs\""
   }
 }
