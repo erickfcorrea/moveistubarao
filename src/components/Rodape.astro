@@ -1,6 +1,9 @@
 ---
 import { DADOS, C, IMG, ICONE, versao } from '../lib/site.mjs';
 import MapaRodape from './MapaRodape.astro';
+interface Props { mensagem?: string }
+const { mensagem = 'Olá! Vim pelo site e gostaria de um orçamento.' } = Astro.props;
+const whats = `${C.whatsapp}?text=${encodeURIComponent(mensagem)}`;
 ---
 <footer class="footer">
   <div class="footer-container">
@@ -9,7 +12,7 @@ import MapaRodape from './MapaRodape.astro';
         <img src={`${IMG}/marca/logo-nav.webp`} alt={DADOS.nome} width="396" height="200" loading="lazy" />
       </a>
       <p class="footer-sobre">Móveis planejados sob medida em Tubarão e região: do projeto à montagem.</p>
-      <a class="btn btn-primary footer-cta" href={C.whatsapp} target="_blank" rel="noopener"><Fragment set:html={ICONE.whatsapp} />Pedir orçamento</a>
+      <a class="btn btn-primary footer-cta" href={whats} target="_blank" rel="noopener"><Fragment set:html={ICONE.whatsapp} />Chamar no WhatsApp</a>
     </div>
     <nav class="footer-col" aria-label="Projetos">
       <h2 class="footer-titulo">Projetos</h2>
@@ -28,7 +31,7 @@ import MapaRodape from './MapaRodape.astro';
       <div class="footer-social">
         <a href={C.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Fragment set:html={ICONE.instagram} /></a>
         <a href={C.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Fragment set:html={ICONE.facebook} /></a>
-        <a href={C.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"><Fragment set:html={ICONE.whatsapp} /></a>
+        <a href={whats} target="_blank" rel="noopener" aria-label="WhatsApp"><Fragment set:html={ICONE.whatsapp} /></a>
       </div>
     </div>
     <MapaRodape />
@@ -37,7 +40,7 @@ import MapaRodape from './MapaRodape.astro';
     <p>&copy; <span data-year>2025</span> {DADOS.nome}. Todos os direitos reservados.</p>
     <p>Desenvolvido por {DADOS.desenvolvedor}</p>
   </div>
-  <a class="whatsapp-float" href={C.whatsapp} target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><Fragment set:html={ICONE.whatsapp} /></a>
+  <a class="whatsapp-float" href={whats} target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><Fragment set:html={ICONE.whatsapp} /></a>
 </footer>
 <script is:inline src={versao('assets/js/site.js')} defer></script>
 <script is:inline defer src="/_vercel/insights/script.js"></script>
