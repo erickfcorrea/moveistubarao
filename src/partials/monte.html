@@ -6,31 +6,52 @@
                 </nav>
                 <header class="section-head mt-head">
                     <h1 id="mt-h1">Monte o seu ambiente</h1>
-                    <p>Com as medidas da sua casa: escolha um ponto de partida, coloque os móveis e mande para a gente orçar.</p>
+                    <p>Informe as medidas, coloque os móveis e mande para a gente orçar.</p>
                 </header>
                 <p class="mt-aviso-inicio" role="alert" data-aviso hidden></p>
+                <button type="button" class="btn btn-outline mt-voltar" data-voltar hidden>Voltar ao projeto</button>
                 <div class="mt-partidas">
                     <form class="mt-cartao mt-vazio" data-form-vazio novalidate>
-                        <h2>Cômodo vazio</h2>
-                        <p>Informe as medidas internas, de parede a parede.</p>
-                        <div class="mt-campo">
-                            <label for="mt-novo-nome">Nome do cômodo</label>
-                            <input id="mt-novo-nome" name="nome" type="text" maxlength="60" value="Cômodo" autocomplete="off">
+                        <h2>Que cômodo é?</h2>
+                        <input name="nome" type="hidden" value="Cômodo">
+                        <div class="mt-nomes" role="group" aria-label="Que cômodo é?">
+                            <button type="button" class="mt-chip" data-nome="Cozinha" aria-pressed="false">Cozinha</button>
+                            <button type="button" class="mt-chip" data-nome="Quarto" aria-pressed="false">Quarto</button>
+                            <button type="button" class="mt-chip" data-nome="Sala" aria-pressed="false">Sala</button>
+                            <button type="button" class="mt-chip" data-nome="Banheiro" aria-pressed="false">Banheiro</button>
+                            <button type="button" class="mt-chip" data-nome="Lavanderia" aria-pressed="false">Lavanderia</button>
+                            <button type="button" class="mt-chip" data-nome="Escritório" aria-pressed="false">Escritório</button>
                         </div>
-                        <div class="mt-grade mt-grade-3">
-                            <div class="mt-campo">
-                                <label for="mt-novo-largura">Largura <span class="mt-faixa">m</span></label>
-                                <input id="mt-novo-largura" name="largura" type="text" inputmode="decimal" value="3,00" autocomplete="off" required>
+                        <h2>Quanto mede?</h2>
+                        <p id="mt-novo-un">De parede a parede, em centímetros.</p>
+                        <div class="mt-croqui" data-croqui></div>
+                        <div class="mt-medidas-novo">
+                            <div class="mt-linha-medida">
+                                <label for="mt-novo-largura">Largura</label>
+                                <div class="mt-numero">
+                                    <button type="button" class="mt-passo" data-soma="-0.1" data-de="largura" aria-label="Diminuir largura em 10 centímetros">−</button>
+                                    <input id="mt-novo-largura" name="largura" type="text" inputmode="decimal" enterkeyhint="next" value="300" autocomplete="off" required aria-describedby="mt-novo-un mt-novo-erro">
+                                    <button type="button" class="mt-passo" data-soma="0.1" data-de="largura" aria-label="Aumentar largura em 10 centímetros">+</button>
+                                </div>
                             </div>
-                            <div class="mt-campo">
-                                <label for="mt-novo-prof">Profundidade <span class="mt-faixa">m</span></label>
-                                <input id="mt-novo-prof" name="profundidade" type="text" inputmode="decimal" value="3,00" autocomplete="off" required>
+                            <div class="mt-linha-medida">
+                                <label for="mt-novo-prof">Profundidade</label>
+                                <div class="mt-numero">
+                                    <button type="button" class="mt-passo" data-soma="-0.1" data-de="profundidade" aria-label="Diminuir profundidade em 10 centímetros">−</button>
+                                    <input id="mt-novo-prof" name="profundidade" type="text" inputmode="decimal" enterkeyhint="next" value="300" autocomplete="off" required aria-describedby="mt-novo-un mt-novo-erro">
+                                    <button type="button" class="mt-passo" data-soma="0.1" data-de="profundidade" aria-label="Aumentar profundidade em 10 centímetros">+</button>
+                                </div>
                             </div>
-                            <div class="mt-campo">
-                                <label for="mt-novo-alt">Pé-direito <span class="mt-faixa">m</span></label>
-                                <input id="mt-novo-alt" name="altura" type="text" inputmode="decimal" value="2,70" autocomplete="off" required>
+                            <div class="mt-linha-medida">
+                                <label for="mt-novo-alt">Pé-direito</label>
+                                <div class="mt-numero">
+                                    <button type="button" class="mt-passo" data-soma="-0.1" data-de="altura" aria-label="Diminuir pé-direito em 10 centímetros">−</button>
+                                    <input id="mt-novo-alt" name="altura" type="text" inputmode="decimal" enterkeyhint="next" value="270" autocomplete="off" required aria-describedby="mt-novo-un mt-novo-erro">
+                                    <button type="button" class="mt-passo" data-soma="0.1" data-de="altura" aria-label="Aumentar pé-direito em 10 centímetros">+</button>
+                                </div>
                             </div>
                         </div>
+                        <p class="mt-erro-medidas" id="mt-novo-erro" role="alert" data-erro-medidas hidden></p>
                         <button type="submit" class="btn btn-primary">Começar com estas medidas</button>
                     </form>
                     <div class="mt-modelos">
@@ -49,32 +70,45 @@
                         </button>
                     </div>
                 </div>
-                <button type="button" class="btn btn-outline mt-voltar" data-voltar hidden>Voltar ao projeto</button>
             </div>
-            <div class="mt-editor" data-editor hidden>
+            <div class="mt-editor" data-editor data-folha="media" hidden>
+                <div class="mt-topo">
+                    <button type="button" class="mt-topo-bt" data-acao="sair" aria-label="Sair do editor"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+                    <div class="mt-comodos" role="group" aria-label="Cômodo ou móvel aberto" data-comodos></div>
+                    <button type="button" class="mt-topo-bt" data-acao="desfazer" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2" transform="translate(0 -2.5)"/></svg></button>
+                </div>
                 <div class="mt-palco">
                     <canvas class="mt-canvas" role="img" aria-label="Cômodo em 3D. Toque num móvel para editar; as mesmas opções estão no painel."></canvas>
+                    <div class="mt-pecas" role="group" aria-label="Portas e gavetas, de cima para baixo" data-pecas hidden></div>
                     <div class="mt-carga" data-carga hidden><span>Montando o cômodo…</span></div>
                     <div class="mt-erro-cena" role="alert" data-erro-cena hidden>
                         <p>Não foi possível abrir o 3D neste aparelho. A planta e a lista continuam funcionando no painel.</p>
                         <button type="button" class="btn btn-outline" data-tentar>Tentar de novo</button>
                     </div>
                     <div class="mt-barra" role="toolbar" aria-label="Câmera">
+                        <button type="button" class="x3d-bt" data-vista="perspectiva" aria-pressed="true" aria-label="Vista em 3D">3D</button>
                         <button type="button" class="x3d-bt" data-vista="frente" aria-pressed="false">Frente</button>
                         <button type="button" class="x3d-bt" data-vista="cima" aria-pressed="false">De cima</button>
-                        <button type="button" class="x3d-bt" data-vista="perspectiva" aria-pressed="true">3/4</button>
                         <button type="button" class="x3d-bt" data-portas>Abrir portas</button>
                     </div>
+                    <div class="mt-avisos-3d" role="status" data-avisos></div>
+                    <div class="mt-toast" role="status" data-toast hidden><span></span><button type="button" data-acao="desfazer">Desfazer</button></div>
                 </div>
-                <div class="mt-painel">
-                    <div class="mt-comodos" data-comodos></div>
+                <div class="mt-painel" data-painel>
+                    <button type="button" class="mt-alca" data-alca aria-expanded="true" aria-controls="mt-conteudo" aria-label="Recolher painel"></button>
                     <div class="mt-conteudo" id="mt-conteudo" role="tabpanel" tabindex="-1" data-conteudo></div>
+                    <div class="mt-tem-mais" aria-hidden="true" data-tem-mais hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></div>
                     <div class="mt-abas" role="tablist" aria-label="Painel" data-abas>
-                        <button type="button" role="tab" id="mt-aba-comodo" aria-controls="mt-conteudo" aria-selected="false" data-aba="comodo">Cômodo</button>
-                        <button type="button" role="tab" id="mt-aba-moveis" aria-controls="mt-conteudo" aria-selected="true" data-aba="moveis">Móveis</button>
-                        <button type="button" role="tab" id="mt-aba-editar" aria-controls="mt-conteudo" aria-selected="false" data-aba="editar">Editar</button>
-                        <button type="button" role="tab" id="mt-aba-planta" aria-controls="mt-conteudo" aria-selected="false" data-aba="planta">Planta</button>
-                        <button type="button" role="tab" id="mt-aba-enviar" aria-controls="mt-conteudo" aria-selected="false" data-aba="enviar">Enviar</button>
+                        <button type="button" role="tab" id="mt-aba-comodo" aria-controls="mt-conteudo" aria-selected="false" data-aba="comodo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 9h3M4 14h3M9 4v3M14 4v3"/></svg>Cômodo</button>
+                        <button type="button" role="tab" id="mt-aba-moveis" aria-controls="mt-conteudo" aria-selected="true" data-aba="moveis"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4zM12 6v12M10 11v2M14 11v2M6 18v2M18 18v2"/></svg>Móveis</button>
+                        <button type="button" role="tab" id="mt-aba-planta" aria-controls="mt-conteudo" aria-selected="false" data-aba="planta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 12h7M14 20v-8h6"/></svg>Planta</button>
+                        <button type="button" role="tab" id="mt-aba-enviar" aria-controls="mt-conteudo" aria-selected="false" data-aba="enviar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 4L10 14M20 4l-6 16-4-6-6-4z"/></svg>Enviar</button>
+                    </div>
+                    <div class="mt-abas" role="tablist" aria-label="Editar móvel" data-abas-movel hidden>
+                        <button type="button" role="tab" id="mt-secao-medidas" aria-controls="mt-conteudo" aria-selected="false" data-secao="medidas"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg>Tamanho</button>
+                        <button type="button" role="tab" id="mt-secao-frentes" aria-controls="mt-conteudo" aria-selected="false" data-secao="frentes"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM12 4v16M12 9h8M12 14.5h8M9 11v3"/></svg>Portas e gavetas</button>
+                        <button type="button" role="tab" id="mt-secao-posicao" aria-controls="mt-conteudo" aria-selected="false" data-secao="posicao"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Lugar</button>
+                        <button type="button" role="tab" id="mt-secao-cores" aria-controls="mt-conteudo" aria-selected="false" data-secao="cores"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Cores</button>
                     </div>
                 </div>
             </div>
