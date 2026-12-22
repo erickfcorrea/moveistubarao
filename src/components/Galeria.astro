@@ -1,14 +1,18 @@
 ---
-import { cor, DADOS } from '../lib/site.mjs';
+import { cor, vaosDoMosaico, DADOS } from '../lib/site.mjs';
 import Foto from './Foto.astro';
 // 'abertura': a galeria abre a página, então a primeira foto carrega com prioridade; senão, tudo espera a rolagem
 interface Props { fotos: [string, string][]; abertura?: boolean }
 const pagina = (caminho: string) => DADOS.ambientes.find((a) => a.pasta === caminho.split('/')[0]).arquivo;
 const { fotos, abertura = false } = Astro.props;
 const itens = await Promise.all(fotos.map(async ([caminho, alt]) => ({ caminho, alt, ph: await cor(caminho) })));
+// Na abertura o mosaico já vem montado no HTML: se esperasse o JavaScript, as fotos pulariam de lugar na frente da pessoa
+const vaos = abertura ? await vaosDoMosaico(fotos.map(([caminho]) => caminho)) : [];
+const estilo = (ph: string, i: number) => [`--ph:${ph}`, ...vaos.map((v, k) => `--m${k + 2}:span ${v[i][1]}/span ${v[i][0]}`)].join(';');
+const tamanho = (i: number) => (vaos.length ? vaos[0][i][0] === 2 : i === 0) ? '(max-width: 699px) 100vw, 50vw' : undefined;
 ---
 {itens.map(({ caminho, alt, ph }, i) => [(
-  <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={`--ph:${ph}`} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
-    <Foto caminho={caminho} alt={alt} i={abertura ? i : 9} urgente={abertura && i === 0} sizes={i === 0 ? '(max-width: 699px) 100vw, 50vw' : undefined} />
+  <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={estilo(ph, i)} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
+    <Foto caminho={caminho} alt={alt} i={abertura ? i : 9} urgente={abertura && i === 0} sizes={tamanho(i)} />
   </button>
 ), '\n'])}
