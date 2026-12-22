@@ -25,6 +25,15 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     });
   }
 
+  // Em páginas com <base href="/"> (projeto e 404) o link "#conteudo" sairia da página: leva o foco por aqui
+  document.querySelectorAll('.skip-link').forEach((a) => a.addEventListener('click', (e) => {
+    const alvo = document.getElementById('conteudo');
+    if (!alvo) return;
+    e.preventDefault();
+    alvo.tabIndex = -1;
+    alvo.focus();
+  }));
+
   // Link da página atual
   const current = location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('.nav-links a').forEach((a) => {
