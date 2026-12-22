@@ -1,11 +1,12 @@
 ---
-import { cor } from '../lib/site.mjs';
+import { cor, DADOS } from '../lib/site.mjs';
 import Foto from './Foto.astro';
 interface Props { fotos: [string, string][] }
+const pagina = (caminho: string) => DADOS.ambientes.find((a) => a.pasta === caminho.split('/')[0]).arquivo;
 const itens = await Promise.all(Astro.props.fotos.map(async ([caminho, alt]) => ({ caminho, alt, ph: await cor(caminho) })));
 ---
 {itens.map(({ caminho, alt, ph }, i) => [(
-  <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} style={`--ph:${ph}`} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
+  <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={`--ph:${ph}`} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
     <Foto caminho={caminho} alt={alt} i={i} />
   </button>
 ), '\n'])}
