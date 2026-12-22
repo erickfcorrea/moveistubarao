@@ -107,8 +107,9 @@
       }
       var alvo = palco.querySelector(focoSel);
       if (alvo) alvo.focus({ preventScroll: true });
-      var topo = raiz.querySelector('.quiz-card').getBoundingClientRect().top;
-      if (topo < 0 || topo > window.innerHeight * 0.6) {
+      // se a pergunta não cabe inteira na tela, sobe até ela: todas as respostas ficam à vista
+      var r = raiz.querySelector('.quiz-card').getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) {
         raiz.querySelector('.quiz-card').scrollIntoView({ behavior: calmo.matches ? 'auto' : 'smooth', block: 'start' });
       }
     };
@@ -177,19 +178,19 @@
   }
 
   function mostrarResultado() {
-    progresso.textContent = 'Seu resultado';
+    progresso.textContent = 'Seu estilo é';
     atualizarRegua(PERGUNTAS.length);
     var nome = NOMES[resp.clima][resp.tom] + SUFIXO[resp.extra];
     var desc = DESC_BASE[resp.clima] + ' ' + DESC_TOM[resp.tom] + DESC_EXTRA[resp.extra];
     var achadas = pontuar();
-    var html = '<div class="quiz-tela quiz-resultado"><p class="quiz-selo">Seu estilo é</p>' +
+    var html = '<div class="quiz-tela quiz-resultado">' +
       '<h3 class="quiz-pergunta quiz-nome" tabindex="-1">' + esc(nome) + '</h3>' +
       '<p class="quiz-desc">' + esc(desc) + '</p>';
     if (achadas.length) {
       html += '<ul class="quiz-fotos" aria-label="Projetos reais nesse estilo">';
       achadas.forEach(function (f, i) {
-        html += '<li style="--i:' + i + '"><a href="' + esc(f.pagina) + '"><img src="' + esc(f.src800) + '" alt="' + esc(f.alt) + '" loading="lazy" decoding="async" width="400" height="300" style="background:' + esc(f.cor || '#ddd') + '">' +
-          '<span>' + esc(f.nome_ambiente) + '</span></a></li>';
+        html += '<li style="--i:' + i + '"><a href="' + esc(f.pagina) + '#foto-' + esc(f.id.split('/').pop()) + '"><img src="' + esc(f.src800) + '" alt="' + esc(f.alt) + '" loading="lazy" decoding="async" width="400" height="300" style="background:' + esc(f.cor || '#ddd') + '">' +
+          (resp.ambiente ? '' : '<span>' + esc(f.nome_ambiente) + '</span>') + '</a></li>';
       });
       html += '</ul>';
     } else {
