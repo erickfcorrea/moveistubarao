@@ -10,9 +10,11 @@
                 </header>
                 <p class="mt-aviso-inicio" role="alert" data-aviso hidden></p>
                 <button type="button" class="btn btn-outline mt-voltar" data-voltar hidden>Voltar ao projeto</button>
-                <div class="mt-partidas">
+                <div class="mt-partidas" data-partidas>
                     <form class="mt-cartao mt-vazio" data-form-vazio novalidate>
-                        <h2>Que cômodo é?</h2>
+                        <div class="mt-etapa" data-etapa="comodo">
+                        <p class="mt-etapa-n">Passo 1 de 2</p>
+                        <h2 tabindex="-1">Que cômodo é?</h2>
                         <input name="nome" type="hidden" value="Cômodo">
                         <div class="mt-nomes" role="group" aria-label="Que cômodo é?">
                             <button type="button" class="mt-chip" data-nome="Cozinha" aria-pressed="false">Cozinha</button>
@@ -22,7 +24,11 @@
                             <button type="button" class="mt-chip" data-nome="Lavanderia" aria-pressed="false">Lavanderia</button>
                             <button type="button" class="mt-chip" data-nome="Escritório" aria-pressed="false">Escritório</button>
                         </div>
-                        <h2>Quanto mede?</h2>
+                        <button type="button" class="btn btn-primary" data-continuar>Continuar</button>
+                        </div>
+                        <div class="mt-etapa" data-etapa="medidas" hidden>
+                        <p class="mt-etapa-n">Passo 2 de 2: <span data-nome-escolhido></span></p>
+                        <h2 tabindex="-1">Quanto mede?</h2>
                         <p id="mt-novo-un">De parede a parede, em centímetros.</p>
                         <div class="mt-croqui" data-croqui></div>
                         <div class="mt-medidas-novo">
@@ -53,21 +59,43 @@
                         </div>
                         <p class="mt-erro-medidas" id="mt-novo-erro" role="alert" data-erro-medidas hidden></p>
                         <button type="submit" class="btn btn-primary">Começar com estas medidas</button>
+                        <button type="button" class="mt-bt-texto" data-trocar-comodo>Trocar o cômodo</button>
+                        </div>
                     </form>
-                    <div class="mt-modelos">
+                    <div class="mt-modelos" data-modelos>
                         <h2>Ou parta de um modelo</h2>
+                        <div class="mt-modelos-grade">
                         <button type="button" class="mt-cartao mt-modelo" data-modelo="cozinha">
+                            <img src="assets/img/monte/modelo-cozinha.webp" alt="" width="440" height="400" loading="lazy" decoding="async">
                             <span class="mt-modelo-nome">Cozinha linear</span>
-                            <span class="mt-modelo-txt">Torre, balcões e aéreos numa parede de 3,20 m</span>
+                            <span class="mt-modelo-txt">Torre, balcões e aéreos, 3,20 × 2,60 m</span>
                         </button>
                         <button type="button" class="mt-cartao mt-modelo" data-modelo="quarto">
-                            <span class="mt-modelo-nome">Quarto</span>
-                            <span class="mt-modelo-txt">Guarda-roupa e painel de cabeceira, 3,50 × 3,00 m</span>
+                            <img src="assets/img/monte/modelo-quarto.webp" alt="" width="440" height="400" loading="lazy" decoding="async">
+                            <span class="mt-modelo-nome">Quarto de casal</span>
+                            <span class="mt-modelo-txt">Guarda-roupa e cabeceira, 3,50 × 3,60 m</span>
+                        </button>
+                        <button type="button" class="mt-cartao mt-modelo" data-modelo="sala">
+                            <img src="assets/img/monte/modelo-sala.webp" alt="" width="440" height="400" loading="lazy" decoding="async">
+                            <span class="mt-modelo-nome">Sala de TV</span>
+                            <span class="mt-modelo-txt">Painel, rack e sofá, 4,20 × 3,60 m</span>
+                        </button>
+                        <button type="button" class="mt-cartao mt-modelo" data-modelo="banheiro">
+                            <img src="assets/img/monte/modelo-banheiro.webp" alt="" width="440" height="400" loading="lazy" decoding="async">
+                            <span class="mt-modelo-nome">Banheiro</span>
+                            <span class="mt-modelo-txt">Gabinete com cuba e box, 2,50 × 1,60 m</span>
                         </button>
                         <button type="button" class="mt-cartao mt-modelo" data-modelo="lavanderia">
+                            <img src="assets/img/monte/modelo-lavanderia.webp" alt="" width="440" height="400" loading="lazy" decoding="async">
                             <span class="mt-modelo-nome">Lavanderia</span>
-                            <span class="mt-modelo-txt">Torre, balcão e aéreo em 2,00 × 1,60 m</span>
+                            <span class="mt-modelo-txt">Torre, balcão e aéreo, 2,00 × 1,60 m</span>
                         </button>
+                        <button type="button" class="mt-cartao mt-modelo" data-modelo="escritorio">
+                            <img src="assets/img/monte/modelo-escritorio.webp" alt="" width="440" height="400" loading="lazy" decoding="async">
+                            <span class="mt-modelo-nome">Escritório</span>
+                            <span class="mt-modelo-txt">Mesa, gaveteiro e nicho, 3,00 × 2,60 m</span>
+                        </button>
+                        </div>
                     </div>
                 </div>
             </div>
