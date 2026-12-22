@@ -42,7 +42,7 @@ main:focus { outline: none; }
 
 /* Texto corrido, botões e rótulos na fonte de leitura; o versalete fica para títulos e menu */
 h1, h2, h3, h4, legend, .nav-links a, .room-card-name, .room-nav-name { font-family: var(--font-display); }
-h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
 
 body {
   font-family: var(--font-hand);
@@ -680,6 +680,12 @@ html { -webkit-tap-highlight-color: rgba(156, 106, 61, .18); }
   .footer-logo img { height: 76px; }
   .footer-bottom { margin-top: 1.75rem; }
   .mapa-quadro { aspect-ratio: 16 / 9; }
+}
+
+/* Celular deitado: a barra encolhe para sobrar tela */
+@media (max-height: 480px) {
+  :root { --nav-h: 58px; }
+  .nav-logo { height: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
