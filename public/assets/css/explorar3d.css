@@ -4,6 +4,7 @@
 .x3d-app { scroll-margin-top: calc(var(--nav-h) + .25rem); position: relative; display: grid; gap: 1rem; }
 .x3d-palco {
   position: relative;
+  width: 100%; /* com a altura limitada pela tela, a largura não encolhe junto */
   aspect-ratio: 4 / 5;
   max-height: calc(100svh - var(--nav-h) - 2rem);
   min-height: 360px;

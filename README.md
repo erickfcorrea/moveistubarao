@@ -59,4 +59,6 @@ alvos de toque, acessibilidade (axe) e a CSP, e roda o Lighthouse.
 CSS e JS são versionados pelo conteúdo (`site.css?v=<hash>`) e ficam em cache por 1 ano:
 o hash é calculado no build, então o endereço muda sozinho quando o arquivo muda.
 
-A capa de cada ambiente na home é a primeira foto da lista, ou o campo `capa` em `src/dados/site.json`.
+A capa de cada ambiente na home é a primeira foto da lista, ou o campo `capa` em `src/dados/site.json`. As fotos em destaque da home são as três seguintes de cada ambiente.
+
+Cada foto tem endereço próprio (`cozinhas.html#foto-21`): é o link que vai na mensagem do WhatsApp quando o cliente toca em "Quero um assim".
