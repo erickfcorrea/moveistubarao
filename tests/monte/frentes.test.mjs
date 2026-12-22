@@ -5,7 +5,7 @@ import { criarMovel, limitarMovel } from '../../public/assets/js/monte/modelo.js
 import { validarProjeto } from '../../public/assets/js/monte/validar.js';
 import {
   pecasDe, enquadrarFrente, faixaDaAltura, faixaDaLargura, mudarAltura, mudarLargura, mudarTipo, pilhaDe, mudarPilha,
-  gavetaEmCima, podeGavetaEmCima, dividir, podeDividir, tirar, modelosDeFrente,
+  trocarTipo, podeJuntar, juntar, gavetaEmCima, podeGavetaEmCima, dividir, podeDividir, tirar, modelosDeFrente,
 } from '../../public/assets/js/monte/frentes.js';
 
 const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
@@ -125,4 +125,37 @@ test('gaveta_em_cima_dividir_e_tirar', () => {
   assert.equal(a.ficouAberto, true);
   assert.deepEqual(tipos(a.movel), ['gaveta', 'nicho', 'gaveta']);
   conferir(a.movel, 'tirar e deixar aberto');
+});
+
+test('trocar_o_tipo_de_volta_devolve_a_porta_inteira', () => {
+  const m = criarMovel('aereo', cat);
+  for (const tipo of ['gaveta', 'basculante', 'nicho']) {
+    const a = trocarTipo(m, { c: 1, i: 0 }, tipo, cat);
+    conferir(a.movel, tipo);
+    // qualquer uma das partes serve para voltar, inclusive passando por outro tipo
+    for (let i = 0; i < a.movel.colunas[1].frentes.length; i += 1) {
+      assert.deepEqual(trocarTipo(a.movel, { c: 1, i }, 'porta', cat, a.origem).movel.colunas, m.colunas, tipo);
+    }
+    const outro = tipo === 'gaveta' ? 'basculante' : 'gaveta';
+    const b = trocarTipo(a.movel, a.peca, outro, cat, a.origem);
+    assert.deepEqual(trocarTipo(b.movel, b.peca, 'porta', cat, b.origem).movel.colunas, m.colunas, `${tipo} e ${outro}`);
+  }
+  // móvel largo, em que as colunas são refeitas
+  const largo = { ...criarMovel('gaveteiro', cat), largura: 0.9 };
+  const p = trocarTipo(largo, { c: 0, i: 0 }, 'porta', cat);
+  assert.ok(p.movel.colunas.length > 1);
+  assert.deepEqual(trocarTipo(p.movel, p.peca, 'gaveta', cat, p.origem).movel.colunas, largo.colunas);
+});
+
+test('juntar_portas_vizinhas', () => {
+  const m = criarMovel('aereo', cat);
+  const d = dividir(m, 1, 0, cat);
+  assert.ok(!podeJuntar(m, 1, 0, cat));
+  for (const i of [0, 1]) {
+    assert.ok(podeJuntar(d, 1, i, cat));
+    assert.deepEqual(juntar(d, 1, i, cat).movel.colunas, m.colunas);
+  }
+  // dois basculantes de 35 cm passariam do limite de 45 cm
+  const b = trocarTipo(m, { c: 0, i: 0 }, 'basculante', cat).movel;
+  assert.ok(!podeJuntar(b, 0, 0, cat));
 });

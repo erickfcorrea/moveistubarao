@@ -165,6 +165,56 @@ export function mudarTipo(movel, c, i, tipo, catalogo) {
   return m;
 }
 
+// Troca o tipo lembrando de onde a peça veio. Uma porta que virou duas gavetas volta a ser a porta
+// inteira, e não duas portas pequenas. `origem` é o que a troca anterior devolveu.
+export function trocarTipo(movel, { c, i }, tipo, catalogo, origem = null) {
+  const doGrupo = origem && (origem.colunas || (c === origem.c && i >= origem.i && i < origem.i + origem.n));
+  let base = movel;
+  let peca = { c, i };
+  if (doGrupo) {
+    base = copiar(movel);
+    peca = { c: origem.c, i: origem.i };
+    if (origem.colunas) {
+      base.colunas = copiar(origem.colunas);
+    } else {
+      const { frentes } = base.colunas[c];
+      const altura = frentes.slice(origem.i, origem.i + origem.n).reduce((s, f) => s + f.altura, 0);
+      frentes.splice(origem.i, origem.n, { ...origem.frente, altura });
+    }
+  }
+  const frente = base.colunas[peca.c].frentes[peca.i];
+  if (frente.tipo === tipo) return { movel: base, peca, origem: null };
+  const novo = mudarTipo(base, peca.c, peca.i, tipo, catalogo);
+  const refeitas = novo.colunas.length !== base.colunas.length;
+  const n = novo.colunas[peca.c]?.frentes.length - base.colunas[peca.c].frentes.length + 1;
+  return {
+    movel: novo,
+    peca: refeitas ? { c: Math.min(peca.c, novo.colunas.length - 1), i: peca.i } : { c: peca.c, i: peca.i + n - 1 },
+    origem: refeitas ? { ...peca, colunas: copiar(base.colunas) } : { ...peca, n, frente: copiar(frente) },
+  };
+}
+
+// Portas (ou basculantes) vizinhas que cabem numa só: todas as do trecho ou, se passarem do limite, um par.
+function trechoParaJuntar(movel, c, i, catalogo) {
+  const { frentes } = movel.colunas[c];
+  const { tipo } = frentes[i];
+  if (tipo !== 'porta' && tipo !== 'basculante') return null;
+  const { max } = limitesAltura(movel, tipo, catalogo);
+  const [a, b] = trecho(movel.colunas[c], i);
+  return [[a, b], [i, i + 2], [i - 1, i + 1]].find(([x, y]) => y - x > 1 && x >= a && y <= b
+    && frentes.slice(x, y).reduce((s, f) => s + f.altura, 0) <= max + EPS) ?? null;
+}
+export const podeJuntar = (movel, c, i, catalogo) => trechoParaJuntar(movel, c, i, catalogo) !== null;
+export function juntar(movel, c, i, catalogo) {
+  const m = copiar(movel);
+  const t = trechoParaJuntar(m, c, i, catalogo);
+  if (!t) return { movel: m, peca: { c, i } };
+  const { frentes } = m.colunas[c];
+  const altura = Math.min(1, frentes.slice(t[0], t[1]).reduce((s, f) => s + f.altura, 0));
+  frentes.splice(t[0], t[1] - t[0], { ...frentes[i], altura });
+  return { movel: m, peca: { c, i: t[0] } };
+}
+
 // Trecho de peças vizinhas do mesmo tipo em volta de i: [início, fim).
 function trecho(col, i) {
   const { tipo } = col.frentes[i];

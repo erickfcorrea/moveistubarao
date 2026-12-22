@@ -156,6 +156,14 @@
 .mt-comodo[aria-pressed="true"] { background: var(--wood); border-color: var(--wood); color: #fff; }
 .mt-comodo-novo { border-style: dashed; background: var(--surface); color: var(--wood-dark); }
 .mt-conteudo { overflow-y: auto; overscroll-behavior: contain; padding: .1rem 1rem 1.25rem; outline: none; }
+/* só um sinal: o toque passa direto para o que está embaixo */
+.mt-tem-mais {
+  position: absolute; left: 0; right: 0; bottom: calc(57px + env(safe-area-inset-bottom)); height: 34px; display: grid; place-items: end center; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .94) 70%);
+}
+.mt-tem-mais svg { width: 26px; height: 22px; fill: none; stroke: var(--wood-dark); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mt-editor[data-folha="baixa"] .mt-tem-mais, .mt-teclado .mt-tem-mais { display: none; }
+.mt abbr { text-decoration: none; }
 .mt-abas {
   display: flex;
   border-top: 1px solid var(--line); background: var(--surface);
@@ -377,6 +385,7 @@
   .mt-palco { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(31, 45, 58, .5); }
   .mt-painel, .mt-editor[data-folha="baixa"] .mt-painel { margin-top: 0; border: 1px solid var(--line); border-radius: var(--radius); grid-template-rows: auto minmax(0, 1fr); box-shadow: none; }
   .mt-editor[data-folha="baixa"] .mt-conteudo { display: block; }
+  .mt-tem-mais { bottom: 0; border-radius: var(--radius); }
   .mt-alca { display: none; }
   .mt-editor .mt-barra { display: flex; bottom: .75rem; }
   .mt-abas { order: -1; border-top: 0; border-bottom: 1px solid var(--line); }

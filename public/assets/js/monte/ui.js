@@ -6,7 +6,7 @@ import {
   definirAbertura, limitarMovel, serializar, acomodarVizinhos, paredeDoObstaculo, porNaParede,
 } from './modelo.js';
 import {
-  pecasDe, enquadrarFrente, faixaDaAltura, faixaDaLargura, mudarAltura, mudarLargura, mudarTipo, pilhaDe, mudarPilha,
+  pecasDe, enquadrarFrente, faixaDaAltura, faixaDaLargura, mudarAltura, mudarLargura, trocarTipo, podeJuntar, juntar, pilhaDe, mudarPilha,
   gavetaEmCima, podeGavetaEmCima, dividir, podeDividir, tirar, modelosDeFrente, mesmoArranjo,
 } from './frentes.js';
 import { plantaSVG } from './planta.js';
@@ -195,6 +195,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     secao: 'medidas', // parte aberta na edição do móvel
     peca: null, // porta, gaveta ou vão escolhido: { c, i }
     ajustadas: {}, // peças que a pessoa já mediu, por coluna: as outras é que cedem espaço
+    origem: null, // o que a peça era antes de trocar de tipo, para poder voltar
     medida: {}, // medida escolhida em cada grupo de medidas
     obst: 0, // obstáculo aberto
     avisos: [],
@@ -257,7 +258,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     ultima = { chave: null, em: 0 };
     const comodo = projeto.comodos.find((c) => c.id === estado.comodoId) ?? projeto.comodos[0] ?? null;
     const sel = comodo?.moveis.some((m) => m.id === estado.sel) ? estado.sel : null;
-    estado = { ...estado, projeto, comodoId: comodo?.id ?? null, sel, ajustadas: {}, avisos: [], nota: null };
+    estado = { ...estado, projeto, comodoId: comodo?.id ?? null, sel, ajustadas: {}, origem: null, avisos: [], nota: null };
     toast.hidden = true;
     salvar();
     renderizar();
@@ -433,7 +434,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
 
   function editar(id) {
     verFrente = true;
-    atualizar((s) => ({ ...s, sel: id, aba: 'editar', peca: null, ajustadas: {}, avisos: [], nota: null }));
+    atualizar((s) => ({ ...s, sel: id, aba: 'editar', peca: null, ajustadas: {}, origem: null, avisos: [], nota: null }));
     conteudo.scrollTop = 0;
     abrirFolha();
   }
@@ -630,7 +631,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const at = itens.find((i) => i.campo === estado.medida[id]) ?? itens[0];
     const passo = at.max - at.min < 0.1 ? 0.005 : 0.01;
     const max = Math.max(at.min, at.max);
-    const abas = itens.length < 2 ? '' : `<div class="mt-med-abas" role="group" aria-label="Medida para ajustar">${itens.map((i) => `<button type="button" class="mt-med-aba" data-acao="medida" data-grupo="${id}" data-qual="${i.campo}" data-k="${id}-${i.campo}" aria-pressed="${i === at}"><span>${esc(i.rotulo)}</span><strong>${paraCm(i.valor)}</strong></button>`).join('')}</div>`;
+    const abas = itens.length < 2 ? '' : `<div class="mt-med-abas" role="group" aria-label="Medida para ajustar">${itens.map((i) => `<button type="button" class="mt-med-aba" data-acao="medida" data-grupo="${id}" data-qual="${i.campo}" data-k="${id}-${i.campo}" aria-pressed="${i === at}"><span>${itens.length > 3 && i.rotulo === 'Profundidade' ? '<abbr title="Profundidade">Profund.</abbr>' : esc(i.rotulo)}</span><strong>${paraCm(i.valor)}</strong></button>`).join('')}</div>`;
     const attrs = `data-campo="${at.campo}" ${alvo} data-min="${at.min}" data-max="${max}"`;
     const nome = esc(at.rotulo.toLowerCase());
     return `<div class="mt-med">${abas}
@@ -797,6 +798,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       <div class="mt-peca-nav">${ir(-1, 'Parte anterior', 'M15 5l-7 7 7 7')}<p aria-live="polite"><strong>${NOMES_FRENTE[p.tipo]}</strong> <span>${n + 1} de ${pecas.length}</span></p>${ir(1, 'Próxima parte', 'M9 5l7 7-7 7')}
         <button type="button" class="mt-bt-texto" data-acao="peca-fechar" data-k="peca-fechar">Modelos</button></div>
       <div class="mt-tipos" role="group" aria-label="O que vai aqui">${tipos}</div>
+      <div data-k="peca-juntar">${podeJuntar(m, p.c, p.i, catalogo) ? `<button type="button" class="mt-convite" data-acao="peca-op" data-op="juntar" ${ix} data-k="op-juntar">Juntar ${p.tipo === 'porta' ? 'numa porta só' : 'num basculante só'}</button>` : ''}</div>
       <div data-k="peca-medidas">${medidas.length ? medidor('peca', a, medidas) : fixas}</div>
       <div data-k="peca-quantas">${quantas}</div>
       ${aberturas}
@@ -1037,12 +1039,21 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     // sobre o 3D, para o painel não pular (e o toque não errar o botão) quando um aviso aparece
     trocarHtml(avisosEl, htmlAvisos(comodo));
     conteudo.scrollTop = rolagem;
+    mostrarSeTemMais();
     desenharPecas();
     if (foco) conteudo.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true })
       ?? listaComodos.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
     raiz.dispatchEvent(new CustomEvent('monte:render', { detail: { aba: estado.aba } }));
     sincronizarCena();
   }
+
+  // Seta no pé do painel enquanto houver opções escondidas mais abaixo
+  const temMais = el('[data-tem-mais]');
+  function mostrarSeTemMais() {
+    temMais.hidden = conteudo.scrollHeight - conteudo.scrollTop - conteudo.clientHeight < 28;
+  }
+  conteudo.addEventListener('scroll', mostrarSeTemMais, { passive: true });
+  new ResizeObserver(mostrarSeTemMais).observe(conteudo);
 
   // ---------- ações ----------
   function irAba(aba) {
@@ -1080,14 +1091,14 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const base = criarMovel(tipo, catalogo);
     const lugar = lugarParaNovo(comodo, base);
     const r = limitarMovel(criarMovel(tipo, catalogo, lugar), catalogo, comodo);
-    atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis.push(r.movel); return c; }), sel: r.movel.id, aba: 'editar', secao: 'medidas', peca: null, ajustadas: {}, avisos: r.avisos, nota: null }));
+    atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis.push(r.movel); return c; }), sel: r.movel.id, aba: 'editar', secao: 'medidas', peca: null, ajustadas: {}, origem: null, avisos: r.avisos, nota: null }));
     conteudo.scrollTop = 0;
   }
 
   // Mudança na divisão do móvel: as medidas já acertadas deixam de valer e a escolha acompanha a peça.
-  function mudarFrentes(fn, pecaNova = () => null) {
+  function mudarFrentes(fn, pecaNova = () => null, origem = null) {
     editarMovel(estado.sel, fn);
-    atualizar((s) => ({ ...s, peca: pecaNova(movelAtual()), ajustadas: {} }));
+    atualizar((s) => ({ ...s, peca: pecaNova(movelAtual()), ajustadas: {}, origem }));
   }
   function escolherPeca(peca) {
     verFrente = true;
@@ -1126,16 +1137,27 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       case 'arranjo': mudarFrentes((m) => ({ ...m, colunas: modelosDeFrente(m, catalogo).find((x) => x.id === d.arranjo)?.colunas ?? m.colunas })); break;
       case 'peca': escolherPeca({ c: ci, i: fi }); break;
       case 'peca-fechar': escolherPeca(null); break;
-      case 'peca-tipo': mudarFrentes((m) => mudarTipo(m, ci, fi, d.tipo, catalogo), (m) => ({ c: Math.min(ci, m.colunas.length - 1), i: fi })); break;
+      case 'peca-tipo': {
+        const r = trocarTipo(movelAtual(), { c: ci, i: fi }, d.tipo, catalogo, estado.origem);
+        mudarFrentes((m) => ({ ...m, colunas: r.movel.colunas }), () => r.peca, r.origem);
+        break;
+      }
       case 'peca-abre': editarMovel(estado.sel, (m) => definirAbertura(m, ci, fi, d.abre)); break;
       case 'peca-pilha': {
         const { c, i } = estado.peca;
         const p = pilhaDe(movelAtual(), c, i, catalogo);
-        mudarFrentes((m) => mudarPilha(m, c, i, p.n + Number(d.delta), catalogo), () => ({ c, i: p.inicio + p.n + Number(d.delta) - 1 }));
+        const n = p.n + Number(d.delta);
+        const o = estado.origem;
+        const mesma = o && !o.colunas && o.c === c && o.i === p.inicio && o.n === p.n;
+        mudarFrentes((m) => mudarPilha(m, c, i, n, catalogo), () => ({ c, i: p.inicio + n - 1 }), mesma ? { ...o, n } : null);
         break;
       }
       case 'peca-op': {
         if (d.op === 'gaveta') mudarFrentes((m) => gavetaEmCima(m, ci, fi, catalogo), () => ({ c: ci, i: fi + 1 }));
+        if (d.op === 'juntar') {
+          const r = juntar(movelAtual(), ci, fi, catalogo);
+          mudarFrentes((m) => ({ ...m, colunas: r.movel.colunas }), () => r.peca);
+        }
         if (d.op === 'dividir') mudarFrentes((m) => dividir(m, ci, fi, catalogo), () => ({ c: ci, i: fi + 1 }));
         if (d.op === 'subir') mudarFrentes((m) => moverFrente(m, ci, fi, 1), () => ({ c: ci, i: fi + 1 }));
         if (d.op === 'descer') mudarFrentes((m) => moverFrente(m, ci, fi, -1), () => ({ c: ci, i: fi - 1 }));
@@ -1159,7 +1181,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         const novo = { ...copiar(m), id: novoId('m') };
         if (novo.parede === null) { novo.x += 0.1; novo.z += 0.1; } else novo.posicao += novo.largura;
         const r = limitarMovel(novo, catalogo, c);
-        atualizar((s) => ({ ...comComodo(s, (cc) => { cc.moveis.push(r.movel); return cc; }), sel: r.movel.id, peca: null, ajustadas: {}, avisos: r.avisos }));
+        atualizar((s) => ({ ...comComodo(s, (cc) => { cc.moveis.push(r.movel); return cc; }), sel: r.movel.id, peca: null, ajustadas: {}, origem: null, avisos: r.avisos }));
         break;
       }
       case 'excluir':
