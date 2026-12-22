@@ -148,6 +148,7 @@
       var p = portas[Math.min(1, portas.length - 1)];
       if (p) { p.classList.remove('sim-peek'); void p.getBBox(); p.classList.add('sim-peek'); }
     }
+    raiz.querySelector('.sim-escolhida').textContent = NOMES.madeira[e.madeira].replace(/ \(.*/, '');
     resumo.textContent = frase(e);
     var msg = 'Olá! Montei no simulador do site: ' + frase(e).charAt(0).toLowerCase() + frase(e).slice(1) + ' Gostaria de um orçamento para algo assim.';
     cta.href = 'https://wa.me/' + cta.getAttribute('data-numero') + '?text=' + encodeURIComponent(msg);
