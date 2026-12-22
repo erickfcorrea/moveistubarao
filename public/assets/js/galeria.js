@@ -114,6 +114,7 @@
     mais.className = 'btn btn-ghost galeria-mais';
     const pagina = document.createElement('a');
     pagina.className = 'btn btn-ghost galeria-mais';
+    pagina.href = '#ambientes'; // nasce com endereço (SEO); o filtro troca pela página do ambiente
     filtravel.after(mais, pagina);
     mais.addEventListener('click', () => { expandido = true; aplicar(atual); });
 
