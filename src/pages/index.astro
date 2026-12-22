@@ -3,13 +3,13 @@ import Base from '../layouts/Base.astro';
 import Foto from '../components/Foto.astro';
 import Galeria from '../components/Galeria.astro';
 import FormularioOrcamento from '../components/FormularioOrcamento.astro';
-import { DADOS, IMG, recursos, parcial, fotoHtml, retrato, cor, existe, simuladorCampos } from '../lib/site.mjs';
+import { DADOS, IMG, recursos, parcial, fotoHtml, retrato, cor, existe, simuladorCampos, descricaoFoto } from '../lib/site.mjs';
 const h = DADOS.home;
 const b = `${IMG}/${h.banner}`;
 const preload = `<link rel="preload" as="image" href="${await retrato(h.banner)}" media="(max-width: 760px)" fetchpriority="high">\n`
   + `<link rel="preload" as="image" href="${b}.webp" imagesrcset="${b}-800.webp 800w, ${b}.webp 1600w" imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high">\n`
   + recursos('hero', 'simulador', 'quiz');
-const destaques = DADOS.ambientes.flatMap((a) => a.fotos.slice(0, 3).map((n, i) => [`${a.pasta}/${n}`, `${a.alt} ${i + 1}`]));
+const destaques = DADOS.ambientes.flatMap((a) => a.fotos.slice(0, 3).map((n, i) => [`${a.pasta}/${n}`, descricaoFoto(a, i, n)]));
 const hero = parcial('hero', { FOTO_BANNER: await fotoHtml(h.banner, 'Cozinha planejada pronta', 0, '', true), TITULO: DADOS.nome, SLOGAN: DADOS.slogan, PRIMEIRO_AMBIENTE: DADOS.ambientes[0].arquivo });
 const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
   const caminho = `${a.pasta}/${a.capa ?? a.fotos[0]}`;

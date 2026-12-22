@@ -39,7 +39,7 @@
 html { scroll-behavior: smooth; }
 
 /* Texto corrido, botões e rótulos na fonte de leitura; o versalete fica para títulos e menu */
-h1, h2, h3, h4, legend, .nav-links a, .room-card-name, .room-nav-name, .stories-title { font-family: var(--font-display); }
+h1, h2, h3, h4, legend, .nav-links a, .room-card-name, .room-nav-name { font-family: var(--font-display); }
 h1, h2, h3 { text-wrap: balance; }
 
 body {
