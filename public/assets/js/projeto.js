@@ -8,13 +8,14 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const fmt = (n) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
 const VISTAS = [['perspectiva', 'Perspectiva 3/4'], ['frente', 'Frente'], ['cima', 'De cima']];
 
-function naoEncontrado() {
+// 'vazio': o projeto não existe; 'falha': não deu para carregar agora (sem internet, servidor fora)
+function semProjeto(motivo) {
   raiz.querySelector('[data-meta]').textContent = '';
-  raiz.querySelector('[data-vazio]').hidden = false;
+  raiz.querySelector(`[data-${motivo}]`).hidden = false;
   raiz.querySelector('[data-acoes]').hidden = true;
   raiz.querySelector('[data-resumo]').hidden = true;
   raiz.querySelector('[data-comodos]').innerHTML = '';
-  raiz.querySelector('#pj-h1').textContent = 'Projeto enviado';
+  raiz.querySelector('#pj-h1').textContent = motivo === 'vazio' ? 'Projeto não encontrado' : 'O projeto não abriu';
   raiz.removeAttribute('data-carregando');
 }
 
@@ -30,7 +31,9 @@ function htmlComodo(c, i, arquivos, base, catalogo, nomes) {
   // Catálogo mudou depois do envio: mostra a lista pelo tipo em vez de esconder o projeto inteiro.
   let lista;
   try { lista = tabelaMoveis(c, catalogo); } catch { lista = (c.moveis || []).map((m) => ({ nome: String(m.tipo), medidas: [m.largura, m.altura, m.profundidade].map((v) => Number(v).toFixed(2).replace('.', ',')).join(' × '), frentes: '', mdf: m.mdf, puxador: m.puxador, posicao: '' })); }
-  const linhas = lista.map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>${esc(textoAcabamento(nomes, m))}</td><td>${esc(m.posicao)}</td></tr>`).join('');
+  // no celular a tabela vira fichas: o nome da coluna vai junto e as células sem informação somem
+  const cel = (nome, v) => `<td data-r="${nome}"${!v || v === '—' ? ' class="pj-nada"' : ''}>${esc(v)}</td>`;
+  const linhas = lista.map((m) => `<tr><th scope="row">${esc(m.nome)}</th>${cel('Medidas', m.medidas)}${cel('Frentes', m.frentes)}${cel('Acabamento', textoAcabamento(nomes, m))}${cel('Posição', m.posicao)}</tr>`).join('');
   const tabela = linhas
     ? `<div class="pj-tabela"><table><caption>Móveis de ${esc(c.nome)}</caption><thead><tr><th scope="col">Móvel</th><th scope="col">Medidas</th><th scope="col">Frentes</th><th scope="col">Acabamento</th><th scope="col">Posição</th></tr></thead><tbody>${linhas}</tbody></table></div>`
     : '<p>Nenhum móvel neste cômodo.</p>';
@@ -45,17 +48,18 @@ function htmlComodo(c, i, arquivos, base, catalogo, nomes) {
 
 async function iniciar() {
   const m = /^\/projeto\/([A-Za-z0-9]{22})\/?$/.exec(location.pathname);
-  if (!m) { naoEncontrado(); return; }
+  if (!m) { semProjeto('vazio'); return; }
   const base = `/api/projetos/${m[1]}`;
   let registro;
   let catalogo;
   try {
     const [r, rc] = await Promise.all([fetch(base, { cache: 'no-store' }), fetch('/assets/data/modulos.json', { cache: 'no-cache' })]);
+    if (r.status === 404 || r.status === 400) { semProjeto('vazio'); return; }
     if (!r.ok || !rc.ok) throw new Error(`${r.status}/${rc.status}`);
     [registro, catalogo] = await Promise.all([r.json(), rc.json()]);
   } catch (e) {
     console.warn('[projeto]', e);
-    naoEncontrado();
+    semProjeto('falha');
     return;
   }
   try {
@@ -63,7 +67,7 @@ async function iniciar() {
   } catch (e) {
     // pacote com dados fora do esperado: melhor a mensagem amigável que uma página pela metade
     console.warn('[projeto]', e);
-    naoEncontrado();
+    semProjeto('falha');
   }
 }
 
@@ -97,4 +101,7 @@ async function mostrar(registro, catalogo, base) {
   raiz.removeAttribute('data-carregando');
 }
 
-if (raiz) iniciar();
+if (raiz) {
+  raiz.querySelector('[data-tentar]').addEventListener('click', () => location.reload());
+  iniciar();
+}
