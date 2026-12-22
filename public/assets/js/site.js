@@ -15,6 +15,8 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
       toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
     };
     toggle.addEventListener('click', () => setOpen(!links.classList.contains('active')));
+    // link para uma parte da própria página: sem isto o menu ficaria aberto por cima dela
+    links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && links.classList.contains('active')) { setOpen(false); toggle.focus(); }
     });
@@ -72,7 +74,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 
   // Botão flutuante do WhatsApp some quando uma seção com o próprio botão de contato está na tela
   const flutuante = document.querySelector('.whatsapp-float');
-  const comContato = document.querySelectorAll('#simulador, #quiz, #orcamento, .cta');
+  const comContato = document.querySelectorAll('#simulador, #quiz, #orcamento');
   if (flutuante && comContato.length && 'IntersectionObserver' in window) {
     const visiveis = new Set();
     const obs = new IntersectionObserver((entradas) => {
@@ -94,6 +96,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     const regras = {
       nome: (v) => v.length >= 2,
       telefone: (v) => { const d = v.replace(/\D/g, ''); return d.length >= 10 && d.length <= 13; },
+      ambiente: (v) => !!v,
       email: (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
     };
     const marcar = (campo, ok) => {
@@ -106,7 +109,11 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     const validar = (campos) => {
       let primeiro = null;
       campos.forEach((c) => { if (!marcar(c, regras[c](f[c].value.trim())) && !primeiro) primeiro = f[c]; });
-      if (primeiro) primeiro.focus();
+      if (primeiro) {
+        const grupo = primeiro.closest('details');
+        if (grupo) grupo.open = true;
+        primeiro.focus();
+      }
       return !primeiro;
     };
     const dados = () => ({
@@ -120,7 +127,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
         `Olá! Meu nome é ${d.nome} e gostaria de um orçamento.`,
         d.telefone && `Telefone: ${d.telefone}`,
         d.email && `E-mail: ${d.email}`,
-        `Ambiente: ${d.ambiente}`,
+        d.ambiente && `Ambiente: ${d.ambiente}`,
         d.cidade && `Local: ${d.cidade}`,
         d.mensagem && `Detalhes: ${d.mensagem}`,
       ].filter(Boolean);
@@ -133,7 +140,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!porEmail) { if (validar(['nome'])) abrirWhats(); return; }
-      if (!validar(['nome', 'telefone', 'email'])) return;
+      if (!validar(['nome', 'ambiente', 'telefone', 'email'])) return;
       enviar.disabled = true;
       mostrar('Enviando…', 'info');
       try {
@@ -155,7 +162,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
       }
     });
     form.querySelector('.quote-whats')?.addEventListener('click', () => { if (validar(['nome'])) abrirWhats(); });
-    ['nome', 'telefone', 'email'].forEach((c) => f[c].addEventListener('input', () => {
+    ['nome', 'ambiente', 'telefone', 'email'].forEach((c) => f[c].addEventListener('input', () => {
       if (f[c].getAttribute('aria-invalid') && regras[c](f[c].value.trim())) marcar(c, true);
     }));
   }

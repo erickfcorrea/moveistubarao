@@ -17,7 +17,7 @@ const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
 }));
 const temTeaser = existe(`public/${IMG}/3d/cozinha-render.webp`);
 ---
-<Base titulo={DADOS.nome} descricao={DADOS.descricao} arquivo="index.html" extra={preload}>
+<Base titulo={DADOS.nome} descricao={DADOS.descricao} arquivo="index.html" orcamento="#orcamento" extra={preload}>
   <Fragment set:html={hero} />
   <main id="conteudo">
     <section class="rooms" aria-labelledby="ambientes-titulo">
