@@ -119,6 +119,8 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
       const linhas = [
         `Olá! Meu nome é ${d.nome} e gostaria de um orçamento.`,
         `Ambiente: ${d.ambiente}`,
+        d.telefone && `Telefone: ${d.telefone}`,
+        d.email && `E-mail: ${d.email}`,
         d.cidade && `Local: ${d.cidade}`,
         d.mensagem && `Detalhes: ${d.mensagem}`,
       ].filter(Boolean);
