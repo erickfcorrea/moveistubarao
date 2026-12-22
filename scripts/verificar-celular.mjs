@@ -7,8 +7,9 @@ import { chromium } from 'playwright';
 
 const base = process.argv[2] || 'http://127.0.0.1:8000';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-// 'monte:<aba>' abre o editor com um móvel e confere cada aba do painel
-const abas = ['comodo', 'moveis', 'editar', 'planta', 'enviar'];
+// 'monte:<aba>' abre o editor e confere cada aba do painel; as seções abrem um móvel ('peca' escolhe uma porta)
+const secoes = ['medidas', 'frentes', 'peca', 'posicao', 'cores'];
+const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes];
 const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', '404.html', ...abas.map((a) => `monte:${a}`)];
 const telas = [{ width: 320, height: 640, celular: true }, { width: 390, height: 844, celular: true }, { width: 1280, height: 800 }];
 const falhas = [];
@@ -25,18 +26,24 @@ for (const t of telas) {
       // o projeto fica salvo entre as páginas do mesmo aparelho: só escolhe o modelo na primeira vez
       if (await p.isVisible('[data-modelo="lavanderia"]')) await p.click('[data-modelo="lavanderia"]');
       await p.waitForSelector('.mt-editor:not([hidden])');
-      await p.evaluate(() => { const c = window.monte.obter().projeto.comodos[0]; window.monte.atualizar((s) => ({ ...s, sel: c.moveis[0].id })); });
-      await p.click(`[data-aba="${aba}"]`);
+      if (secoes.includes(aba)) {
+        await p.evaluate(() => { const c = window.monte.obter().projeto.comodos[0]; window.monte.atualizar((s) => ({ ...s, sel: c.moveis[0].id, aba: 'editar' })); });
+        await p.click(`[data-secao="${aba === 'peca' ? 'frentes' : aba}"]`);
+        if (aba === 'peca') await p.click('.mt-convite');
+      } else {
+        await p.click(`[data-aba="${aba}"]`);
+      }
       // o resultado de uma mudança de medida tem de aparecer sem rolar o painel
-      if (aba === 'editar') {
-        const cabe = await p.evaluate(() => document.querySelector('.mt-regua').getBoundingClientRect().bottom <= document.querySelector('.mt-abas').getBoundingClientRect().top || innerHeight < 660 || innerWidth >= 1000);
+      if (aba === 'medidas' || aba === 'peca') {
+        const cabe = await p.evaluate(() => document.querySelector('.mt-regua').getBoundingClientRect().bottom <= document.querySelector('.mt-abas:not([hidden])').getBoundingClientRect().top || innerHeight < 660 || innerWidth >= 1000);
         if (!cabe) falhas.push(`${pg} em ${t.width}px: controle de medida escondido atrás das abas`);
       }
     }
     const r = await p.evaluate(async (fonte) => {
       (0, eval)(fonte);
       const vis = (e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && !e.closest('[inert]'); };
-      const pequenos = [...document.querySelectorAll('a, button')].filter((e) => vis(e) && !e.closest('p')).filter((e) => { const b = e.getBoundingClientRect(); return b.width < 44 || b.height < 44; }).map((e) => e.outerHTML.slice(0, 80));
+      // .mt-peca segue o tamanho da porta ou gaveta de verdade; os botões de parte anterior e próxima fazem o mesmo com 44 px
+      const pequenos = [...document.querySelectorAll('a, button')].filter((e) => vis(e) && !e.closest('p') && !e.matches('.mt-peca')).filter((e) => { const b = e.getBoundingClientRect(); return b.width < 44 || b.height < 44; }).map((e) => e.outerHTML.slice(0, 80));
       const a = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] });
       const csp = !!document.querySelector('meta[http-equiv="content-security-policy"]');
       return { csp, largura: document.documentElement.scrollWidth, pequenos, axe: a.violations.map((v) => `${v.id} (${v.nodes.length})`) };

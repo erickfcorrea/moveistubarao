@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { criarComodo, criarMovel, limitarMovel } from '../../public/assets/js/monte/modelo.js';
 import { encaixarNaParede } from '../../public/assets/js/monte/cena.js';
-import { lugarParaNovo, alturaDaFrente, renovarIds, lerMedida, paraCm } from '../../public/assets/js/monte/ui.js';
+import { lugarParaNovo, renovarIds, lerMedida, paraCm } from '../../public/assets/js/monte/ui.js';
 import { validarProjeto } from '../../public/assets/js/monte/validar.js';
 
 const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));
@@ -29,17 +29,6 @@ test('lugar_para_novo_usa_o_vao_livre', () => {
   c.moveis.push({ ...b1, id: 'm_x', posicao: 0.8 });
   assert.equal(lugarParaNovo(c, criarMovel('balcao', cat)).parede, 3);
   assert.equal(lugarParaNovo(c, criarMovel('ilha', cat)).parede, null);
-});
-
-test('altura_da_frente_redistribui', () => {
-  const m = criarMovel('gaveteiro', cat);
-  const n = alturaDaFrente(m, 0, 0, 0.35, cat);
-  const soma = n.colunas[0].frentes.reduce((s, f) => s + f.altura, 0);
-  assert.ok(Math.abs(soma - 1) < 1e-9);
-  assert.ok(Math.abs(n.colunas[0].frentes[0].altura * m.altura - 0.35) < 1e-9);
-  // gaveta não fica abaixo do mínimo
-  const p = alturaDaFrente(m, 0, 1, 0.02, cat);
-  assert.ok(p.colunas[0].frentes[1].altura * m.altura >= cat.frentes.gaveta.alturaMin - 1e-9);
 });
 
 test('renovar_ids_de_modelo', () => {

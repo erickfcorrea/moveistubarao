@@ -2,9 +2,13 @@
 // planta e dados do envio. Estado único com atualização imutável; cada mudança redesenha o
 // painel, sincroniza a cena 3D e salva no navegador (localStorage, com espera de 400 ms).
 import {
-  criarComodo, criarMovel, caixaPlanta, sobreposicoes, definirColunas, trocarFrente, moverFrente,
-  definirAbertura, limitarMovel, serializar,
+  criarComodo, criarMovel, caixaPlanta, sobreposicoes, definirColunas, moverFrente,
+  definirAbertura, limitarMovel, serializar, acomodarVizinhos, paredeDoObstaculo, porNaParede,
 } from './modelo.js';
+import {
+  pecasDe, enquadrarFrente, faixaDaAltura, faixaDaLargura, mudarAltura, mudarLargura, mudarTipo, pilhaDe, mudarPilha,
+  gavetaEmCima, podeGavetaEmCima, dividir, podeDividir, tirar, modelosDeFrente, mesmoArranjo,
+} from './frentes.js';
 import { plantaSVG } from './planta.js';
 import { validarProjeto } from './validar.js';
 import {
@@ -21,9 +25,13 @@ const ESPERA_SALVAR = 400;
 const MAX_DESFAZER = 40;
 const JUNTAR_MUDANCAS = 800; // ms: arrastar o controle conta como uma mudança só
 const NOMES_PAREDE = ['Fundo', 'Direita', 'Frente', 'Esquerda'];
-const NOMES_FRENTE = { porta: 'Porta', gaveta: 'Gaveta', basculante: 'Basculante', nicho: 'Nicho aberto' };
-const NOMES_ABRE = { esquerda: 'Dobradiça à esquerda', direita: 'Dobradiça à direita', cima: 'Abre para cima', baixo: 'Abre para baixo' };
-const ABRE_DE = { porta: ['esquerda', 'direita'], basculante: ['cima', 'baixo'] };
+// De frente para a parede, o canto de onde se mede fica à esquerda (fundo e direita) ou à direita.
+const CANTO = ['esquerdo', 'esquerdo', 'direito', 'direito'];
+const NOMES_FRENTE = { porta: 'Porta', gaveta: 'Gaveta', basculante: 'Basculante', nicho: 'Aberto' };
+const ABERTURAS = {
+  porta: [['esquerda', 'Dobradiça à esquerda'], ['direita', 'Dobradiça à direita']],
+  basculante: [['cima', 'Abre para cima'], ['baixo', 'Abre para baixo']],
+};
 const NOMES_OBST = { coluna: 'Coluna', janela: 'Janela', porta: 'Porta', viga: 'Viga' };
 // Desenhos simples dos módulos para o catálogo
 const TRACOS = {
@@ -38,7 +46,6 @@ const TRACOS = {
   bancada: '<path d="M4 16h40v4H4zM9 20v15M39 20v15"/>',
 };
 const icone = (tipo) => `<svg class="mt-modulo-ico" viewBox="0 0 48 40" aria-hidden="true" focusable="false">${TRACOS[tipo] ?? TRACOS.nicho}</svg>`;
-const ABAS = [['comodo', 'Cômodo'], ['moveis', 'Móveis'], ['editar', 'Editar'], ['planta', 'Planta'], ['enviar', 'Enviar']];
 
 // ---------- utilitários ----------
 const copiar = (o) => JSON.parse(JSON.stringify(o));
@@ -92,24 +99,6 @@ export function lugarParaNovo(comodo, movel) {
   return { parede: 0, posicao: 0 };
 }
 
-// Muda a altura (m) de uma frente e redistribui o resto entre as outras da coluna.
-export function alturaDaFrente(movel, c, i, metros, catalogo) {
-  const m = copiar(movel);
-  const col = m.colunas[c];
-  if (!col || col.frentes.length < 2 || !col.frentes[i]) return m;
-  const f = col.frentes[i];
-  let min = 0.05;
-  if (f.tipo === 'gaveta') min = catalogo.frentes.gaveta.alturaMin;
-  const alvo = limitar(metros, min, m.altura - 0.05 * (col.frentes.length - 1)) / m.altura;
-  const resto = 1 - f.altura;
-  const novoResto = 1 - alvo;
-  col.frentes.forEach((x, j) => {
-    if (j === i) x.altura = alvo;
-    else x.altura = resto > 1e-9 ? (x.altura * novoResto) / resto : novoResto / (col.frentes.length - 1);
-  });
-  return m;
-}
-
 // Atualiza `alvo` para ficar igual ao HTML sem recriar o que já existe: o foco, o dedo no controle
 // deslizante e a rolagem continuam onde estavam enquanto as medidas mudam.
 function igualar(de, para) {
@@ -142,9 +131,31 @@ function trocarHtml(alvo, html) {
   igualarFilhos(alvo, t.content);
 }
 
-function normalizarColuna(col) {
-  const soma = col.frentes.reduce((s, f) => s + f.altura, 0) || 1;
-  col.frentes.forEach((f) => { f.altura /= soma; });
+// Desenho de uma peça (0 0 32 24) para os botões de tipo e de abertura
+const linha = (d) => `<path d="${d}"/>`;
+const TRACO_PECA = {
+  porta: (abre) => (abre === 'direita' ? linha('M24 4L8 12l16 8M11 10v4') : linha('M8 4l16 8-16 8M21 10v4')),
+  gaveta: () => linha('M5 12h22M13 7.5h6M13 16.5h6'),
+  basculante: (abre) => (abre === 'baixo' ? linha('M7 20l9-15 9 15M14 7h4') : linha('M7 4l9 15 9-15M14 17h4')),
+  nicho: () => linha('M5 12h22'),
+};
+const desenhoPeca = (tipo, abre) => `<svg viewBox="0 0 32 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="18"${tipo === 'nicho' ? ' class="mt-vao"' : ''}/>${TRACO_PECA[tipo](abre)}</svg>`;
+
+// Miniatura da frente do móvel, na proporção de verdade, para os modelos prontos
+function miniatura(movel, catalogo) {
+  const k = Math.min(64 / movel.largura, 44 / movel.altura);
+  const n = (v) => Math.round(v * 10) / 10;
+  const W = n(movel.largura * k);
+  const H = n(movel.altura * k);
+  const partes = pecasDe(movel, catalogo).map((p) => {
+    const [x, y, w, h] = [p.x * k, H - (p.y + p.altura) * k, p.largura * k, p.altura * k].map(n);
+    let puxador = '';
+    if (p.tipo === 'gaveta') puxador = linha(`M${n(x + w * 0.35)} ${n(y + h / 2)}h${n(w * 0.3)}`);
+    if (p.tipo === 'basculante') puxador = linha(`M${n(x + w * 0.35)} ${n(y + h - 3)}h${n(w * 0.3)}`);
+    if (p.tipo === 'porta') puxador = linha(`M${n(p.abre === 'esquerda' ? x + w - 3 : x + 3)} ${n(y + h / 2 - Math.min(4, h / 4))}v${n(Math.min(8, h / 2))}`);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}"${p.tipo === 'nicho' ? ' class="mt-vao"' : ''}/>${puxador}`;
+  }).join('');
+  return `<svg viewBox="-1 -1 ${W + 2} ${H + 2}" width="${W + 2}" height="${H + 2}" aria-hidden="true" focusable="false"><rect width="${W}" height="${H}"/>${partes}</svg>`;
 }
 
 // ---------- interface ----------
@@ -155,6 +166,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   const conteudo = el('[data-conteudo]');
   const listaComodos = el('[data-comodos]');
   const abasEl = el('[data-abas]');
+  const secoesEl = el('[data-abas-movel]');
+  const pecasEl = el('[data-pecas]');
+  const palco = pecasEl.parentElement;
   const carga = el('[data-carga]');
   const erroCena = el('[data-erro-cena]');
   const avisoInicio = el('[data-aviso]');
@@ -163,6 +177,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   const btPortas = el('[data-portas]');
   const painel = el('[data-painel]');
   const alca = el('[data-alca]');
+  const btSair = el('[data-acao="sair"]');
   const btDesfazer = el('[data-acao="desfazer"]');
   const toast = el('[data-toast]');
   const avisosEl = el('[data-avisos]');
@@ -178,6 +193,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     sel: null,
     aba: 'moveis',
     secao: 'medidas', // parte aberta na edição do móvel
+    peca: null, // porta, gaveta ou vão escolhido: { c, i }
+    ajustadas: {}, // peças que a pessoa já mediu, por coluna: as outras é que cedem espaço
     medida: {}, // medida escolhida em cada grupo de medidas
     obst: 0, // obstáculo aberto
     avisos: [],
@@ -240,7 +257,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     ultima = { chave: null, em: 0 };
     const comodo = projeto.comodos.find((c) => c.id === estado.comodoId) ?? projeto.comodos[0] ?? null;
     const sel = comodo?.moveis.some((m) => m.id === estado.sel) ? estado.sel : null;
-    estado = { ...estado, projeto, comodoId: comodo?.id ?? null, sel, avisos: [], nota: null };
+    estado = { ...estado, projeto, comodoId: comodo?.id ?? null, sel, ajustadas: {}, avisos: [], nota: null };
     toast.hidden = true;
     salvar();
     renderizar();
@@ -268,8 +285,10 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       const novo = comComodo(s, (c) => {
         const i = c.moveis.findIndex((m) => m.id === id);
         if (i < 0) return c;
-        const r = limitarMovel(fn(copiar(c.moveis[i])), catalogo, c);
+        const antes = c.moveis[i];
+        const r = limitarMovel(fn(copiar(antes)), catalogo, c);
         c.moveis[i] = r.movel;
+        c.moveis = acomodarVizinhos(c, antes, r.movel);
         avisos = r.avisos;
         return c;
       });
@@ -278,18 +297,19 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   }
 
   // Medidas do cômodo mudaram: reajusta móveis e obstáculos para dentro dele.
-  function reajustarComodo(c) {
+  function reajustarComodo(c, antes) {
     const avisos = [];
     c.moveis = c.moveis.map((m) => {
       const r = limitarMovel(m, catalogo, c);
       avisos.push(...r.avisos);
       return r.movel;
     });
-    c.obstaculos = c.obstaculos.map((o) => limitarObstaculo(o, c));
+    c.obstaculos = c.obstaculos.map((o) => limitarObstaculo(o, c, paredeDoObstaculo(o, antes)));
     return avisos;
   }
 
-  function limitarObstaculo(o, c) {
+  // `parede`: porta ou janela que continua encostada quando o cômodo muda de tamanho.
+  function limitarObstaculo(o, c, parede = null) {
     const n = { ...o };
     n.largura = limitar(n.largura, 0.05, c.largura);
     n.profundidade = limitar(n.profundidade, 0.05, c.profundidade);
@@ -297,7 +317,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     n.x = arred(limitar(n.x, 0, c.largura - n.largura));
     n.y = arred(limitar(n.y, 0, c.profundidade - n.profundidade));
     n.elevacao = arred(limitar(n.elevacao, 0, c.altura - n.altura));
-    return n;
+    return Number.isInteger(parede) ? porNaParede(n, c, parede) : n;
   }
 
   function novoObstaculo(tipo, c) {
@@ -319,10 +339,13 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       erroCena.hidden = true;
       carregando = carregarCena({
         aoSelecionar: (id) => {
-          atualizar((s) => ({ ...s, sel: id, aba: id ? 'editar' : s.aba, avisos: [] }));
-          if (id) abrirFolha();
+          if (id) editar(id); else sairDaEdicao();
         },
-        aoGirar: () => marcarVista(null),
+        aoAbrir: () => rotularPortas(),
+        aoGirar: () => {
+          marcarVista(null);
+          if (focoAtual) { giradoEm = chaveEdicao(); focoAtual = 'girado'; }
+        },
         aoMover: (id, nova) => editarMovel(id, (m) => ({ ...m, ...nova })),
       }).then((c) => {
         cena = c;
@@ -351,6 +374,72 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     cena.desenhar(estado.projeto, comodo.id);
     cena.definirConflitos([...conflitosDe(comodo)]);
     cena.selecionar(estado.sel);
+    sincronizarFoco();
+    rotularPortas();
+  }
+
+  // ---------- móvel visto de frente (portas e gavetas) ----------
+  // Na parte de portas e gavetas a câmera vai para a frente do móvel e cada porta ou gaveta vira um
+  // botão em cima do 3D. `verFrente` fica falso enquanto a pessoa olha o cômodo inteiro.
+  let verFrente = true;
+  let focoAtual = ''; // '<modo> <id>', ou 'girado' depois que a pessoa mexeu na câmera
+  let giradoEm = '';
+  const chaveEdicao = () => `${estado.sel} ${estado.secao}`;
+  const movelAtual = () => comodoDe(estado)?.moveis.find((m) => m.id === estado.sel) ?? null;
+  const secaoDe = (m) => (estado.secao === 'frentes' && !m.colunas.length ? 'medidas' : estado.secao);
+  const editandoFrentes = () => {
+    const m = estado.aba === 'editar' ? movelAtual() : null;
+    return m && secaoDe(m) === 'frentes' ? m : null;
+  };
+  // Onde a câmera fica: de frente (portas e gavetas), de perto (tamanho e cores) ou no cômodo todo.
+  function sincronizarFoco() {
+    const m = estado.aba === 'editar' ? movelAtual() : null;
+    if (focoAtual === 'girado' && m && giradoEm === chaveEdicao()) return;
+    let modo = '';
+    if (m && verFrente) modo = { frentes: 'frente', medidas: 'perto', cores: 'perto' }[secaoDe(m)] ?? '';
+    const novo = modo ? `${modo} ${m.id}` : '';
+    if (novo === focoAtual) return;
+    focoAtual = novo;
+    if (modo === 'frente') cena.focar(m.id);
+    else if (modo === 'perto') cena.aproximar(m.id);
+    else cena.desfocar();
+    marcarVista(modo === 'frente' ? 'frente' : modo === 'perto' ? null : 'perspectiva');
+  }
+  function rotularPortas() {
+    const m = movelAtual();
+    btPortas.textContent = cena?.abertas(m?.id) ? 'Fechar portas' : 'Abrir portas';
+    btPortas.hidden = Boolean(m && !m.colunas.length);
+  }
+  const nomePeca = (p) => `${NOMES_FRENTE[p.tipo]}, ${paraCm(p.largura)} por ${paraCm(p.altura)} centímetros`;
+  function desenharPecas() {
+    const m = verFrente ? editandoFrentes() : null;
+    pecasEl.hidden = !m;
+    if (!m) { pecasEl.replaceChildren(); return; }
+    const e = enquadrarFrente(m, palco.clientWidth, palco.clientHeight);
+    const topo = e.y + m.altura * e.escala;
+    const px = (v) => `${Math.round(v * 10) / 10}px`;
+    trocarHtml(pecasEl, pecasDe(m, catalogo).map((p) => {
+      const w = p.largura * e.escala;
+      const h = p.altura * e.escala;
+      const ativa = estado.peca?.c === p.c && estado.peca.i === p.i;
+      const medida = w >= 62 && h >= 20 ? `${paraCm(p.largura)} × ${paraCm(p.altura)}` : h >= 20 && w >= 30 ? paraCm(p.altura) : '';
+      return `<button type="button" class="mt-peca" data-acao="peca" data-c="${p.c}" data-i="${p.i}" data-k="peca-${p.c}-${p.i}" data-pos="${px(e.x + p.x * e.escala)} ${px(topo - (p.y + p.altura) * e.escala)} ${px(w)} ${px(h)}" aria-pressed="${ativa}" aria-label="${nomePeca(p)}">${medida ? `<span>${medida}</span>` : ''}</button>`;
+    }).join(''));
+    // posição por script: a política de segurança da página não aceita style no HTML gerado
+    for (const b of pecasEl.children) [b.style.left, b.style.top, b.style.width, b.style.height] = b.dataset.pos.split(' ');
+  }
+  new ResizeObserver(desenharPecas).observe(palco);
+  pecasEl.addEventListener('click', (e) => { if (e.target === pecasEl) atualizar((s) => ({ ...s, peca: null })); });
+
+  function editar(id) {
+    verFrente = true;
+    atualizar((s) => ({ ...s, sel: id, aba: 'editar', peca: null, ajustadas: {}, avisos: [], nota: null }));
+    conteudo.scrollTop = 0;
+    abrirFolha();
+  }
+  function sairDaEdicao() {
+    atualizar((s) => ({ ...s, sel: null, aba: s.aba === 'editar' ? 'moveis' : s.aba, peca: null, avisos: [] }));
+    conteudo.scrollTop = 0;
   }
 
   // ---------- telas ----------
@@ -363,6 +452,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     btVoltar.hidden = !adicionando;
     const nome = formVazio.querySelector('[name="nome"]');
     nome.value = estado.projeto.comodos.length ? `Cômodo ${estado.projeto.comodos.length + 1}` : 'Cômodo';
+    marcarNome();
   }
   // Botão Voltar do celular: fecha a planta ampliada ou o editor, em vez de sair do site.
   const pilha = [];
@@ -373,8 +463,19 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   function fecharCamada(senao) { if (pilha.length) history.back(); else senao(); }
   addEventListener('popstate', () => { pilha.pop()?.(); });
 
+  // Editando um móvel, o Voltar do celular volta para o cômodo; só depois sai do editor.
+  let saindo = false;
+  function voltarDoEditor() {
+    if (estado.aba === 'editar' && !saindo) { sairDaEdicao(); abrirCamada(voltarDoEditor); return; }
+    saindo = false;
+    mostrarInicio(estado.projeto.comodos.length > 0);
+  }
+  function sairDoEditor() {
+    saindo = pilha.length > 0;
+    fecharCamada(() => mostrarInicio(estado.projeto.comodos.length > 0));
+  }
   function entrarNoEditor() {
-    if (telaPequena.matches && !pilha.length) abrirCamada(() => mostrarInicio(estado.projeto.comodos.length > 0));
+    if (telaPequena.matches && !pilha.length) abrirCamada(voltarDoEditor);
     mostrarEditor();
   }
   function mostrarEditor() {
@@ -395,7 +496,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       projeto: { ...s.projeto, comodos: [...s.projeto.comodos, comodo] },
       comodoId: comodo.id,
       sel: null,
-      aba: comodo.moveis.length ? 'editar' : 'moveis',
+      aba: 'moveis',
       avisos: [],
       nota: null,
     }));
@@ -463,17 +564,20 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const v = lerMedida(campoVazio(nome).value, min, max);
     return { v, min, max };
   }
+  function marcarNome() {
+    formVazio.querySelectorAll('[data-nome]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nome === campoVazio('nome').value)));
+  }
   function desenharMedidas() {
     const l = medidaVazia('largura').v;
     const p = medidaVazia('profundidade').v;
     const alvo = formVazio.querySelector('[data-croqui]');
     if (!l || !p || l <= 0 || p <= 0) { alvo.innerHTML = ''; return; }
-    const k = Math.min(150 / l, 92 / p);
+    const k = Math.min(150 / l, 70 / p);
     const w = Math.max(14, l * k);
     const h = Math.max(14, p * k);
     const x = (240 - w) / 2;
-    const y = 26 + (92 - h) / 2;
-    alvo.innerHTML = `<svg viewBox="0 0 240 134" aria-hidden="true" focusable="false">
+    const y = 26 + (70 - h) / 2;
+    alvo.innerHTML = `<svg viewBox="0 0 240 104" aria-hidden="true" focusable="false">
       <rect x="${x}" y="${y}" width="${w}" height="${h}" class="mt-croqui-piso"/>
       <text x="120" y="${y - 9}" text-anchor="middle">${paraCm(l)} cm</text>
       <text x="${x + w + 9}" y="${y + h / 2 + 5}">${paraCm(p)} cm</text></svg>`;
@@ -481,7 +585,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   formVazio.addEventListener('input', (e) => { marcarErro(e.target.name, false); desenharMedidas(); });
   formVazio.addEventListener('click', (e) => {
     const nome = e.target.closest('[data-nome]');
-    if (nome) campoVazio('nome').value = nome.dataset.nome;
+    if (nome) { campoVazio('nome').value = nome.dataset.nome; marcarNome(); }
     const mais = e.target.closest('[data-soma]');
     if (mais) {
       const { v, min, max } = medidaVazia(mais.dataset.de);
@@ -498,29 +602,28 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   // Depois que o espaço do 3D muda, enquadra de novo, a não ser que a pessoa tenha girado a câmera.
   function reenquadrar() {
     const nome = raiz.querySelector('[data-vista][aria-pressed="true"]')?.dataset.vista;
-    if (nome) setTimeout(() => cena?.vista(nome), 80);
+    setTimeout(() => {
+      if (focoAtual.startsWith('perto')) cena?.aproximar(estado.sel);
+      else if (nome && !focoAtual) cena?.vista(nome);
+    }, 80);
   }
   raiz.querySelectorAll('[data-vista]').forEach((bt) => bt.addEventListener('click', () => {
+    verFrente = bt.dataset.vista === 'frente' && Boolean(editandoFrentes());
+    if (focoAtual === 'girado') giradoEm = '';
+    if (cena) sincronizarFoco();
+    desenharPecas();
+    if (focoAtual) return;
     marcarVista(bt.dataset.vista);
     cena?.vista(bt.dataset.vista);
   }));
   btPortas.addEventListener('click', () => {
     if (!cena) return;
-    const abriu = cena.alternarPortas(estado.sel ?? undefined);
-    btPortas.textContent = abriu ? 'Fechar portas' : 'Abrir portas';
+    cena.alternarPortas(estado.sel ?? undefined);
+    rotularPortas();
   });
   el('[data-tentar]').addEventListener('click', garantirCena);
 
   // ---------- renderização do painel ----------
-  function campoNumero({ k, rotulo, valor, acao, extra = '' }) {
-    const id = `mt-${k}`;
-    const bt = (d, txt, nomeAcao) => `<button type="button" class="mt-passo" data-acao="passo" data-delta="${d}" data-k="${k}${d > 0 ? '+' : '-'}" aria-label="${nomeAcao} ${esc(rotulo.toLowerCase())}">${txt}</button>`;
-    return `<div class="mt-campo">
-      <label for="${id}">${esc(rotulo)} <span class="mt-faixa">cm</span></label>
-      <div class="mt-numero" data-medida>${bt(-0.01, '−', 'Diminuir')}<input id="${id}" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${paraCm(valor)}" data-numero ${acao} ${extra} data-k="${k}">${bt(0.01, '+', 'Aumentar')}</div>
-    </div>`;
-  }
-
   // Grupo de medidas: escolhe-se uma e ela ganha um controle grande (deslizar, + e −, ou digitar).
   // itens: [{ campo, rotulo, valor, min, max }] em metros.
   function medidor(id, alvo, itens) {
@@ -542,9 +645,15 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     </div>`;
   }
 
-  function htmlComodos() {
-    const atual = comodoDe(estado);
-    const abas = estado.projeto.comodos.map((c) => `<button type="button" class="mt-comodo" data-acao="ir-comodo" data-id="${esc(c.id)}" aria-pressed="${c === atual}" data-k="c-${esc(c.id)}">${esc(c.nome || 'Cômodo')}</button>`);
+  // Barra de cima: os cômodos ou, com um móvel em edição, o nome dele e o que se faz com ele inteiro.
+  function htmlTopo(comodo, m) {
+    if (m) {
+      const ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+      return `<h2 class="mt-topo-nome" data-k="topo-nome">${esc(nomeMovel(m))}</h2>
+        <button type="button" class="mt-topo-bt" data-acao="duplicar" data-k="duplicar" aria-label="Duplicar móvel"${comodo.moveis.length >= MAX_MOVEIS ? ' disabled' : ''}>${ico('M9 9h11v11H9zM5 15H4V4h11v1')}</button>
+        <button type="button" class="mt-topo-bt mt-perigo" data-acao="excluir" data-k="excluir" aria-label="Excluir móvel">${ico('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5')}</button>`;
+    }
+    const abas = estado.projeto.comodos.map((c) => `<button type="button" class="mt-comodo" data-acao="ir-comodo" data-id="${esc(c.id)}" aria-pressed="${c === comodo}" data-k="c-${esc(c.id)}">${esc(c.nome || 'Cômodo')}</button>`);
     if (estado.projeto.comodos.length < MAX_COMODOS) abas.push('<button type="button" class="mt-comodo mt-comodo-novo" data-acao="novo-comodo" data-k="novo-comodo">+ Cômodo</button>');
     return abas.join('');
   }
@@ -555,13 +664,41 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const nomeDe = (id) => nomes.get(id) ?? `${NOMES_OBST[comodo.obstaculos[Number(id.slice(2))]?.tipo] ?? 'Obstáculo'}`;
     for (const [a, b] of sobreposicoes(comodo)) {
       if (estado.aba === 'editar' && estado.sel && a !== estado.sel && b !== estado.sel) continue;
-      itens.push(`${nomeDe(a)} e ${nomeDe(b)} estão no mesmo lugar.`);
+      const [na, nb] = [nomeDe(a), nomeDe(b)];
+      itens.push(na === nb ? `Dois móveis iguais (${na}) estão no mesmo lugar.` : `${na} e ${nb} estão no mesmo lugar.`);
     }
     const v = validarProjeto(estado.projeto, catalogo);
     if (!v.ok) itens.push(...v.erros.slice(0, 3));
     if (!itens.length && !estado.nota) return '';
+    const unicos = [...new Set(itens)];
     const nota = estado.nota ? `<p class="mt-nota">${esc(estado.nota)}</p>` : '';
-    return `<div class="mt-avisos">${nota}${itens.length ? `<ul>${itens.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`;
+    return `<div class="mt-avisos">${nota}${itens.length ? `<ul>${unicos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</div>`;
+  }
+
+  // Escolha da parede num desenho do cômodo visto de cima.
+  function mapaDeParedes(nome, atual, attrs, { solto = false } = {}) {
+    const op = (v, t) => `<label class="mt-parede mt-parede-${v}"><input type="radio" name="${nome}" value="${v}" data-campo="parede" ${attrs} data-k="${nome}-${v}"${v === atual ? ' checked' : ''}><span>${t}</span></label>`;
+    return `<fieldset class="mt-mapa"><legend>Em qual parede? <span>(cômodo visto de cima)</span></legend>
+      <div class="mt-mapa-grade">${NOMES_PAREDE.map((t, i) => op(String(i), t)).join('')}${solto ? op('livre', 'Solto') : ''}</div></fieldset>`;
+  }
+
+  function medidasObstaculo(o, c) {
+    const parede = paredeDoObstaculo(o, c);
+    const altura = { campo: 'altura', rotulo: 'Altura', valor: o.altura, min: 0.05, max: c.altura };
+    const chao = { campo: 'elevacao', rotulo: 'Do chão', valor: o.elevacao, min: 0, max: c.altura - o.altura };
+    if (parede === null) {
+      return [
+        { campo: 'largura', rotulo: 'Largura', valor: o.largura, min: 0.05, max: c.largura }, altura,
+        { campo: 'profundidade', rotulo: 'Profund.', valor: o.profundidade, min: 0.05, max: c.profundidade },
+        { campo: 'x', rotulo: 'Da esquerda', valor: o.x, min: 0, max: c.largura - o.largura },
+        { campo: 'y', rotulo: 'Do fundo', valor: o.y, min: 0, max: c.profundidade - o.profundidade }, chao,
+      ];
+    }
+    const [vao, pos, comp] = parede % 2 === 0 ? ['largura', 'x', c.largura] : ['profundidade', 'y', c.profundidade];
+    return [
+      { campo: vao, rotulo: 'Largura', valor: o[vao], min: 0.05, max: comp }, altura,
+      { campo: pos, rotulo: `Canto ${CANTO[parede].slice(0, 3)}.`, valor: o[pos], min: 0, max: comp - o[vao] }, chao,
+    ];
   }
 
   function abaComodo(c) {
@@ -569,17 +706,11 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const obst = c.obstaculos.map((o, i) => {
       const a = `data-alvo="obst" data-i="${i}"`;
       const aberto = i === estado.obst;
-      const resumo = `<button type="button" class="mt-item" data-acao="abrir-obst" data-i="${i}" data-k="o${i}-abrir" aria-expanded="${aberto}"><span>${NOMES_OBST[o.tipo]}</span><span class="mt-item-med">${paraCm(o.largura)} × ${paraCm(o.altura)} cm</span></button>`;
+      const resumo = `<button type="button" class="mt-item" data-acao="abrir-obst" data-i="${i}" data-k="o${i}-abrir" aria-expanded="${aberto}"><span>${NOMES_OBST[o.tipo]}</span><span class="mt-item-med">${paraCm(paredeDoObstaculo(o, c) % 2 ? o.profundidade : o.largura)} × ${paraCm(o.altura)} cm</span></button>`;
       if (!aberto) return `<li data-k="o${i}">${resumo}</li>`;
       return `<li class="mt-obst" data-k="o${i}">${resumo}
-        ${medidor(`o${i}`, a, [
-          { campo: 'largura', rotulo: 'Largura', valor: o.largura, min: 0.05, max: c.largura },
-          { campo: 'altura', rotulo: 'Altura', valor: o.altura, min: 0.05, max: c.altura },
-          { campo: 'profundidade', rotulo: 'Profund.', valor: o.profundidade, min: 0.05, max: c.profundidade },
-          { campo: 'x', rotulo: 'Da esquerda', valor: o.x, min: 0, max: c.largura - o.largura },
-          { campo: 'y', rotulo: 'Do fundo', valor: o.y, min: 0, max: c.profundidade - o.profundidade },
-          { campo: 'elevacao', rotulo: 'Do chão', valor: o.elevacao, min: 0, max: c.altura - o.altura },
-        ])}
+        ${o.tipo === 'janela' || o.tipo === 'porta' ? mapaDeParedes(`mt-o${i}-parede`, String(paredeDoObstaculo(o, c)), a) : ''}
+        ${medidor(`o${i}`, a, medidasObstaculo(o, c))}
         <button type="button" class="mt-bt-texto mt-perigo" data-acao="remover-obst" data-i="${i}" data-k="o${i}-rm">Remover ${NOMES_OBST[o.tipo].toLowerCase()}</button>
       </li>`;
     }).join('');
@@ -606,61 +737,74 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         <span class="mt-modulo-nome">${esc(d.nome)}</span>
         <span class="mt-modulo-med">${paraCm(d.largura[0])} × ${paraCm(d.altura[0])} cm</span>
       </button>`).join('');
-    const lista = c.moveis.map((m) => `<li><button type="button" class="mt-item${m.id === estado.sel ? ' ativo' : ''}" data-acao="selecionar" data-id="${esc(m.id)}" data-k="sel-${esc(m.id)}">
-        <span>${esc(nomeMovel(m))}</span><span class="mt-item-med">${paraCm(m.largura)} × ${paraCm(m.altura)} × ${paraCm(m.profundidade)} cm</span></button></li>`).join('');
-    return `<h2 class="mt-titulo">Adicionar móvel</h2>
-      <div class="mt-catalogo">${cards}</div>
-      <h3 class="mt-sub">Neste cômodo</h3>
-      ${lista ? `<ul class="mt-lista mt-itens">${lista}</ul>` : '<p class="mt-dica">Nenhum móvel ainda. Toque num módulo acima para colocar no cômodo.</p>'}`;
+    const lista = c.moveis.map((m) => `<li><button type="button" class="mt-meu" data-acao="selecionar" data-id="${esc(m.id)}" data-k="sel-${esc(m.id)}">
+        ${m.colunas.length ? miniatura(m, catalogo) : icone(m.tipo)}<span>${esc(nomeMovel(m))}</span><span class="mt-modulo-med">${paraCm(m.largura)} × ${paraCm(m.altura)} cm</span></button></li>`).join('');
+    return `${lista ? `<h2 class="mt-titulo">Neste cômodo</h2><p class="mt-dica">Toque num móvel, aqui ou no 3D, para mudar.</p><ul class="mt-meus">${lista}</ul>` : ''}
+      <h2 class="mt-titulo">Adicionar móvel</h2>
+      <div class="mt-catalogo">${cards}</div>`;
   }
 
+  // Portas e gavetas. Sem peça escolhida: modelos prontos para o móvel todo. Com uma peça: só ela.
   function htmlFrentes(m) {
-    if (!m.colunas.length) return '';
-    const a = 'data-alvo="movel"';
-    const colunas = m.colunas.map((col, ci) => {
-      const n = col.frentes.length;
-      const itens = col.frentes.map((f, fi) => ({ f, fi })).reverse().map(({ f, fi }) => {
-        const k = `f${ci}-${fi}`;
-        const ix = `data-c="${ci}" data-i="${fi}"`;
-        const abre = ABRE_DE[f.tipo]
-          ? `<label class="mt-sr" for="mt-${k}-abre">Abertura</label><select id="mt-${k}-abre" data-campo="frente-abre" ${a} ${ix} data-k="${k}-abre">${ABRE_DE[f.tipo].map((v) => `<option value="${v}"${v === f.abre ? ' selected' : ''}>${NOMES_ABRE[v]}</option>`).join('')}</select>`
-          : '';
-        return `<li class="mt-frente">
-          <div class="mt-linha">
-            <label class="mt-sr" for="mt-${k}-tipo">Tipo da frente</label>
-            <select id="mt-${k}-tipo" data-campo="frente-tipo" ${a} ${ix} data-k="${k}-tipo">${Object.entries(NOMES_FRENTE).map(([v, t]) => `<option value="${v}"${v === f.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select>
-            ${abre}
-          </div>
-          <div class="mt-linha">
-            ${n > 1 ? campoNumero({ k: `${k}-alt`, rotulo: 'Altura', valor: f.altura * m.altura, acao: `data-campo="frente-altura" ${a}`, extra: ix }) : `<p class="mt-dica">Altura ${paraCm(m.altura)} cm</p>`}
-            <div class="mt-ordem">
-              <button type="button" class="mt-ico" data-acao="frente-mover" data-delta="1" ${ix} data-k="${k}-up" aria-label="Subir ${esc(NOMES_FRENTE[f.tipo].toLowerCase())}"${fi === n - 1 ? ' disabled' : ''}>↑</button>
-              <button type="button" class="mt-ico" data-acao="frente-mover" data-delta="-1" ${ix} data-k="${k}-down" aria-label="Descer ${esc(NOMES_FRENTE[f.tipo].toLowerCase())}"${fi === 0 ? ' disabled' : ''}>↓</button>
-              <button type="button" class="mt-ico" data-acao="frente-remover" ${ix} data-k="${k}-rm" aria-label="Remover ${esc(NOMES_FRENTE[f.tipo].toLowerCase())}"${n < 2 ? ' disabled' : ''}>×</button>
-            </div>
-          </div>
-        </li>`;
-      }).join('');
-      const titulo = m.colunas.length > 1 ? `<h4 class="mt-col-titulo">Coluna ${ci + 1} <span>${paraCm(col.largura * m.largura)} cm</span></h4>` : '';
-      return `<div class="mt-coluna">${titulo}<ul class="mt-lista">${itens}</ul>
-        <button type="button" class="mt-bt-texto" data-acao="frente-add" data-c="${ci}" data-k="f${ci}-add"${n >= 20 ? ' disabled' : ''}>+ Adicionar divisão</button></div>`;
-    }).join('');
-    return `<div class="mt-contador">
-        <span id="mt-ncol-rot">Colunas</span>
-        <button type="button" class="mt-passo" data-acao="colunas" data-delta="-1" data-k="col-" aria-label="Menos uma coluna"${m.colunas.length < 2 ? ' disabled' : ''}>−</button>
-        <output aria-labelledby="mt-ncol-rot" data-k="ncol">${m.colunas.length}</output>
-        <button type="button" class="mt-passo" data-acao="colunas" data-delta="1" data-k="col+" aria-label="Mais uma coluna">+</button>
-      </div>
-      <p class="mt-dica">De cima para baixo, como no móvel.</p>
-      ${colunas}`;
+    const pecas = pecasDe(m, catalogo);
+    const n = pecas.findIndex((p) => p.c === estado.peca?.c && p.i === estado.peca.i);
+    return n < 0 ? htmlArranjos(m, pecas) : htmlPeca(m, pecas, n);
+  }
+
+  function contador({ rotulo, valor, acao, min, max, k, nome }) {
+    const bt = (d, sinal, nomeAcao, parado) => `<button type="button" class="mt-passo" data-acao="${acao}" data-delta="${d}" data-k="${k}${d}" aria-label="${nomeAcao} ${nome}"${parado ? ' disabled' : ''}>${sinal}</button>`;
+    return `<div class="mt-contador" data-k="${k}"><span>${rotulo}</span>${bt(-1, '−', 'Menos', valor <= min)}<output data-k="${k}n">${valor}</output>${bt(1, '+', 'Mais', valor >= max)}</div>`;
+  }
+
+  function htmlArranjos(m, pecas) {
+    const cartoes = modelosDeFrente(m, catalogo).map((mod) => `<button type="button" class="mt-arranjo" data-acao="arranjo" data-arranjo="${mod.id}" data-k="arranjo-${mod.id}" aria-pressed="${mesmoArranjo(m.colunas, mod.colunas)}">${miniatura({ ...m, colunas: mod.colunas }, catalogo)}<span>${mod.nome}</span></button>`).join('');
+    const cols = m.colunas.length;
+    return `<div data-k="arranjos">
+      <button type="button" class="mt-convite" data-acao="peca" data-c="${pecas[0].c}" data-i="${pecas[0].i}" data-k="primeira-peca">Toque numa porta ou gaveta do desenho para mudar só ela</button>
+      <h3 class="mt-sub">Modelos prontos</h3>
+      <div class="mt-arranjos">${cartoes}</div>
+      ${contador({ rotulo: 'Colunas lado a lado', valor: cols, acao: 'colunas', min: definirColunas(m, cols - 1, catalogo).colunas.length === cols ? cols : 1, max: definirColunas(m, cols + 1, catalogo).colunas.length === cols || m.largura / (cols + 1) < 0.15 ? cols : 30, k: 'cols', nome: 'uma coluna' })}</div>`;
+  }
+
+  function htmlPeca(m, pecas, n) {
+    const p = pecas[n];
+    const a = `data-alvo="movel" data-c="${p.c}" data-i="${p.i}"`;
+    const ix = `data-c="${p.c}" data-i="${p.i}"`;
+    const col = m.colunas[p.c];
+    const ir = (d, nome, ponta) => {
+      const q = pecas[(n + d + pecas.length) % pecas.length];
+      return `<button type="button" class="mt-topo-bt" data-acao="peca" data-c="${q.c}" data-i="${q.i}" data-k="peca-ir${d}" aria-label="${nome}"${pecas.length < 2 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${ponta}"/></svg></button>`;
+    };
+    const tipos = Object.entries(NOMES_FRENTE).map(([t, nome]) => `<button type="button" class="mt-tipo" data-acao="peca-tipo" data-tipo="${t}" ${ix} data-k="tipo-${t}" aria-pressed="${t === p.tipo}">${desenhoPeca(t, 'esquerda')}<span>${nome}</span></button>`).join('');
+    const medidas = [
+      { campo: 'peca-altura', rotulo: 'Altura', valor: p.altura, ...faixaDaAltura(m, p.c, p.i, catalogo) },
+      { campo: 'peca-largura', rotulo: 'Largura', valor: p.largura, ...faixaDaLargura(m, p.c, catalogo) },
+    ].filter((x) => x.max - x.min > 0.004);
+    const fixas = medidas.length ? '' : '<p class="mt-dica" data-k="peca-inteira">Esta parte ocupa o móvel inteiro. O tamanho dela muda junto com o do móvel, em Tamanho.</p>';
+    const aberturas = ABERTURAS[p.tipo]
+      ? `<div class="mt-aberturas" role="group" aria-label="Como abre" data-k="aberturas">${ABERTURAS[p.tipo].map(([v, t]) => `<button type="button" class="mt-tipo mt-tipo-largo" data-acao="peca-abre" data-abre="${v}" ${ix} data-k="abre-${v}" aria-pressed="${v === p.abre}">${desenhoPeca(p.tipo, v)}<span>${t}</span></button>`).join('')}</div>` : '';
+    const pilha = p.tipo === 'gaveta' || p.tipo === 'nicho' ? pilhaDe(m, p.c, p.i, catalogo) : null;
+    const quantas = pilha && pilha.max > pilha.min
+      ? contador({ rotulo: p.tipo === 'gaveta' ? 'Gavetas empilhadas' : 'Vãos empilhados', valor: pilha.n, acao: 'peca-pilha', min: pilha.min, max: pilha.max, k: 'pilha', nome: p.tipo === 'gaveta' ? 'uma gaveta' : 'um vão' }) : '';
+    const mais = [
+      podeGavetaEmCima(m, p.c, p.i, catalogo) && ['gaveta', 'Pôr gaveta em cima'],
+      !pilha && podeDividir(m, p.c, p.i, catalogo) && ['dividir', 'Dividir em duas'],
+      p.i < col.frentes.length - 1 && ['subir', 'Mover para cima'],
+      p.i > 0 && ['descer', 'Mover para baixo'],
+      col.frentes.length > 1 && ['tirar', `Tirar ${p.tipo === 'nicho' ? 'este vão' : `est${p.tipo === 'basculante' ? 'e basculante' : `a ${NOMES_FRENTE[p.tipo].toLowerCase()}`}`}`],
+    ].filter(Boolean).map(([op, t]) => `<button type="button" class="mt-bt-texto${op === 'tirar' ? ' mt-perigo' : ''}" data-acao="peca-op" data-op="${op}" ${ix} data-k="op-${op}">${t}</button>`).join('');
+    return `<div class="mt-editar-peca" data-k="editar-peca">
+      <div class="mt-peca-nav">${ir(-1, 'Parte anterior', 'M15 5l-7 7 7 7')}<p aria-live="polite"><strong>${NOMES_FRENTE[p.tipo]}</strong> <span>${n + 1} de ${pecas.length}</span></p>${ir(1, 'Próxima parte', 'M9 5l7 7-7 7')}
+        <button type="button" class="mt-bt-texto" data-acao="peca-fechar" data-k="peca-fechar">Modelos</button></div>
+      <div class="mt-tipos" role="group" aria-label="O que vai aqui">${tipos}</div>
+      <div data-k="peca-medidas">${medidas.length ? medidor('peca', a, medidas) : fixas}</div>
+      <div data-k="peca-quantas">${quantas}</div>
+      ${aberturas}
+      ${mais ? `<div class="mt-chips" data-k="peca-mais">${mais}</div>` : ''}</div>`;
   }
 
   function abaEditar(c) {
-    const m = c.moveis.find((x) => x.id === estado.sel);
-    if (!m) {
-      return `<h2 class="mt-titulo">Editar móvel</h2><p class="mt-dica">Toque num móvel no 3D ou escolha um na aba Móveis.</p>
-        ${c.moveis.length ? '' : '<button type="button" class="btn btn-primary" data-acao="aba" data-aba="moveis" data-k="ir-moveis">Adicionar um móvel</button>'}`;
-    }
+    const m = movelAtual();
     const d = catalogo.modulos[m.tipo];
     const a = 'data-alvo="movel"';
     const livre = m.parede === null;
@@ -671,14 +815,15 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const ladoX = girado ? m.profundidade : m.largura;
     const ladoZ = girado ? m.largura : m.profundidade;
     const parede = m.parede % 2 === 0 ? c.largura : c.profundidade;
+    const folga = Math.max(0, parede - m.largura);
+    const lados = CANTO[m.parede] === 'esquerdo' ? [['Canto esquerdo', 0], ['No meio', folga / 2], ['Canto direito', folga]] : [['Canto esquerdo', folga], ['No meio', folga / 2], ['Canto direito', 0]];
     const posicao = livre
       ? medidor('livre', a, [
         { campo: 'x', rotulo: 'Da esquerda', valor: m.x, min: 0, max: Math.max(0, c.largura - ladoX) },
         { campo: 'z', rotulo: 'Do fundo', valor: m.z, min: 0, max: Math.max(0, c.profundidade - ladoZ) },
       ])
-      : `<p class="mt-rotulo">Distância do canto da parede</p>${medidor('canto', a, [{ campo: 'posicao', rotulo: 'Distância do canto', valor: m.posicao, min: 0, max: Math.max(0, parede - m.largura) }])}`;
-    const paredes = [...NOMES_PAREDE.map((t, i) => [String(i), t]), ['livre', 'Solto']]
-      .map(([v, t]) => `<label class="x3d-chip"><input type="radio" name="mt-parede" value="${v}" data-campo="parede" ${a} data-k="parede-${v}"${(livre ? 'livre' : String(m.parede)) === v ? ' checked' : ''}><span>${t}</span></label>`).join('');
+      : `<div class="mt-aberturas mt-lados" role="group" aria-label="Lugar na parede">${lados.map(([t, v]) => `<button type="button" class="mt-tipo" data-acao="encostar" data-pos="${arred(v)}" data-k="lado-${t.slice(-4)}" aria-pressed="${Math.abs(m.posicao - v) < 0.002}">${t}</button>`).join('')}</div>
+        <p class="mt-rotulo">Distância do canto ${CANTO[m.parede]}</p>${medidor('canto', a, [{ campo: 'posicao', rotulo: 'Distância do canto', valor: m.posicao, min: 0, max: folga }])}`;
     const amostras = mdfs.map((x) => {
       const fundo = x.tipo === 'madeirado' && x.veio
         ? `repeating-linear-gradient(90deg,${x.base} 0 5px,${x.veio} 5px 6px,${x.base} 6px 11px)` : x.base;
@@ -686,25 +831,21 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     }).join('');
     const mdfAtual = mdfs.find((x) => x.id === m.mdf);
     const chips = puxadores.map((p) => `<label class="x3d-chip"><input type="radio" name="mt-pux" value="${esc(p.id)}" data-campo="puxador" ${a} data-k="pux-${esc(p.id)}"${p.id === m.puxador ? ' checked' : ''}><span>${esc(p.nome)}</span></label>`).join('');
-    const secoes = [['medidas', 'Medidas'], ['posicao', 'Posição'], ...(m.colunas.length ? [['frentes', 'Portas']] : []), ['cores', 'Cores']];
-    const secao = secoes.some(([id]) => id === estado.secao) ? estado.secao : 'medidas';
+    const secao = secaoDe(m);
     const corpo = {
-      medidas: () => medidor('movel', a, medidas),
-      posicao: () => `<fieldset class="x3d-grupo mt-paredes"><legend>Parede</legend><div class="x3d-chips">${paredes}</div></fieldset>
+      medidas: () => `${medidor('movel', a, medidas)}
+        ${m.colunas.length ? `<label class="x3d-tg"><input type="checkbox" data-campo="tampo" ${a} data-k="tampo"${m.tampo ? ' checked' : ''}> Tampo de bancada por cima</label>` : ''}`,
+      posicao: () => `${mapaDeParedes('mt-parede', livre ? 'livre' : String(m.parede), a, { solto: true })}
         ${posicao}
         ${livre ? `<button type="button" class="mt-bt-texto" data-acao="girar" data-k="girar">Girar 90° (${m.rotacao}°)</button>` : ''}
         <p class="mt-dica">Ou arraste o móvel no 3D para deslizar ${livre ? 'pelo chão' : 'ao longo da parede'}.</p>`,
       frentes: () => htmlFrentes(m),
       cores: () => `<fieldset class="x3d-grupo"><legend>Cor do MDF</legend><div class="x3d-mdf">${amostras}</div>
         <p class="x3d-mdf-nome">${mdfAtual ? esc(mdfAtual.nome + (mdfAtual.marca ? ` · ${mdfAtual.marca}` : '')) : ''}</p></fieldset>
-        ${m.colunas.length ? `<fieldset class="x3d-grupo"><legend>Puxador</legend><div class="x3d-chips">${chips}</div></fieldset>
-        <label class="x3d-tg"><input type="checkbox" data-campo="tampo" ${a} data-k="tampo"${m.tampo ? ' checked' : ''}> Tampo de bancada por cima</label>` : ''}`,
+        ${m.colunas.length ? `<fieldset class="x3d-grupo"><legend>Puxador</legend><div class="x3d-chips">${chips}</div></fieldset>` : ''}
+        ${c.moveis.length > 1 ? '<button type="button" class="mt-bt-texto mt-largo" data-acao="cor-em-todos" data-k="cor-em-todos">Usar em todos os móveis do cômodo</button>' : ''}`,
     }[secao]();
-    return `<div class="mt-cab"><h2 class="mt-titulo">${esc(d.nome)}</h2>
-        <button type="button" class="mt-bt-texto" data-acao="duplicar" data-k="duplicar"${c.moveis.length >= MAX_MOVEIS ? ' disabled' : ''}>Duplicar</button>
-        <button type="button" class="mt-bt-texto mt-perigo" data-acao="excluir" data-k="excluir">Excluir</button></div>
-      <div class="mt-secoes" role="group" aria-label="O que editar">${secoes.map(([id, t]) => `<button type="button" data-acao="secao" data-secao="${id}" data-k="secao-${id}" aria-pressed="${id === secao}">${t}</button>`).join('')}</div>
-      <div class="mt-secao" data-k="corpo-${secao}">${corpo}</div>`;
+    return `<div class="mt-secao" data-k="corpo-${secao}">${corpo}</div>`;
   }
 
   function abaPlanta(c) {
@@ -761,11 +902,13 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   function abaEnviar() {
     const p = estado.projeto;
     const a = 'data-alvo="projeto"';
+    const nc = p.comodos.length;
+    const nm = p.comodos.reduce((t, c) => t + c.moveis.length, 0);
     return `<h2 class="mt-titulo">Enviar para a marcenaria</h2>
-      <p class="mt-dica">Tudo é opcional. O telefone não é preciso: ele já chega pelo WhatsApp.</p>
-      <div class="mt-campo"><label for="mt-p-nome">Seu nome</label><input id="mt-p-nome" type="text" maxlength="60" autocomplete="name" value="${esc(p.nome)}" data-campo="nome" ${a} data-k="p-nome"></div>
-      <div class="mt-campo"><label for="mt-p-cidade">Cidade</label><input id="mt-p-cidade" type="text" maxlength="60" autocomplete="address-level2" value="${esc(p.cidade)}" data-campo="cidade" ${a} data-k="p-cidade"></div>
-      <div class="mt-campo"><label for="mt-p-obs">Observações</label><textarea id="mt-p-obs" rows="4" maxlength="2000" data-campo="observacoes" ${a} data-k="p-obs">${esc(p.observacoes)}</textarea></div>
+      <p class="mt-dica">Seu projeto tem ${nc} ${nc === 1 ? 'cômodo' : 'cômodos'} e ${nm} ${nm === 1 ? 'móvel' : 'móveis'}. Os campos abaixo são opcionais.</p>
+      <div class="mt-dupla"><div class="mt-campo"><label for="mt-p-nome">Seu nome</label><input id="mt-p-nome" type="text" maxlength="60" autocomplete="name" value="${esc(p.nome)}" data-campo="nome" ${a} data-k="p-nome"></div>
+      <div class="mt-campo"><label for="mt-p-cidade">Cidade</label><input id="mt-p-cidade" type="text" maxlength="60" autocomplete="address-level2" value="${esc(p.cidade)}" data-campo="cidade" ${a} data-k="p-cidade"></div></div>
+      <div class="mt-campo"><label for="mt-p-obs">Observações</label><textarea id="mt-p-obs" rows="2" maxlength="2000" data-campo="observacoes" ${a} data-k="p-obs">${esc(p.observacoes)}</textarea></div>
       <div class="mt-isca" aria-hidden="true"><label for="mt-p-site">Deixe em branco</label><input id="mt-p-site" name="site" type="text" tabindex="-1" autocomplete="off" data-isca></div>
       <div class="mt-envio" data-envio>${htmlEnvio()}</div>`;
   }
@@ -867,21 +1010,34 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (editor.hidden) return;
     const comodo = comodoDe(estado);
     if (!comodo) { mostrarInicio(false); return; }
+    if (estado.aba === 'editar' && !movelAtual()) estado = { ...estado, aba: 'moveis', sel: null };
+    const m = estado.aba === 'editar' ? movelAtual() : null;
+    if (!m?.colunas[estado.peca?.c]?.frentes[estado.peca?.i]) estado = { ...estado, peca: null };
     const foco = document.activeElement && raiz.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     const rolagem = conteudo.scrollTop;
-    trocarHtml(listaComodos, htmlComodos());
+    trocarHtml(listaComodos, htmlTopo(comodo, m));
+    editor.classList.toggle('mt-editando', Boolean(m));
+    btSair.setAttribute('aria-label', m ? 'Voltar ao cômodo' : 'Sair do editor');
+    abasEl.hidden = Boolean(m);
+    secoesEl.hidden = !m;
     btDesfazer.disabled = !historico.length;
-    abasEl.querySelectorAll('[data-aba]').forEach((b) => {
-      const ativo = b.dataset.aba === estado.aba;
+    const marcar = (lista, attr, atual) => lista.querySelectorAll('[role="tab"]').forEach((b) => {
+      const ativo = b.dataset[attr] === atual;
       b.setAttribute('aria-selected', String(ativo));
       b.tabIndex = ativo ? 0 : -1;
     });
+    marcar(abasEl, 'aba', estado.aba);
+    if (m) {
+      marcar(secoesEl, 'secao', secaoDe(m));
+      secoesEl.querySelector('[data-secao="frentes"]').hidden = !m.colunas.length;
+    }
     const corpo = { comodo: abaComodo, moveis: abaMoveis, editar: abaEditar, planta: abaPlanta, enviar: abaEnviar }[estado.aba](comodo);
-    conteudo.setAttribute('aria-labelledby', `mt-aba-${estado.aba}`);
+    conteudo.setAttribute('aria-labelledby', m ? `mt-secao-${secaoDe(m)}` : `mt-aba-${estado.aba}`);
     trocarHtml(conteudo, `<div data-k="aba-${estado.aba}">${corpo}</div>`);
     // sobre o 3D, para o painel não pular (e o toque não errar o botão) quando um aviso aparece
     trocarHtml(avisosEl, htmlAvisos(comodo));
     conteudo.scrollTop = rolagem;
+    desenharPecas();
     if (foco) conteudo.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true })
       ?? listaComodos.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
     raiz.dispatchEvent(new CustomEvent('monte:render', { detail: { aba: estado.aba } }));
@@ -889,22 +1045,34 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   }
 
   // ---------- ações ----------
-  function irAba(aba, focar) {
-    atualizar((s) => ({ ...s, aba, avisos: [] }));
+  function irAba(aba) {
+    atualizar((s) => ({ ...s, aba, sel: null, peca: null, avisos: [] }));
     conteudo.scrollTop = 0;
     abrirFolha();
-    if (focar) abasEl.querySelector(`[data-aba="${aba}"]`)?.focus();
   }
   abasEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-aba]');
     if (b) irAba(b.dataset.aba);
   });
-  abasEl.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const i = ABAS.findIndex(([id]) => id === estado.aba);
-    const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + ABAS.length) % ABAS.length;
-    irAba(ABAS[j][0], true);
+  function irSecao(secao) {
+    verFrente = true;
+    atualizar((s) => ({ ...s, secao, peca: null, avisos: [] }));
+    conteudo.scrollTop = 0;
+    abrirFolha();
+  }
+  secoesEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-secao]');
+    if (b) irSecao(b.dataset.secao);
   });
+  // setas do teclado passam de uma aba para a outra
+  [abasEl, secoesEl].forEach((lista) => lista.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const abas = [...lista.querySelectorAll('[role="tab"]:not([hidden])')];
+    const i = abas.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const b = abas[(i + (e.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length];
+    if (lista === abasEl) irAba(b.dataset.aba); else irSecao(b.dataset.secao);
+    b.focus();
+  }));
 
   function adicionarMovel(tipo) {
     const comodo = comodoDe(estado);
@@ -912,8 +1080,27 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const base = criarMovel(tipo, catalogo);
     const lugar = lugarParaNovo(comodo, base);
     const r = limitarMovel(criarMovel(tipo, catalogo, lugar), catalogo, comodo);
-    atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis.push(r.movel); return c; }), sel: r.movel.id, aba: 'editar', secao: 'medidas', avisos: r.avisos, nota: null }));
+    atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis.push(r.movel); return c; }), sel: r.movel.id, aba: 'editar', secao: 'medidas', peca: null, ajustadas: {}, avisos: r.avisos, nota: null }));
     conteudo.scrollTop = 0;
+  }
+
+  // Mudança na divisão do móvel: as medidas já acertadas deixam de valer e a escolha acompanha a peça.
+  function mudarFrentes(fn, pecaNova = () => null) {
+    editarMovel(estado.sel, fn);
+    atualizar((s) => ({ ...s, peca: pecaNova(movelAtual()), ajustadas: {} }));
+  }
+  function escolherPeca(peca) {
+    verFrente = true;
+    const abriu = Boolean(peca) !== Boolean(estado.peca);
+    atualizar((s) => ({ ...s, peca, avisos: [] }));
+    if (abriu) conteudo.scrollTop = 0;
+    if (peca) abrirFolha();
+  }
+  // Peças (da coluna) ou colunas (do móvel) que a pessoa já acertou, para as outras cederem primeiro.
+  function lembrarAjuste(grupo, i) {
+    const antes = estado.ajustadas[grupo] ?? [];
+    if (!antes.includes(i)) estado = { ...estado, ajustadas: { ...estado.ajustadas, [grupo]: [...antes, i] } };
+    return antes;
   }
 
   function acao(bt) {
@@ -923,33 +1110,47 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     switch (d.acao) {
       case 'aba': irAba(d.aba); break;
       case 'ampliar-planta': ampliarPlanta(); break;
-      case 'ir-comodo': atualizar((s) => ({ ...s, comodoId: d.id, sel: null, avisos: [] })); break;
-      case 'novo-comodo': case 'sair': fecharCamada(() => mostrarInicio(true)); break;
+      case 'ir-comodo': atualizar((s) => ({ ...s, comodoId: d.id, sel: null, peca: null, avisos: [] })); break;
+      case 'sair': if (estado.aba === 'editar') sairDaEdicao(); else sairDoEditor(); break;
+      case 'novo-comodo': sairDoEditor(); break;
       case 'enviar': acaoEnviar(); break;
       case 'baixar-pdf': acaoBaixar('pdf'); break;
       case 'tirar-foto': acaoBaixar('foto'); break;
       case 'add-movel': adicionarMovel(d.tipo); break;
-      case 'selecionar': atualizar((s) => ({ ...s, sel: d.id, aba: 'editar', avisos: [] })); break;
+      case 'selecionar': editar(d.id); break;
       case 'passo': darPasso(bt); break;
       case 'medida': atualizar((s) => ({ ...s, medida: { ...s.medida, [d.grupo]: d.qual } })); break;
-      case 'secao': atualizar((s) => ({ ...s, secao: d.secao })); conteudo.scrollTop = 0; break;
       case 'abrir-obst': atualizar((s) => ({ ...s, obst: s.obst === fi ? -1 : fi })); break;
       case 'desfazer': desfazer(); break;
-      case 'colunas': editarMovel(estado.sel, (m) => definirColunas(m, m.colunas.length + Number(d.delta), catalogo)); break;
-      case 'frente-mover': editarMovel(estado.sel, (m) => moverFrente(m, ci, fi, Number(d.delta))); break;
-      case 'frente-remover': editarMovel(estado.sel, (m) => {
-        const col = m.colunas[ci];
-        if (col && col.frentes.length > 1) { col.frentes.splice(fi, 1); normalizarColuna(col); }
-        return m;
-      }); break;
-      case 'frente-add': editarMovel(estado.sel, (m) => {
-        const col = m.colunas[ci];
-        if (!col) return m;
-        const n = col.frentes.length;
-        col.frentes.forEach((f) => { f.altura *= n / (n + 1); });
-        col.frentes.push({ tipo: 'nicho', altura: 1 / (n + 1), abre: 'baixo' });
-        return m;
-      }); break;
+      case 'colunas': mudarFrentes((m) => definirColunas(m, m.colunas.length + Number(d.delta), catalogo)); break;
+      case 'arranjo': mudarFrentes((m) => ({ ...m, colunas: modelosDeFrente(m, catalogo).find((x) => x.id === d.arranjo)?.colunas ?? m.colunas })); break;
+      case 'peca': escolherPeca({ c: ci, i: fi }); break;
+      case 'peca-fechar': escolherPeca(null); break;
+      case 'peca-tipo': mudarFrentes((m) => mudarTipo(m, ci, fi, d.tipo, catalogo), (m) => ({ c: Math.min(ci, m.colunas.length - 1), i: fi })); break;
+      case 'peca-abre': editarMovel(estado.sel, (m) => definirAbertura(m, ci, fi, d.abre)); break;
+      case 'peca-pilha': {
+        const { c, i } = estado.peca;
+        const p = pilhaDe(movelAtual(), c, i, catalogo);
+        mudarFrentes((m) => mudarPilha(m, c, i, p.n + Number(d.delta), catalogo), () => ({ c, i: p.inicio + p.n + Number(d.delta) - 1 }));
+        break;
+      }
+      case 'peca-op': {
+        if (d.op === 'gaveta') mudarFrentes((m) => gavetaEmCima(m, ci, fi, catalogo), () => ({ c: ci, i: fi + 1 }));
+        if (d.op === 'dividir') mudarFrentes((m) => dividir(m, ci, fi, catalogo), () => ({ c: ci, i: fi + 1 }));
+        if (d.op === 'subir') mudarFrentes((m) => moverFrente(m, ci, fi, 1), () => ({ c: ci, i: fi + 1 }));
+        if (d.op === 'descer') mudarFrentes((m) => moverFrente(m, ci, fi, -1), () => ({ c: ci, i: fi - 1 }));
+        if (d.op === 'tirar') {
+          const r = tirar(movelAtual(), ci, fi, catalogo);
+          mudarFrentes((m) => ({ ...m, colunas: r.movel.colunas }), () => ({ c: ci, i: r.ficouAberto ? fi : Math.max(0, fi - 1) }));
+          if (r.ficouAberto) avisarComDesfazer('O lugar ficou aberto.');
+        }
+        break;
+      }
+      case 'encostar': editarMovel(estado.sel, (m) => ({ ...m, posicao: Number(d.pos) })); break;
+      case 'cor-em-todos':
+        atualizar((s) => comComodo(s, (c) => { const { mdf, puxador } = movelAtual(); c.moveis.forEach((m) => { m.mdf = mdf; m.puxador = puxador; }); return c; }));
+        avisarComDesfazer('Todos os móveis ficaram iguais.');
+        break;
       case 'girar': editarMovel(estado.sel, (m) => ({ ...m, rotacao: (m.rotacao + 90) % 360 })); break;
       case 'duplicar': {
         const c = comodoDe(estado);
@@ -958,15 +1159,16 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         const novo = { ...copiar(m), id: novoId('m') };
         if (novo.parede === null) { novo.x += 0.1; novo.z += 0.1; } else novo.posicao += novo.largura;
         const r = limitarMovel(novo, catalogo, c);
-        atualizar((s) => ({ ...comComodo(s, (cc) => { cc.moveis.push(r.movel); return cc; }), sel: r.movel.id, avisos: r.avisos }));
+        atualizar((s) => ({ ...comComodo(s, (cc) => { cc.moveis.push(r.movel); return cc; }), sel: r.movel.id, peca: null, ajustadas: {}, avisos: r.avisos }));
         break;
       }
       case 'excluir':
-        atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis = c.moveis.filter((m) => m.id !== s.sel); return c; }), sel: null, aba: 'moveis', avisos: [] }));
+        atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis = c.moveis.filter((m) => m.id !== s.sel); return c; }), sel: null, aba: 'moveis', peca: null, avisos: [] }));
         avisarComDesfazer('Móvel excluído.');
         break;
       case 'add-obst':
         atualizar((s) => ({ ...comComodo(s, (c) => { c.obstaculos.push(novoObstaculo(d.tipo, c)); return c; }), obst: comodoDe(s).obstaculos.length, avisos: [] }));
+        conteudo.scrollTop += (conteudo.querySelector('.mt-obst')?.getBoundingClientRect().top ?? 0) - conteudo.getBoundingClientRect().top - 8;
         break;
       case 'remover-obst':
         atualizar((s) => ({ ...comComodo(s, (c) => { c.obstaculos.splice(fi, 1); return c; }), obst: -1, avisos: [] }));
@@ -1011,9 +1213,10 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
           if (campo === 'nome') { c.nome = String(valor).slice(0, 60); return c; }
           const lim = catalogo.comodo;
           const [min, max] = campo === 'altura' ? [lim.peDireitoMin, lim.peDireitoMax] : [lim.ladoMin, lim.ladoMax];
+          const antes = { ...c };
           c[campo] = arred(limitar(n, min, max));
           if (Math.abs(c[campo] - n) > 1e-6) avisos.push(`Medida ajustada para ${paraCm(c[campo])} cm (de ${paraCm(min)} a ${paraCm(max)} cm).`);
-          avisos = avisos.concat(reajustarComodo(c));
+          avisos = avisos.concat(reajustarComodo(c, antes));
           return c;
         });
         return { ...novo, avisos };
@@ -1022,13 +1225,15 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       atualizar((s) => ({
         ...comComodo(s, (c) => {
           const o = { ...c.obstaculos[fi] };
-          if (campo === 'tipo') o.tipo = String(valor); else o[campo] = n;
-          c.obstaculos[fi] = limitarObstaculo(o, c);
+          const parede = campo === 'parede' ? Number(valor) : paredeDoObstaculo(o, c);
+          if (campo !== 'parede') o[campo] = n;
+          c.obstaculos[fi] = campo === 'parede' ? porNaParede(o, c, parede) : limitarObstaculo(o, c, parede);
           return c;
         }),
         avisos: [],
       }), chave);
     } else if (d.alvo === 'movel') {
+      const antes = campo.startsWith('peca-') ? lembrarAjuste(campo === 'peca-altura' ? `c${ci}` : 'colunas', campo === 'peca-altura' ? fi : ci) : null;
       editarMovel(estado.sel, (m) => {
         switch (campo) {
           case 'parede': {
@@ -1041,9 +1246,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
           }
           case 'mdf': case 'puxador': return { ...m, [campo]: String(valor) };
           case 'tampo': return { ...m, tampo: Boolean(valor) };
-          case 'frente-tipo': return trocarFrente(m, ci, fi, String(valor), catalogo);
-          case 'frente-abre': return definirAbertura(m, ci, fi, String(valor));
-          case 'frente-altura': return alturaDaFrente(m, ci, fi, n, catalogo);
+          case 'peca-altura': return mudarAltura(m, ci, fi, n, catalogo, antes);
+          case 'peca-largura': return mudarLargura(m, ci, n, catalogo, antes);
           default: return { ...m, [campo]: arred(n) };
         }
       }, chave);
@@ -1082,7 +1286,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (!inp) return;
     if (!inp.matches('[data-regua]')) aplicarCampo(inp);
     // cômodo com outro tamanho: a câmera volta a mostrar tudo
-    if (inp.dataset.alvo === 'comodo' && inp.dataset.campo !== 'nome') reenquadrar();
+    if ((inp.dataset.alvo === 'comodo' && inp.dataset.campo !== 'nome') || inp.dataset.alvo === 'movel') reenquadrar();
   });
   // Enter aplica sem esperar sair do campo; no celular também fecha o teclado
   conteudo.addEventListener('keydown', (e) => {

@@ -133,6 +133,36 @@ export function caixaPlanta(movel, comodo) {
   }
 }
 
+// ---------- portas e janelas do cômodo ----------
+
+// Parede em que a porta ou janela está encostada (null: solta no cômodo, como coluna e viga).
+export function paredeDoObstaculo(o, comodo) {
+  if (o.tipo !== 'janela' && o.tipo !== 'porta') return null;
+  const encosta = [o.y, comodo.largura - o.x - o.largura, comodo.profundidade - o.y - o.profundidade, o.x].map((d) => Math.abs(d) < 0.005);
+  if (encosta[o.parede]) return o.parede;
+  const i = encosta.indexOf(true);
+  return i < 0 ? null : i;
+}
+
+// Leva a porta ou janela para uma parede: a medida que corre na parede continua a mesma.
+export function porNaParede(o, comodo, parede) {
+  const antes = paredeDoObstaculo(o, comodo) ?? o.parede ?? 0;
+  const deitada = (p) => p % 2 === 0;
+  const vao = deitada(antes) ? o.largura : o.profundidade;
+  const esp = deitada(antes) ? o.profundidade : o.largura;
+  const canto = deitada(antes) ? o.x : o.y;
+  const comprimento = deitada(parede) ? comodo.largura : comodo.profundidade;
+  const largura = Math.min(vao, comprimento);
+  const pos = limitar(canto, 0, comprimento - largura);
+  const medidas = deitada(parede) ? { largura, profundidade: esp, x: pos } : { largura: esp, profundidade: largura, y: pos };
+  const n = { ...o, ...medidas, parede };
+  if (parede === 0) n.y = 0;
+  if (parede === 1) n.x = arred(comodo.largura - n.largura);
+  if (parede === 2) n.y = arred(comodo.profundidade - n.profundidade);
+  if (parede === 3) n.x = 0;
+  return n;
+}
+
 const sobrepoe = (a0, a1, b0, b1) => a0 < b1 - 1e-9 && b0 < a1 - 1e-9;
 
 export function sobreposicoes(comodo) {
@@ -362,6 +392,29 @@ export function limitarMovel(movel, catalogo, comodo) {
   const final = limitarFrentes(m, catalogo);
   if (JSON.stringify(final.colunas) !== antes) avisos.push(`${nome}: frentes reajustadas aos limites de largura e altura.`);
   return { movel: final, avisos };
+}
+
+// Um móvel mudou de largura: os que estavam encostados depois dele, na mesma parede, acompanham, e os
+// que ele alcançaria dão lugar. Se não couberem na parede, ninguém sai do lugar (o editor avisa).
+export function acomodarVizinhos(comodo, antes, depois) {
+  if (depois.parede === null || antes.parede !== depois.parede || antes.largura === depois.largura) return comodo.moveis;
+  const comprimento = depois.parede % 2 === 0 ? comodo.largura : comodo.profundidade;
+  const mexidos = [{ m: antes, fim: antes.posicao + antes.largura, novoFim: depois.posicao + depois.largura }];
+  const posicoes = new Map();
+  const fila = comodo.moveis.filter((m) => m.id !== antes.id && m.parede === antes.parede && m.posicao >= antes.posicao + antes.largura - 0.002)
+    .sort((a, b) => a.posicao - b.posicao);
+  for (const m of fila) {
+    const daFaixa = mexidos.filter((x) => m.posicao >= x.fim - 0.002
+      && sobrepoe(m.elevacao, m.elevacao + m.altura, x.m.elevacao, x.m.elevacao + x.m.altura));
+    if (!daFaixa.length) continue;
+    const novoFim = Math.max(...daFaixa.map((x) => x.novoFim));
+    if (!daFaixa.some((x) => m.posicao - x.fim < 0.002) && novoFim <= m.posicao) continue;
+    const posicao = arred(novoFim);
+    if (posicao + m.largura > comprimento + EPS) return comodo.moveis;
+    posicoes.set(m.id, posicao);
+    mexidos.push({ m, fim: m.posicao + m.largura, novoFim: posicao + m.largura });
+  }
+  return comodo.moveis.map((m) => (posicoes.has(m.id) ? { ...m, posicao: posicoes.get(m.id) } : m));
 }
 
 // ---------- serialização ----------
