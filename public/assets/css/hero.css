@@ -154,6 +154,14 @@
   .hp-dica { top: auto; bottom: 1.5rem; left: 62%; }
 }
 
+/* celular deitado: título em uma linha e botões já à vista */
+@media (max-height: 480px) and (min-width: 560px) {
+  .hp-palco { min-height: 260px; }
+  .hp-conteudo { max-width: min(540px, calc(100vw - 8rem)); bottom: 1rem; padding: .9rem 1.2rem .8rem; }
+  .hp-titulo { font-size: 1.7rem; }
+  .hp-dica { display: none; }
+}
+
 /* movimento reduzido: sem rolagem presa, desenho e foto lado a lado */
 @media (prefers-reduced-motion: reduce) {
   .hero-projeto { --p: .47; height: auto; }
