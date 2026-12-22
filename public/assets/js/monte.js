@@ -4,6 +4,7 @@ import { criarProjeto, desserializar } from './monte/modelo.js';
 import { validarProjeto } from './monte/validar.js';
 import { iniciarUI, CHAVE_SALVO } from './monte/ui.js';
 import { criarCena } from './monte/cena.js';
+import { iniciarTutorial } from './monte/tutorial.js';
 
 const ACABAMENTOS_RESERVA = {
   mdf: [{ id: 'carvalho-nordico', nome: 'Carvalho Nórdico', marca: 'Guararapes', tipo: 'madeirado', base: '#d2b994', veio: '#a88a62' }],
@@ -56,7 +57,9 @@ async function iniciar(raiz) {
     return cenaAtual;
   };
   raiz.classList.add('pronto');
-  window.monte = iniciarUI(raiz, { estado: recuperar(catalogo), catalogo, acabamentos, cena: carregarCena });
+  const estado = recuperar(catalogo);
+  window.monte = iniciarUI(raiz, { estado, catalogo, acabamentos, cena: carregarCena });
+  iniciarTutorial(raiz, { abrirSozinho: !estado.projeto.comodos.length });
 }
 
 const raiz = document.querySelector('.mt');

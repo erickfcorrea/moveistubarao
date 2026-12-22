@@ -11,12 +11,14 @@ const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 // ('busca' e 'meus' são as duas listas da aba Móveis; 'item' e 'apoio' abrem um cooktop do catálogo, que fica em cima do balcão)
 const secoes = ['medidas', 'frentes', 'peca', 'posicao', 'cores'];
 const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes, 'item', 'apoio', 'busca', 'meus'];
-const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', 'monte-seu-projeto.html#medidas', '404.html', ...abas.map((a) => `monte:${a}`)];
+const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', 'monte-seu-projeto.html#medidas', 'monte-seu-projeto.html#tutorial', '404.html', ...abas.map((a) => `monte:${a}`)];
 const telas = [{ width: 320, height: 640, celular: true }, { width: 390, height: 844, celular: true }, { width: 1280, height: 800 }];
 const falhas = [];
 const navegador = await chromium.launch();
 for (const t of telas) {
   const ctx = await navegador.newContext({ viewport: { width: t.width, height: t.height }, isMobile: !!t.celular, hasTouch: !!t.celular });
+  // o tutorial abre sozinho na primeira visita: aqui só a página '#tutorial' o mostra
+  await ctx.addInitScript(() => { try { localStorage.setItem('monte-tutorial-v1', '1'); } catch { /* sem armazenamento */ } });
   for (const pg of paginas) {
     const p = await ctx.newPage();
     const bloqueios = [];
@@ -25,8 +27,14 @@ for (const t of telas) {
     await p.goto(`${base}/${aba ? 'monte-seu-projeto.html' : pg}`, { waitUntil: 'networkidle' }).catch(() => {});
     if (pg.endsWith('#medidas') && await p.isVisible('[data-continuar]')) {
       await p.click('[data-continuar]');
+      await p.waitForTimeout(800); // a página desliza até o formulário
       const y = await p.evaluate(() => document.querySelector('.mt-vazio [type="submit"]').getBoundingClientRect().bottom - innerHeight);
       if (t.height >= 800 && y > 0) falhas.push(`${pg} em ${t.width}px: botão Começar fora da tela`);
+    }
+    if (pg.endsWith('#tutorial')) {
+      await p.click('[data-ver-tutorial]');
+      const cabe = await p.evaluate(() => { const b = document.querySelector('[data-tutorial] .btn').getBoundingClientRect(); return b.bottom <= innerHeight && document.querySelector('[data-video]').getBoundingClientRect().height > 200; });
+      if (!cabe) falhas.push(`${pg} em ${t.width}px: o tutorial não cabe na tela`);
     }
     if (aba) {
       // o projeto fica salvo entre as páginas do mesmo aparelho: só escolhe o modelo na primeira vez
