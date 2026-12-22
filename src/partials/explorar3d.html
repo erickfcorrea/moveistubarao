@@ -1,18 +1,11 @@
         <section class="x3d" id="explorar" aria-labelledby="x3d-titulo" data-whatsapp="{{WHATSAPP_NUMERO}}" data-ambientes="{{AMBIENTES_3D}}">
             <nav class="x3d-modos" aria-label="Modos do 3D">
                 <a href="explorar-3d.html" aria-current="page">Ambientes prontos</a>
-                <a href="monte-seu-projeto.html" class="x3d-modo-criar">Criar do meu jeito <span class="x3d-novo">Novo</span></a>
+                <a href="monte-seu-projeto.html" class="x3d-modo-criar">Criar do meu jeito</a>
             </nav>
-            <a class="x3d-cta-criar" href="monte-seu-projeto.html">
-                <span class="x3d-cta-texto">
-                    <strong>Monte com as medidas da sua casa</strong>
-                    <span>Desenhe o seu cômodo, coloque os móveis, escolha portas, gavetas e cores, e mande para a gente orçar.</span>
-                </span>
-                <span class="btn btn-primary">Criar do meu jeito</span>
-            </a>
             <header class="section-head x3d-head">
                 <h1 id="x3d-titulo">Entre no ambiente</h1>
-                <p>Gire, ande pelo ambiente, abra portas e gavetas e troque o acabamento. Tudo do jeito que a gente fabrica.</p>
+                <p>Ande por ele, abra portas e gavetas e troque o acabamento.</p>
             </header>
             <div class="x3d-ambientes" role="radiogroup" aria-label="Ambiente" hidden></div>
             <div class="x3d-app" data-estado="capa">
@@ -23,7 +16,7 @@
                     </picture>
                     <div class="x3d-entrar-wrap">
                         <button type="button" class="btn btn-primary x3d-entrar">Entrar na cozinha</button>
-                        <p class="x3d-aviso">Carrega um modelo 3D de alguns megabytes.</p>
+                        <p class="x3d-aviso">Carrega cerca de 1 MB.</p>
                     </div>
                     <div class="x3d-carga" role="progressbar" aria-label="Carregando a cozinha em 3D" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
                         <span class="x3d-carga-barra"></span>
@@ -48,8 +41,8 @@
                         <button type="button" data-mover="tras" aria-label="Andar para trás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18l-6-8h12z" fill="currentColor"/></svg></button>
                     </div>
                 </div>
-                <aside class="x3d-painel" aria-labelledby="x3d-op-titulo" hidden>
-                    <button type="button" class="x3d-painel-alca" aria-expanded="false" aria-controls="x3d-opcoes">
+                <aside class="x3d-painel aberto" aria-labelledby="x3d-op-titulo" hidden>
+                    <button type="button" class="x3d-painel-alca" aria-expanded="true" aria-controls="x3d-opcoes">
                         <span id="x3d-op-titulo">Opções do ambiente</span>
                     </button>
                     <div class="x3d-opcoes" id="x3d-opcoes">
@@ -74,5 +67,12 @@
                     </div>
                 </aside>
             </div>
+            <a class="x3d-cta-criar" href="monte-seu-projeto.html">
+                <span class="x3d-cta-texto">
+                    <strong>Monte com as medidas da sua casa</strong>
+                    <span>Desenhe o seu cômodo, coloque os móveis, escolha portas, gavetas e cores, e mande para a gente orçar.</span>
+                </span>
+                <span class="btn btn-primary">Criar do meu jeito</span>
+            </a>
             <noscript><p class="x3d-aviso">O passeio em 3D precisa de JavaScript ativado.</p></noscript>
         </section>

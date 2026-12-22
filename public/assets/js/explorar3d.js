@@ -109,6 +109,11 @@ function iniciarCapa(sec) {
       descartar = await montar(sec, libs, a, (p) => progresso(0.15 + p * 0.85));
       app.dataset.estado = 'pronto';
       carga.hidden = true;
+      // o ambiente aparece inteiro, com as opções junto
+      const r = sec.querySelector('.x3d-palco').getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight * .75) {
+        app.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
     } catch (e) {
       console.warn('[explorar3d]', e);
       app.dataset.estado = 'capa';
