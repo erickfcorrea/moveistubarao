@@ -97,11 +97,11 @@ export function simuladorCampos() {
 export const ORDEM_3D = ['cozinha', 'sala', 'quarto', 'banheiro', 'lavanderia', 'area_gourmet'];
 
 /** <img> responsivo com srcset 480/800/1600 e medidas reais; no banner (prioridade) usa o recorte em retrato no celular. */
-export async function fotoHtml(caminho, alt, i, classe = '', prioridade = false) {
+export async function fotoHtml(caminho, alt, i, classe = '', prioridade = false, sizes = '(max-width: 1000px) 50vw, 33vw') {
   const grande = `${IMG}/${caminho}.webp`;
   const { w, h, w800, w480 } = await tamanhos(caminho);
   const srcset = [w480 ? `${IMG}/${caminho}-480.webp ${w480}w` : null, w800 < w ? `${IMG}/${caminho}-800.webp ${w800}w` : null, `${grande} ${w}w`].filter(Boolean).join(', ');
   const carga = prioridade ? 'fetchpriority="high"' : (i < 3 ? 'loading="eager"' : 'loading="lazy"');
-  const img = `<img${classe ? ` class="${classe}"` : ''} src="${grande}" srcset="${srcset}" sizes="${prioridade ? '100vw' : '(max-width: 1000px) 50vw, 33vw'}" width="${w}" height="${h}" alt="${esc(alt)}" ${carga} decoding="async">`;
+  const img = `<img${classe ? ` class="${classe}"` : ''} src="${grande}" srcset="${srcset}" sizes="${prioridade ? '100vw' : sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${carga} decoding="async">`;
   return prioridade ? `<picture><source media="(max-width: 760px)" srcset="${await retrato(caminho)}">${img}</picture>` : img;
 }

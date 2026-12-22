@@ -7,6 +7,6 @@ const itens = await Promise.all(Astro.props.fotos.map(async ([caminho, alt]) => 
 ---
 {itens.map(({ caminho, alt, ph }, i) => [(
   <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={`--ph:${ph}`} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
-    <Foto caminho={caminho} alt={alt} i={i} />
+    <Foto caminho={caminho} alt={alt} i={i} sizes={i === 0 ? '(max-width: 699px) 100vw, 50vw' : undefined} />
   </button>
 ), '\n'])}
