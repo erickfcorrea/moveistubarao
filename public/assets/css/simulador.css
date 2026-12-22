@@ -48,6 +48,7 @@
 .simulador[data-led="sim"] .sim-led { opacity: 1; }
 
 /* controles */
+.sim-escolhida { display: none; margin-left: .35rem; font-family: var(--font-hand); font-size: 1rem; color: var(--ink-soft); }
 .sim-controls { display: grid; gap: 1rem; min-width: 0; }
 .sim-group { border: 0; min-width: 0; }
 .sim-group legend { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); margin-bottom: .45rem; }
@@ -96,7 +97,16 @@
 
 @media (max-width: 899px) {
   .sim-stage { margin: 0 -.25rem; }
-  .sim-note { font-size: .75rem; }
+  .sim-note { font-size: .82rem; line-height: 1.45; }
+  .sim-row { margin-inline: calc(-1 * clamp(1rem, 4vw, 2.5rem)); padding-inline: clamp(1rem, 4vw, 2.5rem); scroll-padding-inline: clamp(1rem, 4vw, 2.5rem); }
+  /* os 12 padrões à vista, só a amostra; o nome da escolhida aparece no título do grupo */
+  .sim-row-mdf { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); justify-items: center; overflow: visible; }
+  .sim-swatch { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .sim-swatch svg { width: 42px; height: 42px; }
+  .sim-swatch:has(input:checked) { background: var(--surface); box-shadow: 0 0 0 2px var(--ink); }
+  .sim-swatch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sim-escolhida { display: inline; }
+  .sim-cta { justify-self: stretch; justify-content: center; }
 }
 @media (min-width: 900px) {
   .sim-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
