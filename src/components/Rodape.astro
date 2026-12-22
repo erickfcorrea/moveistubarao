@@ -3,6 +3,7 @@ import { DADOS, C, IMG, ICONE, versao } from '../lib/site.mjs';
 import MapaRodape from './MapaRodape.astro';
 interface Props { mensagem?: string }
 const { mensagem = 'Olá! Vim pelo site e gostaria de um orçamento.' } = Astro.props;
+const [, rua, cep] = C.endereco.match(/^(.*?)(\d{5}-\d{3})?$/) ?? [];
 const whats = `${C.whatsapp}?text=${encodeURIComponent(mensagem)}`;
 ---
 <footer class="footer">
@@ -27,7 +28,7 @@ const whats = `${C.whatsapp}?text=${encodeURIComponent(mensagem)}`;
       <address class="footer-contact">
         <div class="contact-item"><Fragment set:html={ICONE.telefone} /><a href={`tel:${C.telefone_link}`}>{C.telefone}</a></div>
         <div class="contact-item"><Fragment set:html={ICONE.email} /><a href={`mailto:${C.email}`}>{C.email}</a></div>
-        <div class="contact-item"><Fragment set:html={ICONE.local} /><a href={C.mapa} target="_blank" rel="noopener">{C.endereco}</a></div>
+        <div class="contact-item"><Fragment set:html={ICONE.local} /><a href={C.mapa} target="_blank" rel="noopener"><span>{rua}<span class="cep">{cep}</span></span></a></div>
       </address>
       <div class="footer-social">
         <a href={C.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Fragment set:html={ICONE.instagram} /></a>
