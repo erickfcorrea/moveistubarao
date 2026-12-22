@@ -3,8 +3,8 @@
 import { DADOS, IMG, versao, recursos, dadosEstruturados, og as imagemOg } from '../lib/site.mjs';
 import Menu from '../components/Menu.astro';
 import Rodape from '../components/Rodape.astro';
-interface Props { titulo: string; descricao: string; arquivo: string; og?: string; extra?: string; semIndice?: boolean }
-const { titulo, descricao, arquivo, og, extra = '', semIndice = false } = Astro.props;
+interface Props { titulo: string; descricao: string; arquivo: string; og?: string; extra?: string; semIndice?: boolean; mensagem?: string; orcamento?: string }
+const { titulo, descricao, arquivo, og, extra = '', semIndice = false, mensagem, orcamento } = Astro.props;
 const url = `${DADOS.url}/${arquivo === 'index.html' ? '' : arquivo}`;
 const imagem = await imagemOg(og);
 ---
@@ -39,8 +39,8 @@ const imagem = await imagemOg(og);
   <script is:inline type="application/ld+json" set:html={dadosEstruturados()} />
 </head>
 <body>
-  <Menu />
+  <Menu orcamento={orcamento} />
   <slot />
-  <Rodape />
+  <Rodape mensagem={mensagem} />
 </body>
 </html>
