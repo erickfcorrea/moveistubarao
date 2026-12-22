@@ -352,6 +352,11 @@ async function montar(sec, libs, amb, aoProgresso) {
     cima: posVazio('cima') || new THREE.Vector3(centro.x, piso + Math.max(tam.y, 2.4) + dist * 0.9, centro.z + 0.4),
     dentro: posVazio('dentro') || new THREE.Vector3(centro.x + tam.x * 0.15, piso + 1.6, caixa.max.z + 0.6),
   };
+  // Celular em pé: a câmera feita para tela larga corta os lados do móvel; recua e sobe um pouco para caber o conjunto
+  if (palco.clientWidth < palco.clientHeight * 1.1) {
+    presets.frente.sub(alvo).multiplyScalar(1.35).add(alvo);
+    presets.frente.y += 0.35;
+  }
   camera.position.copy(presets.frente);
   controles.target.copy(alvo);
   controles.update();
