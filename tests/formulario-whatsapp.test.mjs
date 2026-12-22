@@ -12,10 +12,11 @@ function textoEnviado(valores) {
   const elements = Object.fromEntries(CAMPOS.map((c) => [c, {
     value: valores[c] ?? '', addEventListener() {}, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, focus() {},
   }]));
+  const status = { dataset: {}, hidden: true, links: [], append(el) { this.links.push(el); } };
   const form = {
     elements,
     dataset: { whatsapp: '5548000000000' },
-    querySelector: () => null,
+    querySelector: (s) => (s === '.quote-status' ? status : null),
     hasAttribute: () => false,
     addEventListener: (tipo, fn) => { ouvintes[tipo] = fn; },
   };
@@ -26,10 +27,14 @@ function textoEnviado(valores) {
     querySelectorAll: () => [],
     getElementById: () => null,
     addEventListener() {},
+    createElement: () => ({}),
   };
   vm.runInNewContext(codigo, { window, document, location: { pathname: '/' } });
   ouvintes.submit({ preventDefault() {} });
   assert.equal(abertos.length, 1);
+  // se o WhatsApp não abrir sozinho, o aviso traz um link com a mesma mensagem
+  assert.equal(status.hidden, false);
+  assert.deepEqual(status.links.map((l) => l.href), abertos);
   return new URL(abertos[0]).searchParams.get('text');
 }
 

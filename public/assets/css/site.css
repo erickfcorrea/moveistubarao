@@ -492,6 +492,7 @@ a { color: inherit; }
 }
 .quote-whats:hover { color: #0f5c2f; }
 .quote-status { margin: 0; padding: .8rem 1rem; border-radius: 10px; font-family: var(--font-hand); }
+.quote-status a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; }
 .quote-status[data-tipo="ok"] { background: #e6f4ea; color: #1d5e32; }
 .quote-status[data-tipo="erro"] { background: #fdecea; color: #8a2b22; }
 .quote-status[data-tipo="info"] { background: #f4efe9; color: var(--ink-soft); }

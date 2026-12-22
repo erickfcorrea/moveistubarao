@@ -141,7 +141,15 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
         d.mensagem && `Detalhes: ${d.mensagem}`,
       ].filter(Boolean);
       if (window.va) window.va('event', { name: 'orcamento_whatsapp' });
-      window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener');
+      const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(linhas.join('\n'))}`;
+      window.open(url, '_blank', 'noopener');
+      mostrar('Sua mensagem está pronta no WhatsApp, falta só tocar em enviar. Não abriu? ', 'ok');
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Abrir o WhatsApp';
+      status.append(link);
     };
 
     // sem action: o envio por e-mail ainda não está ligado no servidor, então o botão abre o WhatsApp
