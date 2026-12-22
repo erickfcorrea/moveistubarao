@@ -3,7 +3,7 @@
 // painel, sincroniza a cena 3D e salva no navegador (localStorage, com espera de 400 ms).
 import {
   criarComodo, criarMovel, caixaPlanta, sobreposicoes, definirColunas, moverFrente,
-  definirAbertura, limitarMovel, serializar, paredeDoObstaculo, porNaParede, contarItens,
+  definirAbertura, limitarMovel, serializar, paredeDoObstaculo, porNaParede,
 } from './modelo.js';
 import {
   acrescentar, aplicarMudanca, buscarItens, cabeNoComodo, ehEncaixado, espacoNasParedes, faixaNoApoio, itensDoComodo,
@@ -14,9 +14,10 @@ import {
   gavetaEmCima, podeGavetaEmCima, dividir, podeDividir, tirar, modelosDeFrente, mesmoArranjo,
 } from './frentes.js';
 import { plantaSVG } from './planta.js';
+import { pendencias } from './conferir.js';
 import { validarProjeto } from './validar.js';
 import {
-  gerarPacote, baixarPDF, tirarFoto, enviar, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO,
+  gerarPacote, baixarPDF, tirarFoto, prepararFoto, MAX_FOTOS, enviar, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO,
 } from './exportar.js';
 
 export const CHAVE_SALVO = 'monte-projeto-v1';
@@ -185,6 +186,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   // fase: ocioso | trabalhando | erro | enviado
   let envio = { fase: 'ocioso', msg: '' };
   let exportando = false;
+  let fotos = []; // fotos do lugar: { blob, url }; ficam só na memória da página até o envio
+  let recadoFotos = '';
+  let previa = { chave: null, urls: [] }; // imagem de cada cômodo na conferência
   const inicioPagina = Date.now();
   function inicioSalvo() {
     try {
@@ -1015,15 +1019,77 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   function abaEnviar() {
     const p = estado.projeto;
     const a = 'data-alvo="projeto"';
-    const nc = p.comodos.length;
-    const itens = contarItens(p.comodos.flatMap((c) => c.moveis), catalogo);
     return `<h2 class="mt-titulo">Enviar para a marcenaria</h2>
-      <p class="mt-dica">Seu projeto tem ${nc} ${nc === 1 ? 'cômodo' : 'cômodos'}: ${itens}. Os campos abaixo são opcionais.</p>
+      ${htmlConferir(p)}
+      ${htmlFotos()}
+      <h3 class="mt-sub">Seus dados <span class="mt-opcional">(opcional)</span></h3>
       <div class="mt-dupla"><div class="mt-campo"><label for="mt-p-nome">Seu nome</label><input id="mt-p-nome" type="text" maxlength="60" autocomplete="name" value="${esc(p.nome)}" data-campo="nome" ${a} data-k="p-nome"></div>
       <div class="mt-campo"><label for="mt-p-cidade">Cidade</label><input id="mt-p-cidade" type="text" maxlength="60" autocomplete="address-level2" value="${esc(p.cidade)}" data-campo="cidade" ${a} data-k="p-cidade"></div></div>
       <div class="mt-campo"><label for="mt-p-obs">Observações</label><textarea id="mt-p-obs" rows="2" maxlength="2000" data-campo="observacoes" ${a} data-k="p-obs">${esc(p.observacoes)}</textarea></div>
       <div class="mt-isca" aria-hidden="true"><label for="mt-p-site">Deixe em branco</label><input id="mt-p-site" name="site" type="text" tabindex="-1" autocomplete="off" data-isca></div>
       <div class="mt-envio" data-envio>${htmlEnvio()}</div>`;
+  }
+
+  // Conferência: imagem e itens de cada cômodo e o que pode ter sido esquecido.
+  function htmlConferir(p) {
+    const faltas = pendencias(p, catalogo);
+    const comodos = p.comodos.map((c, i) => {
+      const nomes = new Map();
+      c.moveis.forEach((m) => nomes.set(nomeMovel(m), (nomes.get(nomeMovel(m)) ?? 0) + 1));
+      const itens = [...nomes].map(([n, q]) => (q > 1 ? `${q} × ${n}` : n)).join(', ');
+      return `<li class="mt-conf-comodo" data-k="conf-${esc(c.id)}">${previa.urls[i] ? `<img src="${previa.urls[i]}" alt="${esc(c.nome)} em 3D" width="640" height="400">` : '<span class="mt-conf-espera" aria-hidden="true"></span>'}
+        <div><strong>${esc(c.nome)}</strong><span>${paraCm(c.largura)} × ${paraCm(c.profundidade)} cm, pé-direito ${paraCm(c.altura)} cm</span>
+        <span>${c.moveis.length ? esc(itens) : 'Sem móveis'}</span></div></li>`;
+    }).join('');
+    const lista = faltas.map((f, i) => `<li data-k="falta-${i}"><span>${esc(f.texto)}</span><button type="button" class="mt-bt-texto" data-acao="resolver" data-i="${i}" data-k="resolver-${i}">${f.acao}</button></li>`).join('');
+    return `<div data-k="conferir"><h3 class="mt-sub">Confira o projeto</h3><ul class="mt-conf">${comodos}</ul>
+      ${lista ? `<div class="mt-faltas"><p>Antes de enviar, veja se é isso mesmo:</p><ul>${lista}</ul></div>` : '<p class="mt-tudo-certo">Tudo certo para enviar.</p>'}</div>`;
+  }
+  // Fotografa os cômodos para a conferência, só quando o projeto mudou desde a última vez.
+  let previaPronta = Promise.resolve(); // o envio espera a conferência soltar a cena
+  function fazerPrevia() { previaPronta = previaPronta.then(fotografarComodos); }
+  async function fotografarComodos() {
+    const chave = JSON.stringify(estado.projeto.comodos);
+    if (previa.chave === chave || exportando) return;
+    const c = await garantirCena();
+    if (!c || exportando || estado.aba !== 'enviar') return;
+    exportando = true;
+    const urls = [];
+    try {
+      for (const comodo of estado.projeto.comodos) {
+        c.desenhar(estado.projeto, comodo.id);
+        urls.push(URL.createObjectURL(await c.renderizarPara(640, 400, 'perspectiva', { qualidade: 0.75 })));
+      }
+    } catch (e) {
+      console.warn('[monte]', e);
+    }
+    previa.urls.forEach((u) => URL.revokeObjectURL(u));
+    previa = { chave, urls };
+    exportando = false;
+    renderizar();
+  }
+
+  function htmlFotos() {
+    const lista = fotos.map((f, i) => `<li data-k="foto-${f.url}"><img src="${f.url}" alt="Foto ${i + 1} do lugar"><button type="button" class="mt-foto-x" data-acao="tirar-anexo" data-i="${i}" data-k="foto-x-${i}" aria-label="Remover foto ${i + 1}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('');
+    return `<div data-k="fotos"><h3 class="mt-sub">Fotos do lugar <span class="mt-opcional">(opcional)</span></h3>
+      <p class="mt-dica" id="mt-fotos-dica">Ajudam no orçamento. Até ${MAX_FOTOS}. Só vê quem tem o link do projeto, que vai para a marcenaria. Evite mostrar pessoas e documentos.</p>
+      ${lista ? `<ul class="mt-fotos">${lista}</ul>` : ''}
+      ${fotos.length < MAX_FOTOS ? `<label class="btn btn-outline mt-anexar"><input type="file" accept="image/*" multiple data-fotos data-k="fotos-campo" aria-describedby="mt-fotos-dica">${fotos.length ? 'Adicionar mais fotos' : 'Adicionar fotos'}</label>` : ''}
+      <p class="mt-dica" role="status">${esc(recadoFotos)}</p></div>`;
+  }
+  async function anexarFotos(arquivos) {
+    const cabem = [...arquivos].slice(0, MAX_FOTOS - fotos.length);
+    recadoFotos = 'Preparando as fotos…';
+    renderizar();
+    let falhou = '';
+    for (const a of cabem) {
+      try {
+        const blob = await prepararFoto(a);
+        if (fotos.length < MAX_FOTOS) fotos = [...fotos, { blob, url: URL.createObjectURL(blob) }];
+      } catch (e) { falhou = e.message; }
+    }
+    recadoFotos = falhou || (arquivos.length > cabem.length ? `Ficaram as primeiras ${MAX_FOTOS} fotos.` : '');
+    renderizar();
   }
 
   function htmlEnvio() {
@@ -1059,6 +1125,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (envio.fase === 'trabalhando') return;
     mostrarEnvio('trabalhando', 'Preparando…');
     const c = await garantirCena();
+    await previaPronta;
     exportando = true;
     try {
       return await tarefa(c ?? null);
@@ -1076,6 +1143,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     try {
       await exportar(async (c) => {
         const pacote = await gerarPacote(estado.projeto, c, catalogo, {
+          reservado: fotos.reduce((s, f) => s + f.blob.size, 0),
           aoProgresso: (f) => mostrarProgresso(`Montando as imagens e o PDF… ${Math.round(f * 100)}%`),
         });
         const tempo = () => tempoDeMontagem(Date.now(), inicioSalvo(), inicioPagina);
@@ -1085,6 +1153,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         }
         mostrarProgresso('Enviando o projeto…');
         await enviar(estado.projeto, pacote, {
+          fotos: fotos.map((f) => f.blob),
           tempoMontagem: tempo(),
           numeroWhatsApp: raiz.dataset.whatsapp,
           catalogo,
@@ -1094,7 +1163,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       mostrarEnvio('enviado', 'Projeto salvo. Abrindo o WhatsApp…');
     } catch (e) {
       console.warn('[monte]', e);
-      mostrarEnvio('erro', `${e.message} Você ainda pode mandar o resumo pelo WhatsApp e anexar o PDF.`);
+      mostrarEnvio('erro', `${e.message} Você ainda pode mandar o resumo pelo WhatsApp e anexar o PDF${fotos.length ? ' e as fotos' : ''}.`);
     }
   }
 
@@ -1157,6 +1226,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       ?? listaComodos.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
     raiz.dispatchEvent(new CustomEvent('monte:render', { detail: { aba: estado.aba } }));
     sincronizarCena();
+    if (estado.aba === 'enviar') fazerPrevia();
   }
 
   // Seta no pé do painel enquanto houver opções escondidas mais abaixo
@@ -1248,6 +1318,23 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       case 'lista':
         atualizar((s) => ({ ...s, lista: d.lista }));
         conteudo.scrollTop = 0;
+        break;
+      case 'resolver': {
+        const f = pendencias(estado.projeto, catalogo)[fi];
+        if (!f) break;
+        atualizar((s) => ({ ...s, comodoId: f.comodo, sel: null, peca: null, aba: f.aba === 'editar' ? 'moveis' : f.aba, avisos: [] }));
+        conteudo.scrollTop = 0;
+        abrirFolha();
+        if (f.movel) { editar(f.movel); irSecao('posicao'); }
+        if (f.aba === 'comodo') conteudo.querySelector('[data-k="add-obst-porta"]')?.scrollIntoView({ block: 'center' });
+        break;
+      }
+      case 'tirar-anexo':
+        URL.revokeObjectURL(fotos[fi]?.url);
+        fotos = fotos.filter((_, i) => i !== fi);
+        recadoFotos = '';
+        renderizar();
+        conteudo.querySelector('[data-fotos]')?.focus();
         break;
       case 'limpar-busca':
         atualizar((s) => ({ ...s, busca: '' }));
@@ -1449,6 +1536,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (e.target.matches('[data-regua]')) aplicarCampo(e.target, arred(Number(e.target.value) / 100));
   });
   conteudo.addEventListener('change', (e) => {
+    if (e.target.matches('[data-fotos]')) { const lista = [...e.target.files]; e.target.value = ''; if (lista.length) anexarFotos(lista); return; }
     const inp = e.target.closest('[data-campo]');
     if (!inp) return;
     if (!inp.matches('[data-regua]')) aplicarCampo(inp);

@@ -13,6 +13,8 @@
 .pj figcaption { font-size: .88rem; color: var(--ink-soft); margin-top: .3rem; }
 .pj-planta { max-width: 760px; margin: 0 auto 1rem; }
 .pj-vistas { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-bottom: 1.2rem; }
+.pj-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; }
+.pj-fotos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius); }
 .pj-tabela { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .pj table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 640px; }
 .pj caption { text-align: left; font-weight: 700; padding-bottom: .4rem; }
