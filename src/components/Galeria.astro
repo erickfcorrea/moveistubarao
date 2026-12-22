@@ -1,12 +1,14 @@
 ---
 import { cor, DADOS } from '../lib/site.mjs';
 import Foto from './Foto.astro';
-interface Props { fotos: [string, string][] }
+// 'abertura': a galeria abre a página, então a primeira foto carrega com prioridade; senão, tudo espera a rolagem
+interface Props { fotos: [string, string][]; abertura?: boolean }
 const pagina = (caminho: string) => DADOS.ambientes.find((a) => a.pasta === caminho.split('/')[0]).arquivo;
-const itens = await Promise.all(Astro.props.fotos.map(async ([caminho, alt]) => ({ caminho, alt, ph: await cor(caminho) })));
+const { fotos, abertura = false } = Astro.props;
+const itens = await Promise.all(fotos.map(async ([caminho, alt]) => ({ caminho, alt, ph: await cor(caminho) })));
 ---
 {itens.map(({ caminho, alt, ph }, i) => [(
   <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={`--ph:${ph}`} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
-    <Foto caminho={caminho} alt={alt} i={i} sizes={i === 0 ? '(max-width: 699px) 100vw, 50vw' : undefined} />
+    <Foto caminho={caminho} alt={alt} i={abertura ? i : 9} urgente={abertura && i === 0} sizes={i === 0 ? '(max-width: 699px) 100vw, 50vw' : undefined} />
   </button>
 ), '\n'])}

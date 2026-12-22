@@ -1,7 +1,7 @@
 ---
 import { fotoHtml } from '../lib/site.mjs';
-interface Props { caminho: string; alt: string; i: number; classe?: string; prioridade?: boolean; sizes?: string }
-const { caminho, alt, i, classe = '', prioridade = false, sizes } = Astro.props;
-const html = await fotoHtml(caminho, alt, i, classe, prioridade, sizes);
+interface Props { caminho: string; alt: string; i: number; classe?: string; prioridade?: boolean; sizes?: string; urgente?: boolean }
+const { caminho, alt, i, classe = '', prioridade = false, sizes, urgente = false } = Astro.props;
+const html = (await fotoHtml(caminho, alt, i, classe, prioridade, sizes)).replace('loading="eager"', urgente ? 'fetchpriority="high"' : 'loading="eager"');
 ---
 <Fragment set:html={html} />
