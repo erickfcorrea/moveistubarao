@@ -35,7 +35,7 @@ const porEmail = !!process.env.RESEND_API_KEY;
         <textarea id="f-mensagem" name="mensagem" rows="3" maxlength="2000" placeholder="Medidas aproximadas, cores, prazo…"></textarea>
       </div>
       <details class="quote-mais field-wide">
-        <summary>{porEmail ? 'Incluir e-mail e cidade' : 'Incluir telefone, e-mail e cidade'} <span class="optional">(opcional)</span></summary>
+        <summary>{porEmail ? 'Incluir e-mail e cidade' : 'Incluir telefone, e-mail e cidade'}</summary>
         <div class="quote-mais-campos">
           {!porEmail && <CampoTelefone opcional />}
           <div class="field">
