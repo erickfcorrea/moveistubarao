@@ -150,3 +150,38 @@ test('textos_separam_planejados_dos_outros', () => {
   assert.deepEqual(tabelaMoveis(c, cat).map((l) => textoAcabamento(nomes, l)), ['MDF Carvalho; puxador Gola', 'Inox', 'MDF Carvalho']);
   assert.match(plantaSVG(c, cat), /Mesa de jantar/);
 });
+
+test('busca_entende_apelidos_e_acentos', async () => {
+  const { buscarItens } = await import('../../public/assets/js/monte/encaixe.js');
+  const ids = (t, tipo) => buscarItens(cat, t, tipo).map(([id]) => id);
+  assert.equal(ids('forno', 'cozinha')[0], 'forno');
+  assert.ok(ids('GELADEIRAS', 'cozinha').includes('geladeira'));
+  assert.equal(ids('privada')[0], 'vaso');
+  assert.equal(ids('pia', 'cozinha')[0], 'cuba_cozinha');
+  assert.ok(ids('máquina de lavar roupa').includes('lavadora'));
+  assert.ok(ids('cama', 'cozinha').includes('cama_casal')); // acha também o que é de outro cômodo
+  assert.deepEqual(ids('   '), []);
+  assert.deepEqual(ids('xyz'), []);
+});
+
+test('espaco_que_sobra_e_item_que_nao_cabe', async () => {
+  const { espacoNasParedes, trechosLivres, cabeNoComodo, acrescentar } = await import('../../public/assets/js/monte/encaixe.js');
+  const c = { id: 'c_a', nome: 'Cozinha', tipo: 'cozinha', largura: 3, profundidade: 3, altura: 2.7, obstaculos: [], moveis: [] };
+  c.moveis = acrescentar(c, 'balcao', cat).moveis;
+  assert.equal(espacoNasParedes(c, cat)[0], 2.2);
+  const m = c.moveis[0];
+  assert.deepEqual(trechosLivres(c, m, 0, cat).livres, [{ posicao: 0, largura: 3 }]); // o próprio móvel não conta
+  // janela alta não atrapalha o balcão; porta atrapalha
+  c.obstaculos = [{ tipo: 'porta', parede: 0, x: 2.2, y: 0, largura: 0.8, profundidade: 0.1, altura: 2.1, elevacao: 0 }];
+  assert.equal(espacoNasParedes(c, cat)[0], 1.4);
+  assert.equal(cabeNoComodo(c, 'geladeira', cat), true);
+  // cômodo de 1 x 1 m: a geladeira ocupa quase tudo
+  const p = { ...c, largura: 1, profundidade: 1, obstaculos: [], moveis: [] };
+  p.moveis = acrescentar(p, 'geladeira', cat).moveis;
+  assert.equal(cabeNoComodo(p, 'geladeira', cat), false);
+  // com 50 cm livres, o balcão entra mais estreito em vez de ficar em cima do outro
+  const e = { ...c, largura: 1.3, profundidade: 1, obstaculos: [], moveis: [{ ...m, posicao: 0 }] };
+  const r = acrescentar(e, 'balcao', cat);
+  assert.equal(r.movel.largura, 0.5);
+  assert.match(r.recado, /50 cm/);
+});

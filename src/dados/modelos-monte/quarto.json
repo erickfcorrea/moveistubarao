@@ -1,89 +1,135 @@
 {
-  "versao": 1,
-  "nome": "",
-  "cidade": "",
-  "observacoes": "",
-  "comodos": [
+ "versao": 1,
+ "nome": "",
+ "cidade": "",
+ "observacoes": "",
+ "comodos": [
+  {
+   "id": "c_quar",
+   "nome": "Quarto",
+   "tipo": "quarto",
+   "largura": 3.5,
+   "profundidade": 3.6,
+   "altura": 2.7,
+   "obstaculos": [],
+   "moveis": [
     {
-      "id": "c_quar",
-      "nome": "Quarto",
-      "largura": 3.5,
-      "profundidade": 3,
-      "altura": 2.7,
-      "obstaculos": [],
-      "moveis": [
-        {
-          "id": "m_quar1",
-          "tipo": "guarda_roupa",
-          "parede": 0,
-          "posicao": 0.5,
-          "rotacao": 0,
-          "largura": 2.4,
-          "altura": 2.4,
-          "profundidade": 0.6,
-          "elevacao": 0,
-          "mdf": "carvalho-nordico",
-          "puxador": "gola",
-          "tampo": false,
-          "colunas": [
-            {
-              "largura": 0.25,
-              "frentes": [
-                {
-                  "tipo": "porta",
-                  "altura": 1,
-                  "abre": "esquerda"
-                }
-              ]
-            },
-            {
-              "largura": 0.25,
-              "frentes": [
-                {
-                  "tipo": "porta",
-                  "altura": 1,
-                  "abre": "direita"
-                }
-              ]
-            },
-            {
-              "largura": 0.25,
-              "frentes": [
-                {
-                  "tipo": "porta",
-                  "altura": 1,
-                  "abre": "esquerda"
-                }
-              ]
-            },
-            {
-              "largura": 0.25,
-              "frentes": [
-                {
-                  "tipo": "porta",
-                  "altura": 1,
-                  "abre": "direita"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "m_quar2",
-          "tipo": "painel",
-          "parede": 3,
-          "posicao": 0.6,
-          "rotacao": 270,
-          "largura": 1.8,
-          "altura": 1.2,
-          "profundidade": 0.02,
-          "elevacao": 0.5,
-          "mdf": "carvalho-nordico",
-          "puxador": "gola",
-          "tampo": false,
-          "colunas": []
-        }
-      ]
+     "id": "m_quar1",
+     "tipo": "guarda_roupa",
+     "parede": 0,
+     "posicao": 0.5,
+     "rotacao": 0,
+     "largura": 2.4,
+     "altura": 2.4,
+     "profundidade": 0.6,
+     "elevacao": 0,
+     "mdf": "carvalho-hanover",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": [ { "largura": 0.25, "frentes": [ { "tipo": "porta", "altura": 1, "abre": "esquerda" } ] }, { "largura": 0.25, "frentes": [ { "tipo": "porta", "altura": 1, "abre": "direita" } ] }, { "largura": 0.25, "frentes": [ { "tipo": "porta", "altura": 1, "abre": "esquerda" } ] }, { "largura": 0.25, "frentes": [ { "tipo": "porta", "altura": 1, "abre": "direita" } ] }
+     ]
+    },
+    {
+     "id": "m_quar2",
+     "tipo": "painel",
+     "parede": 3,
+     "posicao": 0.9,
+     "rotacao": 270,
+     "largura": 2.52,
+     "altura": 1.2,
+     "profundidade": 0.02,
+     "elevacao": 0.5,
+     "mdf": "carvalho-hanover",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": []
+    },
+    {
+     "id": "m_quar3",
+     "tipo": "cama_queen",
+     "parede": 3,
+     "posicao": 1.35,
+     "rotacao": 270,
+     "largura": 1.62,
+     "altura": 1.1,
+     "profundidade": 2.03,
+     "elevacao": 0,
+     "mdf": "carvalho-nordico",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": [],
+     "cor": "cinza",
+     "recuo": 0.02
+    },
+    {
+     "id": "m_quar4",
+     "tipo": "criado_mudo",
+     "parede": 3,
+     "posicao": 0.9,
+     "rotacao": 270,
+     "largura": 0.45,
+     "altura": 0.5,
+     "profundidade": 0.4,
+     "elevacao": 0,
+     "mdf": "carvalho-hanover",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": [ { "largura": 1, "frentes": [ { "tipo": "gaveta", "altura": 0.5, "abre": "baixo" }, { "tipo": "gaveta", "altura": 0.5, "abre": "baixo" } ] }
+     ],
+     "recuo": 0.02
+    },
+    {
+     "id": "m_quar5",
+     "tipo": "criado_mudo",
+     "parede": 3,
+     "posicao": 2.97,
+     "rotacao": 270,
+     "largura": 0.45,
+     "altura": 0.5,
+     "profundidade": 0.4,
+     "elevacao": 0,
+     "mdf": "carvalho-hanover",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": [ { "largura": 1, "frentes": [ { "tipo": "gaveta", "altura": 0.5, "abre": "baixo" }, { "tipo": "gaveta", "altura": 0.5, "abre": "baixo" } ] }
+     ],
+     "recuo": 0.02
+    },
+    {
+     "id": "m_quar6",
+     "tipo": "abajur",
+     "parede": 3,
+     "posicao": 0.985,
+     "rotacao": 270,
+     "largura": 0.28,
+     "altura": 0.45,
+     "profundidade": 0.28,
+     "elevacao": 0.5,
+     "mdf": "carvalho-nordico",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": [],
+     "cor": "preto",
+     "recuo": 0.08
+    },
+    {
+     "id": "m_quar7",
+     "tipo": "abajur",
+     "parede": 3,
+     "posicao": 3.055,
+     "rotacao": 270,
+     "largura": 0.28,
+     "altura": 0.45,
+     "profundidade": 0.28,
+     "elevacao": 0.5,
+     "mdf": "carvalho-nordico",
+     "puxador": "gola",
+     "tampo": false,
+     "colunas": [],
+     "cor": "preto",
+     "recuo": 0.08
     }
-  ]
+   ]
+  }
+ ]
 }

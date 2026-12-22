@@ -8,10 +8,10 @@ import { chromium } from 'playwright';
 const base = process.argv[2] || 'http://127.0.0.1:8000';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 // 'monte:<aba>' abre o editor e confere cada aba do painel; as seções abrem um móvel ('peca' escolhe uma porta)
-// ('item' e 'apoio' abrem um cooktop do catálogo, que fica em cima do balcão)
+// ('busca' e 'meus' são as duas listas da aba Móveis; 'item' e 'apoio' abrem um cooktop do catálogo, que fica em cima do balcão)
 const secoes = ['medidas', 'frentes', 'peca', 'posicao', 'cores'];
-const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes, 'item', 'apoio'];
-const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', '404.html', ...abas.map((a) => `monte:${a}`)];
+const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes, 'item', 'apoio', 'busca', 'meus'];
+const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', 'monte-seu-projeto.html#medidas', '404.html', ...abas.map((a) => `monte:${a}`)];
 const telas = [{ width: 320, height: 640, celular: true }, { width: 390, height: 844, celular: true }, { width: 1280, height: 800 }];
 const falhas = [];
 const navegador = await chromium.launch();
@@ -23,6 +23,11 @@ for (const t of telas) {
     p.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) bloqueios.push(m.text().slice(0, 120)); });
     const aba = pg.startsWith('monte:') ? pg.slice(6) : null;
     await p.goto(`${base}/${aba ? 'monte-seu-projeto.html' : pg}`, { waitUntil: 'networkidle' }).catch(() => {});
+    if (pg.endsWith('#medidas') && await p.isVisible('[data-continuar]')) {
+      await p.click('[data-continuar]');
+      const y = await p.evaluate(() => document.querySelector('.mt-vazio [type="submit"]').getBoundingClientRect().bottom - innerHeight);
+      if (t.height >= 800 && y > 0) falhas.push(`${pg} em ${t.width}px: botão Começar fora da tela`);
+    }
     if (aba) {
       // o projeto fica salvo entre as páginas do mesmo aparelho: só escolhe o modelo na primeira vez
       if (await p.isVisible('[data-modelo="lavanderia"]')) await p.click('[data-modelo="lavanderia"]');
@@ -36,6 +41,9 @@ for (const t of telas) {
         await p.click('[data-acao="ver-tudo"][aria-pressed="false"]');
         await p.click('[data-tipo="cooktop_gas"]');
         if (aba === 'apoio') await p.click('[data-secao="posicao"]');
+      } else if (aba === 'busca' || aba === 'meus') {
+        await p.click('[data-aba="moveis"]');
+        if (aba === 'meus') await p.click('[data-lista="meus"]'); else await p.fill('[data-busca]', 'pia');
       } else {
         await p.click(`[data-aba="${aba}"]`);
       }
@@ -45,6 +53,8 @@ for (const t of telas) {
         if (!cabe) falhas.push(`${pg} em ${t.width}px: controle de medida escondido atrás das abas`);
       }
     }
+    // espera o que aparece aos poucos terminar: no meio do caminho o contraste medido é falso
+    await p.evaluate(() => Promise.all(document.getAnimations().filter((x) => x.effect.getTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {}))));
     const r = await p.evaluate(async (fonte) => {
       (0, eval)(fonte);
       const vis = (e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && !e.closest('[inert]'); };

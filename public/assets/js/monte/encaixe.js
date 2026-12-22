@@ -37,6 +37,63 @@ export function itensDoComodo(catalogo, tipo) {
     .filter((g) => g.itens.length);
 }
 
+// ---------- busca ----------
+
+const semAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Itens do catálogo todo cujo nome (ou apelido) tem todas as palavras digitadas: primeiro os do cômodo.
+export function buscarItens(catalogo, texto, tipo = null) {
+  const palavras = semAcento(texto).split(' ').filter(Boolean).map((p) => (p.length > 3 ? p.replace(/s$/, '') : p));
+  if (!palavras.length) return [];
+  const pontos = ([, d]) => {
+    const nome = semAcento(d.nome);
+    const comeca = nome.startsWith(palavras[0]) ? 0 : palavras.every((p) => ` ${nome}`.includes(` ${p}`)) ? 1 : 2;
+    return comeca * 2 + (!tipo || d.ambientes.includes(tipo) ? 0 : 1);
+  };
+  return Object.entries(catalogo.modulos)
+    .filter(([, d]) => { const alvo = ` ${semAcento(`${d.nome} ${d.busca ?? ''}`)}`; return palavras.every((p) => alvo.includes(` ${p}`)); })
+    .sort((a, b) => pontos(a) - pontos(b));
+}
+
+// ---------- espaço livre ----------
+
+// Trechos livres ao longo de uma parede para um móvel com a altura e a profundidade de `m`.
+// `posicao` corre como a do móvel: do fundo ou da esquerda da planta.
+export function trechosLivres(comodo, m, parede, catalogo) {
+  const deitada = parede % 2 === 0;
+  const comp = deitada ? comodo.largura : comodo.profundidade;
+  const faixa = { ...m, parede, posicao: 0, largura: comp, rotacao: parede * 90, recuo: undefined };
+  const ocupa = (c) => {
+    const cx = c.moveis[0] ? caixaPlanta(c.moveis[0], comodo) : { x0: c.obstaculos[0].x, x1: c.obstaculos[0].x + c.obstaculos[0].largura, z0: c.obstaculos[0].y, z1: c.obstaculos[0].y + c.obstaculos[0].profundidade };
+    return livreEm(c, faixa, catalogo) ? [] : [deitada ? [cx.x0, cx.x1] : [cx.z0, cx.z1]];
+  };
+  const cheios = [
+    ...comodo.moveis.filter((o) => o.id !== m.id).flatMap((o) => ocupa({ ...comodo, moveis: [o], obstaculos: [] })),
+    ...(comodo.obstaculos ?? []).flatMap((o) => ocupa({ ...comodo, moveis: [], obstaculos: [o] })),
+  ].sort((a, b) => a[0] - b[0]);
+  const livres = [];
+  let ate = 0;
+  for (const [a, b] of [...cheios, [comp, comp]]) {
+    if (a - ate > 0.005) livres.push({ posicao: arred(ate), largura: arred(a - ate) });
+    ate = Math.max(ate, b);
+  }
+  return { comp, livres, cheios };
+}
+
+// Maior trecho livre no chão, junto de cada parede, para um móvel de 60 cm de profundidade.
+export function espacoNasParedes(comodo, catalogo) {
+  const m = { ...criarMovel('balcao', catalogo), profundidade: 0.6 };
+  return [0, 1, 2, 3].map((p) => Math.max(0, ...trechosLivres(comodo, m, p, catalogo).livres.map((l) => l.largura)));
+}
+
+// Dá para pôr este item no cômodo, nem que seja mais estreito, sem bater em nada?
+export function cabeNoComodo(comodo, tipo, catalogo) {
+  const r = acrescentar(comodo, tipo, catalogo);
+  const c = { ...comodo, moveis: r.moveis };
+  const antes = new Set(comodo.moveis.map((m) => m.id));
+  return r.moveis.filter((m) => !antes.has(m.id)).every((m) => dentroDoComodo(m, comodo) && livreEm(c, m, catalogo));
+}
+
 // ---------- coordenadas do móvel ----------
 // u corre na largura do móvel (da esquerda de quem olha de frente) e v do fundo para a frente.
 
@@ -201,7 +258,13 @@ function abrirVao(torre, comodo, m, catalogo) {
 
 // Lugar para um móvel: o primeiro vão livre nas paredes (fundo, esquerda, direita, frente), sem
 // bater em móveis, portas e janelas. Os soltos vão para o meio do cômodo.
-export function lugarParaNovo(comodo, movel, catalogo) {
+export const lugarParaNovo = (comodo, movel, catalogo) => acharLugar(comodo, movel, catalogo)
+  ?? (movel.tipo === 'ilha' || catalogo?.modulos[movel.tipo].solto
+    ? { parede: null, x: arred(Math.max(0, comodo.largura - movel.largura) / 2), z: arred(Math.max(0, comodo.profundidade - movel.profundidade) / 2) }
+    : { parede: 0, posicao: 0 });
+
+// O mesmo, mas null quando não há lugar livre.
+function acharLugar(comodo, movel, catalogo) {
   const def = catalogo?.modulos[movel.tipo];
   const cabe = (lugar) => livreEm(comodo, { ...movel, rotacao: 0, ...lugar }, catalogo);
   if (movel.tipo === 'ilha' || def?.solto) {
@@ -212,7 +275,7 @@ export function lugarParaNovo(comodo, movel, catalogo) {
     const pontos = [];
     for (let i = 0; i <= 8; i += 1) for (let j = 0; j <= 8; j += 1) pontos.push({ parede: null, x: arred((maxX * i) / 8), z: arred((maxZ * j) / 8) });
     const longe = (p) => Math.hypot(p.x - meio.x, p.z - meio.z);
-    return pontos.sort((a, b) => longe(a) - longe(b)).find(cabe) ?? meio;
+    return pontos.sort((a, b) => longe(a) - longe(b)).find(cabe) ?? null;
   }
   const noMeio = def && ['mobilia', 'decoracao'].includes(def.grupo);
   for (const parede of [0, 3, 1, 2]) {
@@ -228,7 +291,18 @@ export function lugarParaNovo(comodo, movel, catalogo) {
     const posicao = cand.find((p) => cabe({ parede, posicao: p }));
     if (posicao !== undefined) return { parede, posicao };
   }
-  return { parede: 0, posicao: 0 };
+  return null;
+}
+
+// Sem lugar na largura normal: usa o maior trecho livre, se o item puder ser estreito assim.
+function estreitar(m, comodo, catalogo) {
+  const def = catalogo.modulos[m.tipo];
+  if (m.tipo === 'ilha' || def.solto || def.grupo !== 'planejado') return null;
+  const [, min, max] = def.largura;
+  const vao = [0, 3, 1, 2].flatMap((parede) => trechosLivres(comodo, m, parede, catalogo).livres.map((l) => ({ ...l, parede })))
+    .sort((a, b) => b.largura - a.largura)[0];
+  if (!vao || vao.largura < min) return null;
+  return { ...m, parede: vao.parede, posicao: vao.posicao, largura: Math.min(max, Math.floor(vao.largura * 100 + 1e-6) / 100) };
 }
 
 // Lugares em volta da mesa, já virados para ela.
@@ -331,7 +405,13 @@ export function acrescentar(comodo, tipo, catalogo, modelo = null) {
     if (n) return fim(n, `Colocamos também ${artigo(db.nome)} para ${def.apoia ? 'apoiar' : 'embutir'}.`);
     c.moveis.pop();
   }
-  return fim(lugarEspecial(m, c, catalogo) ?? { ...m, ...lugarParaNovo(c, m, catalogo) });
+  const especial = lugarEspecial(m, c, catalogo);
+  if (especial) return fim(especial);
+  const lugar = acharLugar(c, m, catalogo);
+  if (lugar) return fim({ ...m, ...lugar });
+  const estreito = estreitar(m, c, catalogo);
+  if (estreito) return fim(estreito, `Largura de ${String(Math.round(estreito.largura * 100))} cm, para caber no espaço que sobrava.`);
+  return fim({ ...m, ...lugarParaNovo(c, m, catalogo) });
 }
 
 // ---------- mudança num item ----------

@@ -76,6 +76,14 @@ export const linkWhatsApp = (numero, texto) => `https://wa.me/${String(numero).r
 const TROCAS = { '–': '-', '—': '-', '…': '...', '↔': '<->', '→': '->', '‘': "'", '’': "'", '“': '"', '”': '"', ' ': ' ' };
 export const latin1 = (t) => String(t ?? '').replace(/[^\n\x20-\x7e\xa1-\xff]/g, (c) => TROCAS[c] ?? '');
 
+/** "2 portas, 3 gavetas e 1 vão aberto", para a planta de frente. */
+export function resumoDasFrentes(pecas) {
+  const nomes = { gaveta: ['gaveta', 'gavetas'], porta: ['porta', 'portas'], basculante: ['basculante', 'basculantes'], nicho: ['vão aberto', 'vãos abertos'] };
+  const partes = Object.entries(nomes).map(([tipo, [um, varios]]) => [pecas.filter((p) => p.tipo === tipo).length, um, varios])
+    .filter(([n]) => n).map(([n, um, varios]) => `${n} ${n === 1 ? um : varios}`);
+  return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}` : partes.join('');
+}
+
 // ---------- navegador ----------
 
 let jspdfCarregando = null;
@@ -211,47 +219,97 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
   }
   rodape();
 
-  // Cada móvel visto de frente, todos na mesma escala, com a medida de cada porta, gaveta e vão.
+  // Planta de frente: cada móvel como quem olha para ele, todos na mesma escala, com a altura e a
+  // largura de cada porta, gaveta e vão, e as medidas totais do lado de fora.
   function desenharFrentes(c) {
     const moveis = c.moveis.filter((m) => m.colunas.length);
     if (!moveis.length) return;
-    const escala = Math.min(34, util / Math.max(...moveis.map((m) => m.largura))); // mm por metro
+    const COTA = 9; // espaço das medidas totais, à esquerda e embaixo
+    const escala = Math.min(58, (util - COTA) / Math.max(...moveis.map((m) => m.largura))); // mm por metro
     const nova = (continua) => {
       doc.addPage();
-      titulo(`${c.nome}: portas e gavetas${continua ? ' (continuação)' : ''}`, M + 6, 14);
-      legenda('Cada parte com largura × altura, em centímetros', M + 13);
+      titulo(`${c.nome}: planta de frente${continua ? ' (continuação)' : ''}`, M + 6, 14);
+      legenda('Cada móvel visto de frente. Medidas em centímetros: "alt." é a altura e "larg." é a largura de cada parte.', M + 13);
+    };
+    const centro = (linhas, x, y, tam) => {
+      doc.setFontSize(tam);
+      const passo = tam * 0.42;
+      linhas.forEach((l, k) => doc.text(t(l), x, y + passo * (k - (linhas.length - 1) / 2) + passo * 0.33, { align: 'center' }));
+    };
+    // folha dobrada para o lado da dobradiça: a ponta mostra onde a porta prende
+    const abertura = (p, x, y, w, h) => {
+      doc.setDrawColor(205, 180, 145);
+      doc.setLineWidth(0.15);
+      const risco = (x1, y1, x2, y2) => doc.line(x1, y1, x2, y2);
+      if (p.tipo === 'porta') {
+        const [preso, solto] = p.abre === 'direita' ? [x + w, x] : [x, x + w];
+        risco(solto, y, preso, y + h / 2);
+        risco(solto, y + h, preso, y + h / 2);
+      } else if (p.tipo === 'basculante') {
+        const [preso, solto] = p.abre === 'baixo' ? [y + h, y] : [y, y + h];
+        risco(x, solto, x + w / 2, preso);
+        risco(x + w, solto, x + w / 2, preso);
+      }
     };
     nova(false);
     let x = M;
-    let topo = M + 19;
+    let topo = M + 20;
     let alturaDaLinha = 0;
     moveis.forEach((m) => {
-      const nome = `${catalogo.modulos[m.tipo]?.nome ?? m.tipo} ${cm(m.largura)} × ${cm(m.altura)} × ${cm(m.profundidade)}`;
-      doc.setFontSize(8.5);
+      const pecas = pecasDe(m, catalogo);
+      const nome = catalogo.modulos[m.tipo]?.nome ?? m.tipo;
+      const detalhe = `${resumoDasFrentes(pecas)}; profundidade ${cm(m.profundidade)}`;
       const w = m.largura * escala;
       const h = m.altura * escala;
-      const ocupa = Math.max(w, doc.getTextWidth(t(nome)));
-      if (x > M && x + ocupa > M + util) { x = M; topo += alturaDaLinha + 8; alturaDaLinha = 0; }
-      if (topo + h + 6 > H - 20) { rodape(); nova(true); x = M; topo = M + 19; alturaDaLinha = 0; }
+      doc.setFontSize(8);
+      const linhasDetalhe = doc.splitTextToSize(t(detalhe), Math.max(w + COTA, 42));
+      const cabeca = 5 + linhasDetalhe.length * 3.4;
+      const ocupa = Math.max(w + COTA, ...linhasDetalhe.map((l) => doc.getTextWidth(l)), doc.getTextWidth(t(nome)) * 1.4);
+      if (x > M && x + ocupa > M + util) { x = M; topo += alturaDaLinha + 6; alturaDaLinha = 0; }
+      if (topo + cabeca + h + COTA > H - 18) { rodape(); nova(true); x = M; topo = M + 20; alturaDaLinha = 0; }
       doc.setTextColor(30);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
       doc.text(t(nome), x, topo + 3);
-      const y0 = topo + 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(linhasDetalhe, x, topo + 7);
+      const x0 = x + COTA;
+      const y0 = topo + cabeca + 1;
+      doc.setLineWidth(0.3);
       doc.setDrawColor(90);
       doc.setFillColor(248, 244, 237);
-      doc.rect(x, y0, w, h, 'FD');
-      for (const p of pecasDe(m, catalogo)) {
-        const [px, py, pw, ph] = [x + p.x * escala, y0 + h - (p.y + p.altura) * escala, p.largura * escala, p.altura * escala];
-        if (p.tipo === 'nicho') doc.setFillColor(255, 255, 255); else doc.setFillColor(240, 228, 208);
-        doc.rect(px, py, pw, ph, 'FD');
-        const estreita = pw < 13;
-        const linhas = estreita && ph >= 7 ? [`${cm(p.largura)} ×`, cm(p.altura)] : [`${cm(p.largura)} × ${cm(p.altura)}`];
-        if (pw >= 13 && ph >= 9) linhas.push(p.tipo === 'nicho' ? 'aberto' : p.tipo);
-        doc.setFontSize(Math.min(7, estreita ? pw * 0.75 : 7, ph * 2));
-        const passo = doc.getFontSize() * 0.42;
-        linhas.forEach((l, k) => doc.text(t(l), px + pw / 2, py + ph / 2 + passo * (k - (linhas.length - 1) / 2) + passo * 0.33, { align: 'center' }));
+      doc.rect(x0, y0, w, h, 'FD');
+      for (const p of pecas) {
+        const [px, py, pw, ph] = [x0 + p.x * escala, y0 + h - (p.y + p.altura) * escala, p.largura * escala, p.altura * escala];
+        if (p.tipo === 'nicho') doc.setFillColor(255, 255, 255); else doc.setFillColor(243, 232, 214);
+        doc.rect(px, py, pw, ph, 'F');
+        abertura(p, px, py, pw, ph);
+        doc.setLineWidth(0.3);
+        doc.setDrawColor(90);
+        doc.rect(px, py, pw, ph, 'S');
+        doc.setTextColor(30);
+        const tipo = p.tipo === 'nicho' ? 'Aberto' : p.tipo[0].toUpperCase() + p.tipo.slice(1);
+        const linhas = ph >= 10 ? [tipo, `alt. ${cm(p.altura)}`, `larg. ${cm(p.largura)}`]
+          : ph >= 6.5 ? [`${tipo}, larg. ${cm(p.largura)}`, `alt. ${cm(p.altura)}`] : [`${tipo}, alt. ${cm(p.altura)}, larg. ${cm(p.largura)}`];
+        doc.setFontSize(10);
+        const maior = Math.max(...linhas.map((l) => doc.getTextWidth(t(l))));
+        centro(linhas, px + pw / 2, py + ph / 2, Math.max(4, Math.min(8, (10 * (pw - 1.5)) / maior, ((ph - 0.6) / linhas.length) * 2.3)));
       }
-      x += ocupa + 8;
-      alturaDaLinha = Math.max(alturaDaLinha, h + 5);
+      // medidas totais
+      doc.setLineWidth(0.2);
+      doc.setDrawColor(120);
+      const xc = x0 - 2.5;
+      const yc = y0 + h + 2.5;
+      doc.line(xc, y0, xc, y0 + h);
+      doc.line(x0, yc, x0 + w, yc);
+      for (const y1 of [y0, y0 + h]) doc.line(xc - 1, y1, xc + 1, y1);
+      for (const x1 of [x0, x0 + w]) doc.line(x1, yc - 1, x1, yc + 1);
+      doc.setFontSize(8);
+      doc.text(t(cm(m.altura)), xc - 1.2, y0 + h / 2, { angle: 90, align: 'center' });
+      doc.text(t(cm(m.largura)), x0 + w / 2, yc + 3.6, { align: 'center' });
+      x += ocupa + 7;
+      alturaDaLinha = Math.max(alturaDaLinha, cabeca + 1 + h + COTA);
     });
     rodape();
   }

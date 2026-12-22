@@ -89,3 +89,10 @@ test('pacote_de_6_comodos_pesados_cabe_em_alguma_etapa', async () => {
 test('pdf_acima_do_limite_proprio_nao_cabe', () => {
   assert.equal(totalDoPacote(new Map(), { size: LIMITE_PDF + 1 }, 0), Infinity);
 });
+
+test('planta_de_frente_conta_portas_e_gavetas', async () => {
+  const { resumoDasFrentes } = await import('../../public/assets/js/monte/exportar.js');
+  const p = (...tipos) => tipos.map((tipo) => ({ tipo }));
+  assert.equal(resumoDasFrentes(p('porta', 'gaveta', 'porta', 'nicho')), '1 gaveta, 2 portas e 1 vão aberto');
+  assert.equal(resumoDasFrentes(p('gaveta', 'gaveta', 'gaveta')), '3 gavetas');
+});
