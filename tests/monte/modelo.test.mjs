@@ -260,3 +260,32 @@ test('tabela_moveis', () => {
   assert.equal(g.frentes, '3 gavetas');
   assert.match(g.posicao, /direita.*0,50 m/);
 });
+
+test('porta_e_janela_seguem_a_parede', async () => {
+  const { paredeDoObstaculo, porNaParede } = await import('../../public/assets/js/monte/modelo.js');
+  const c = { largura: 3, profundidade: 4, altura: 2.7 };
+  const janela = { tipo: 'janela', parede: 0, x: 1, y: 0, largura: 1.2, profundidade: 0.1, altura: 1.2, elevacao: 1 };
+  assert.equal(paredeDoObstaculo(janela, c), 0);
+  const dir = porNaParede(janela, c, 1);
+  assert.deepEqual([dir.x, dir.y, dir.largura, dir.profundidade, dir.parede], [2.9, 1, 0.1, 1.2, 1]);
+  assert.equal(paredeDoObstaculo(dir, c), 1);
+  const volta = porNaParede(dir, c, 0);
+  assert.deepEqual([volta.x, volta.y, volta.largura], [1, 0, 1.2]);
+  // solta no meio do cômodo (projetos antigos): continua com as medidas livres
+  assert.equal(paredeDoObstaculo({ ...janela, x: 1, y: 2 }, c), null);
+  assert.equal(paredeDoObstaculo({ ...janela, tipo: 'coluna' }, c), null);
+});
+
+test('vizinhos_acompanham_a_mudanca_de_largura', async () => {
+  const { acomodarVizinhos } = await import('../../public/assets/js/monte/modelo.js');
+  const m = (id, posicao, largura, elevacao = 0, parede = 0) => ({ id, parede, posicao, largura, elevacao, altura: 0.8 });
+  const c = { largura: 3, profundidade: 3, altura: 2.7, moveis: [m('a', 0, 0.6), m('b', 0.6, 0.8), m('c', 1.4, 0.8), m('d', 0.6, 0.8, 1.5), m('e', 0.6, 0.8, 0, 1)] };
+  const pos = (lista) => lista.map((x) => x.posicao);
+  const a = c.moveis[0];
+  // cresce: b e c andam; o aéreo e o móvel da outra parede ficam
+  assert.deepEqual(pos(acomodarVizinhos(c, a, { ...a, largura: 0.8 })), [0, 0.8, 1.6, 0.6, 0.6]);
+  // encolhe: os encostados voltam juntos
+  assert.deepEqual(pos(acomodarVizinhos(c, a, { ...a, largura: 0.4 })), [0, 0.4, 1.2, 0.6, 0.6]);
+  // não cabe: ninguém sai do lugar
+  assert.deepEqual(pos(acomodarVizinhos({ ...c, largura: 2.3 }, a, { ...a, largura: 0.9 })), pos(c.moveis));
+});

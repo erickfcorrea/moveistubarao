@@ -3,6 +3,7 @@
 // para imagens. Renderiza só sob demanda. Não importa o Three.js: recebe THREE e as libs.
 import { criarMateriais, construirMovel, construirComodo, posicionarMovel } from './geometria.js';
 import { texturaMadeira } from './textura.js';
+import { enquadrarFrente } from './frentes.js';
 
 const PASSO = 0.01; // arraste em passos de 1 cm
 const IMA = 0.05; // distância para encaixar nas pontas e nos vizinhos
@@ -37,7 +38,7 @@ export function encaixarNaParede(posicao, largura, comprimento, vizinhos = []) {
   return Math.round(Math.min(max, Math.max(0, v)) * 1000) / 1000;
 }
 
-export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMover = () => {} } = {}) {
+export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMover = () => {}, aoGirar = () => {}, aoAbrir = () => {} } = {}) {
   const { OrbitControls, RoomEnvironment, catalogo, acabamentos } = libs;
   const ac = new AbortController();
   const on = (el, ev, fn, o) => el.addEventListener(ev, fn, { signal: ac.signal, ...o });
@@ -136,6 +137,8 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   const grupos = new Map(); // id do móvel -> { json, g, movel, pecas: [] }
   let selecionado = null;
   let conflitos = new Set();
+  let perto = null; // id do móvel que a câmera acompanha de perto
+  let foco = null; // id do móvel visto de frente, sozinho, para editar portas e gavetas
   const realce = new THREE.Box3Helper(new THREE.Box3(), COR_SELECAO);
   realce.visible = false;
   cena.add(realce);
@@ -146,6 +149,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   let ultimo = 0;
   const pedir = () => { if (!quadro && ativo) quadro = requestAnimationFrame(desenharQuadro); };
   controles.addEventListener('change', pedir);
+  controles.addEventListener('start', aoGirar);
 
   function descartarObjeto(o) {
     o.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
@@ -205,16 +209,17 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     });
     const RH = 0.07;
     const RE = 0.012;
-    const rod = (x, z, lx, lz) => {
+    const rod = (parede, x, z, lx, lz) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(lx, RH, lz), matRodape);
       m.name = 'rodape_parede';
+      m.userData.parede = parede;
       m.position.set(x + lx / 2, RH / 2, z + lz / 2);
       m.receiveShadow = true;
       g.add(m);
     };
-    rod(0, 0, L, RE);
-    rod(L - RE, 0, RE, P);
-    rod(0, 0, RE, P);
+    rod(0, 0, 0, L, RE);
+    rod(1, L - RE, 0, RE, P);
+    rod(3, 0, 0, RE, P);
   }
 
   function enquadrar() {
@@ -271,17 +276,113 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     return enquadrarEsfera(c, r, new THREE.Vector3(0.55, 0.75, 0.9), aspecto, fovGraus);
   }
 
+  // ---------- foco num móvel ----------
+  // Câmera de frente para o móvel, na mesma escala que a interface usa para pôr os botões por cima.
+  function posicaoFoco() {
+    const it = grupos.get(foco);
+    const w = palco.clientWidth;
+    const h = palco.clientHeight;
+    if (!it || !w || !h) return null;
+    const { largura, altura, profundidade } = it.movel;
+    const e = enquadrarFrente(it.movel, w, h);
+    const dist = (h / 2) / (Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * e.escala);
+    const desvio = camera.view?.enabled ? camera.view.offsetY : 0;
+    const y = altura / 2 - (h / 2 - desvio - (e.y + (altura * e.escala) / 2)) / e.escala;
+    it.g.updateMatrixWorld(true);
+    return {
+      pos: it.g.localToWorld(new THREE.Vector3(largura / 2, y, profundidade + dist)),
+      alvo: it.g.localToWorld(new THREE.Vector3(largura / 2, y, profundidade)),
+    };
+  }
+  // Com foco, só aparecem o móvel, o piso e a parede em que ele está.
+  function aplicarFoco() {
+    const it = foco ? grupos.get(foco) : null;
+    grupos.forEach((x, id) => { x.g.visible = !it || id === foco; });
+    grupoComodo?.children.forEach((o) => { o.visible = !it || o.name === 'piso' || o.name === `parede_${it.movel.parede}`; });
+    controles.enabled = !it;
+    controles.maxPolarAngle = it ? Math.PI : Math.PI * 0.495;
+    controles.minDistance = it ? 0.1 : 0.8;
+    atualizarRealce();
+    sombraSuja = true;
+  }
+  // O móvel de perto, um pouco de lado, ainda no lugar dele no cômodo.
+  function posicaoPerto() {
+    const it = grupos.get(perto);
+    const { largura, altura, profundidade } = it.movel;
+    it.g.updateMatrixWorld(true);
+    const c = it.g.localToWorld(new THREE.Vector3(largura / 2, altura / 2, profundidade / 2));
+    const dir = new THREE.Vector3(0.5, 0.42, 1).applyQuaternion(it.g.quaternion);
+    const r = Math.max(0.5, Math.hypot(largura, altura, profundidade) / 2) * 1.12;
+    c.y -= r * 0.14; // os botões da câmera ocupam o pé da tela
+    return enquadrarEsfera(c, r, dir, camera.aspect, camera.fov);
+  }
+  function aproximar(id) {
+    if (!grupos.has(id)) return;
+    foco = null;
+    perto = id;
+    aplicarFoco();
+    irPara(posicaoPerto(), 0.6);
+  }
+  // De perto, some o móvel que ficar entre a câmera e o que está em edição.
+  const raioPerto = new THREE.Ray();
+  function esconderDaFrente(cam) {
+    const it = grupos.get(perto);
+    if (!it) return;
+    const { largura, altura, profundidade } = it.movel;
+    const alvos = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]
+      .map(([x, y]) => it.g.localToWorld(new THREE.Vector3(largura * x, altura * y, profundidade)));
+    const p = new THREE.Vector3();
+    grupos.forEach((x, id) => {
+      if (id === perto) return;
+      x.caixa ??= new THREE.Box3().setFromObject(x.g);
+      x.g.visible = !x.caixa.containsPoint(cam.position) && !alvos.some((a) => {
+        raioPerto.origin.copy(cam.position);
+        raioPerto.direction.copy(a).sub(cam.position).normalize();
+        return raioPerto.intersectBox(x.caixa, p) && p.distanceTo(cam.position) < a.distanceTo(cam.position) - 0.01;
+      });
+    });
+  }
+  // Tira da frente as paredes que ficariam entre a câmera e o cômodo.
+  function esconderParedes(cam) {
+    if (!grupoComodo || foco) return;
+    if (perto) esconderDaFrente(cam);
+    const { largura: L, profundidade: P } = comodoAtual;
+    const ve = [cam.position.z > 0, cam.position.x < L, cam.position.z < P, cam.position.x > 0];
+    grupoComodo.children.forEach((o) => {
+      const n = o.userData.parede ?? (o.name.startsWith('parede_') ? Number(o.name.slice(7)) : null);
+      if (n !== null && n !== 2) o.visible = ve[n];
+    });
+  }
+  function irPara({ pos, alvo }, dur) {
+    Object.assign(tween, { ativo: true, t: 0, dur: reduzMov ? 0.001 : dur, p0: camera.position.clone(), p1: pos, a0: controles.target.clone(), a1: alvo });
+    pedir();
+  }
+  function focar(id) {
+    if (!grupos.has(id)) return;
+    foco = id;
+    perto = null;
+    aplicarFoco();
+    const p = posicaoFoco();
+    if (p) irPara(p, 0.5);
+  }
+  function desfocar() {
+    if (!foco && !perto) return;
+    foco = null;
+    perto = null;
+    aplicarFoco();
+    vista('perspectiva');
+  }
+
   const tween = { ativo: false };
   function vista(nome) {
     if (!comodoAtual) return;
-    const { pos, alvo } = posicaoVista(nome);
-    Object.assign(tween, { ativo: true, t: 0, dur: reduzMov ? 0.001 : 0.8, p0: camera.position.clone(), p1: pos, a0: controles.target.clone(), a1: alvo });
-    pedir();
+    if (perto) { perto = null; aplicarFoco(); }
+    irPara(posicaoVista(nome), 0.8);
   }
 
   function atualizarRealce() {
     const item = selecionado && grupos.get(selecionado);
-    if (!item) { realce.visible = false; return; }
+    if (!item || foco) { realce.visible = false; return; }
     item.g.updateMatrixWorld(true);
     realce.box.setFromObject(item.g);
     realce.box.expandByScalar(0.01);
@@ -323,6 +424,8 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
       if (atual && atual.json === json) continue;
       if (atual) { cena.remove(atual.g); descartarObjeto(atual.g); }
       const { g, pecas } = montarMovel(m);
+      // quem está mexendo com as portas abertas continua vendo o móvel aberto
+      if (atual?.pecas.some((p) => p.para === 1)) pecas.forEach((p) => { p.t = 1; p.para = 1; aplicarPeca(p); });
       cena.add(g);
       grupos.set(m.id, { json, g, pecas, movel: m });
     }
@@ -330,8 +433,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
       if (!vivos.has(id)) { cena.remove(it.g); descartarObjeto(it.g); grupos.delete(id); }
     }
     if (selecionado && !grupos.has(selecionado)) selecionado = null;
-    atualizarRealce();
-    sombraSuja = true;
+    if ((foco && !grupos.has(foco)) || (perto && !grupos.has(perto))) desfocar(); else aplicarFoco();
     pedir();
   }
 
@@ -354,6 +456,12 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     pecas.forEach((p) => { p.para = abrir ? 1 : 0; });
     pedir();
     return abrir;
+  }
+
+  // O móvel (ou, sem id, algum deles) está com portas ou gavetas abertas?
+  function abertas(id) {
+    const lista = id ? [grupos.get(id)].filter(Boolean) : [...grupos.values()];
+    return lista.some((it) => it.pecas.some((p) => p.para === 1));
   }
 
   function aplicarPeca(p) {
@@ -386,6 +494,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
       continuar = true;
     }
     if (controles.update()) continuar = true;
+    esconderParedes(camera);
     if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
     renderer.render(cena, camera);
     if (continuar) pedir(); else ultimo = 0;
@@ -400,7 +509,19 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 62 : 50;
+    // no celular os botões da câmera ficam embaixo: o cômodo sobe um pouco para não ficar atrás deles
+    if (innerWidth < 1000 && h > 220) camera.setViewOffset(w, h, 0, 24, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    const p = foco && posicaoFoco();
+    if (p) {
+      tween.ativo = false;
+      camera.position.copy(p.pos);
+      controles.target.copy(p.alvo);
+      controles.update();
+    }
+    esconderParedes(camera);
+    // mudar o tamanho limpa o canvas: desenha já, para não piscar enquanto o painel sobe e desce
+    renderer.render(cena, camera);
     pedir();
   }
   const ro = new ResizeObserver(redimensionar);
@@ -420,7 +541,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     return ray;
   }
   function acertar(e) {
-    const alvos = [...grupos.values()].map((it) => it.g);
+    const alvos = [...grupos.values()].map((it) => it.g).filter((g) => g.visible);
     const hit = raio(e).intersectObjects(alvos, true)[0];
     if (!hit) return null;
     let o = hit.object;
@@ -484,7 +605,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     if (!ini || e.pointerId !== ini.id) return;
     const { hit, moveu } = ini;
     ini = null;
-    controles.enabled = true;
+    controles.enabled = !foco;
     if (arraste) {
       const { movel, nova } = arraste;
       arraste = null;
@@ -495,6 +616,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     if (hit.peca) {
       hit.peca.para = hit.peca.para ? 0 : 1;
       pedir();
+      aoAbrir();
     }
     if (hit.id !== selecionado) aoSelecionar(hit.id);
   };
@@ -524,6 +646,8 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
         }
       }
     }
+    const focoAntes = foco;
+    if (foco) { foco = null; aplicarFoco(); }
     const realceVisivel = realce.visible;
     realce.visible = false;
     const pr = renderer.getPixelRatio();
@@ -545,6 +669,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
       cam.position.copy(pos);
       cam.lookAt(alvo);
     }
+    esconderParedes(cam);
     renderer.shadowMap.needsUpdate = true;
     renderer.setPixelRatio(1);
     renderer.setSize(largura, altura, false);
@@ -554,6 +679,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     renderer.setPixelRatio(pr);
     realce.visible = realceVisivel;
     salvo.forEach(([p, t, para]) => { p.t = t; p.para = para; aplicarPeca(p); });
+    if (focoAntes) { foco = focoAntes; aplicarFoco(); }
     sombraSuja = true;
     redimensionar();
     renderer.render(cena, camera);
@@ -585,5 +711,5 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   }
 
   redimensionar();
-  return { desenhar, selecionar, vista, alternarPortas, renderizarPara, fotoAtual, destruir, definirConflitos, pontoNaTela };
+  return { desenhar, selecionar, vista, focar, aproximar, desfocar, abertas, alternarPortas, renderizarPara, fotoAtual, destruir, definirConflitos, pontoNaTela };
 }

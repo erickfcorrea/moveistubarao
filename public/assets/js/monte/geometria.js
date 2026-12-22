@@ -13,13 +13,13 @@
 // - puxador_<n>: filho da porta/gaveta, rente à face da frente (perfil embutido, não altera a caixa).
 
 import { caixaPlanta } from './modelo.js';
+import { rodapeDe } from './frentes.js';
 
 const E = 0.018; // espessura do MDF da caixa
 const F = 0.018; // espessura das frentes
 const FUNDO = 0.006; // chapa do fundo
 const FOLGA = 0.003; // folga entre frentes
 const TAMPO = 0.03; // espessura da bancada sobre o móvel
-const RODAPE = 0.1; // rodapé dos móveis de piso
 const RECUO_RODAPE = 0.05;
 const ANGULO_PORTA = 100;
 const ANGULO_BASCULANTE = 80;
@@ -46,12 +46,6 @@ function caixa(THREE, nome, material, x0, y0, z0, lx, ly, lz) {
   m.name = nome;
   m.position.set(x0 + lx / 2, y0 + ly / 2, z0 + lz / 2);
   return m;
-}
-
-function rodapeDe(movel, def) {
-  if (!movel.colunas.length) return 0;
-  if (typeof def?.rodape === 'number') return def.rodape;
-  return movel.elevacao <= 1e-6 ? RODAPE : 0;
 }
 
 export function construirMovel(THREE, movel, materiais, catalogo) {
