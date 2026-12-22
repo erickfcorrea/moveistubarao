@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { criarComodo, criarMovel, limitarMovel } from '../../public/assets/js/monte/modelo.js';
 import { encaixarNaParede } from '../../public/assets/js/monte/cena.js';
-import { lugarParaNovo, renovarIds, lerMedida, paraCm } from '../../public/assets/js/monte/ui.js';
+import { renovarIds, lerMedida, paraCm } from '../../public/assets/js/monte/ui.js';
+import { lugarParaNovo } from '../../public/assets/js/monte/encaixe.js';
 import { validarProjeto } from '../../public/assets/js/monte/validar.js';
 
 const cat = JSON.parse(fs.readFileSync('src/dados/modulos.json', 'utf8'));

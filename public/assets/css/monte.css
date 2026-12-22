@@ -237,7 +237,11 @@
 }
 .mt-modulo:hover { background: #fbf6ef; }
 .mt-modulo:disabled { opacity: .5; cursor: default; }
-.mt-modulo-ico { width: 48px; height: 40px; fill: #f3e6d5; stroke: var(--wood-dark); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.mt-modulo-ico { width: 100%; max-width: 96px; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+/* filtro do catálogo: uma linha que desliza de lado */
+.mt-filtro { display: flex; gap: .4rem; overflow-x: auto; margin: 0 -1rem; padding: 3px 1rem 6px; scrollbar-width: none; }
+.mt-filtro .mt-chip { flex: none; border-style: solid; }
+.mt-tipo-comodo { margin-bottom: 1.1rem; }
 .mt-modulo-nome { font-size: .92rem; line-height: 1.2; }
 .mt-modulo-med, .mt-item-med { font-size: .8rem; color: var(--ink-soft); }
 .mt-meus { list-style: none; display: flex; gap: .5rem; overflow-x: auto; margin: 0 -1rem 1rem; padding: 3px 1rem 6px; scrollbar-width: thin; }
@@ -247,7 +251,7 @@
   border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: inherit; font-size: .9rem; line-height: 1.2; color: var(--ink); cursor: pointer;
 }
 .mt-meu svg { margin-bottom: .25rem; }
-.mt-meu svg:not(.mt-modulo-ico) { fill: #f3e6d5; stroke: var(--wood-dark); stroke-width: 1.4; stroke-linecap: round; }
+.mt-meu svg { fill: #f3e6d5; stroke: var(--wood-dark); stroke-width: 1.4; stroke-linecap: round; }
 .mt-meu path { fill: none; }
 .mt-meu:active { background: #f4e9dc; }
 .mt-itens { gap: .35rem; }

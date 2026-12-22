@@ -10,7 +10,7 @@ const NOMES_PAREDE = ['fundo', 'direita', 'frente', 'esquerda'];
 const ROTULO_OBSTACULO = { janela: 'Janela', porta: 'Porta', coluna: 'Coluna', viga: 'Viga' };
 
 const COR = {
-  parede: '#3a3a3a', piso: '#fbfaf7', movel: '#e6cfa6', movelBorda: '#7a5c2e', destaque: '#d9731a',
+  parede: '#3a3a3a', piso: '#fbfaf7', movel: '#e6cfa6', movelBorda: '#7a5c2e', outro: '#e3e8ec', destaque: '#d9731a',
   cota: '#555555', texto: '#222222', obstaculo: '#8a8a8a',
 };
 
@@ -97,7 +97,10 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null, fo
   const rotulos = []; // desenhados depois das paredes para não ficarem cobertos
   // Convenção de planta: móveis de piso cheios; móveis suspensos (aéreos etc.) tracejados por cima.
   const suspenso = (m) => (m.elevacao ?? 0) >= 1.0;
-  const ordem = [...(comodo.moveis ?? [])].sort((a, b) => suspenso(a) - suspenso(b));
+  const defDe = (m) => catalogo?.modulos?.[m.tipo] ?? {};
+  // De baixo para cima: tapetes, móveis, o que está em cima deles e os suspensos. O forno fica dentro da torre.
+  const camada = (m) => (defDe(m).passa === true ? 0 : defDe(m).apoia ? 2 : suspenso(m) ? 3 : 1);
+  const ordem = (comodo.moveis ?? []).filter((m) => !defDe(m).embute).sort((a, b) => camada(a) - camada(b));
   const ocupado = []; // caixas já rotuladas, para não escrever um rótulo por cima de outro
   const sobrepoe = (a, b) => a.x0 < b.x1 - 1e-6 && b.x0 < a.x1 - 1e-6 && a.z0 < b.z1 - 1e-6 && b.z0 < a.z1 - 1e-6;
   let temSuspenso = false;
@@ -108,27 +111,34 @@ export function plantaSVG(comodo, catalogo, { largura = 800, destaque = null, fo
     const w = (c.x1 - c.x0) * s;
     const h = (c.z1 - c.z0) * s;
     const marcado = destaque != null && m.id === destaque;
-    const alto = suspenso(m);
+    const alto = suspenso(m) && !defDe(m).apoia;
+    const planejado = (defDe(m).grupo ?? 'planejado') === 'planejado';
     if (alto) temSuspenso = true;
     const traco = alto ? ` stroke-dasharray="${n2(fs * 0.5)} ${n2(fs * 0.35)}"` : '';
-    const preenche = marcado ? '#f6c98f' : alto ? 'none' : COR.movel;
+    const preenche = marcado ? '#f6c98f' : alto || defDe(m).passa === true ? 'none' : planejado ? COR.movel : COR.outro;
     partes.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="${preenche}" stroke="${marcado ? COR.destaque : COR.movelBorda}" stroke-width="${marcado ? 3 : 1.2}"${traco}/>`);
     const nome = catalogo?.modulos?.[m.tipo]?.nome ?? m.tipo;
-    const livre = !ocupado.some((o) => sobrepoe(o, c));
+    const livre = defDe(m).passa !== true && !defDe(m).apoia && !ocupado.some((o) => sobrepoe(o, c));
     // Módulo fino demais (ex.: painel) ou debaixo de outro rótulo: a cadeia de cotas já mostra a largura.
+    const fundo = planejado ? COR.movel : COR.outro;
     if (livre && Math.min(w, h) >= fs * 1.2) {
       ocupado.push(c);
       const cabeNome = w >= nome.length * fs * 0.55;
       if (cabeNome && h >= fs * 2.6) {
-        rotulos.push(texto(x + w / 2, y + h / 2 - fs * 0.6, nome, fs * 0.85, { halo: COR.movel }));
-        rotulos.push(texto(x + w / 2, y + h / 2 + fs * 0.6, cm(m.largura), fs * 0.85, { peso: 'bold', halo: COR.movel }));
+        rotulos.push(texto(x + w / 2, y + h / 2 - fs * 0.6, nome, fs * 0.85, { halo: fundo }));
+        rotulos.push(texto(x + w / 2, y + h / 2 + fs * 0.6, cm(m.largura), fs * 0.85, { peso: 'bold', halo: fundo }));
+      } else if (!planejado) {
+        // eletros e mobília: o que é interessa mais que a medida
+        const curto = nome.split(' ')[0];
+        const tam = Math.min(fs * 0.8, (w * 1.7) / curto.length);
+        if (tam >= fs * 0.55) rotulos.push(texto(x + w / 2, y + h / 2, curto, tam, { halo: fundo }));
       } else {
-        rotulos.push(texto(x + w / 2, y + h / 2, cm(m.largura), fs * 0.85, { peso: 'bold', halo: COR.movel }));
+        rotulos.push(texto(x + w / 2, y + h / 2, cm(m.largura), fs * 0.85, { peso: 'bold', halo: fundo }));
       }
     }
     const faixa = m.parede === 0 || m.parede === 2 ? [c.x0, c.x1] : m.parede === 1 || m.parede === 3 ? [c.z0, c.z1] : null;
     // Mesma faixa repetida (aéreo em cima do balcão) aparece uma vez só na cadeia de cotas.
-    if (faixa && !cadeias[m.parede].some(([a, b]) => Math.abs(a - faixa[0]) < 0.005 && Math.abs(b - faixa[1]) < 0.005)) cadeias[m.parede].push(faixa);
+    if (faixa && planejado && !cadeias[m.parede].some(([a, b]) => Math.abs(a - faixa[0]) < 0.005 && Math.abs(b - faixa[1]) < 0.005)) cadeias[m.parede].push(faixa);
   }
   if (temSuspenso) rotulos.push(texto(larg - fs, titulo / 2 + fs * 0.4, 'Tracejado: móvel suspenso', fs * 0.8, { ancora: 'end', cor: COR.cota }));
 

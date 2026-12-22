@@ -2,10 +2,12 @@
 // sob demanda), "Tirar foto" e envio para a marcenaria (upload + WhatsApp com o link).
 // As funções puras do começo (etapas de qualidade, texto do WhatsApp, nomes) são testadas no Node.
 import { resumoTexto, tabelaMoveis, serializar } from './modelo.js';
+import { pecasDe } from './frentes.js';
 import { plantaSVG } from './planta.js';
 import { nomesAcabamento, textoAcabamento, contatoDaPagina } from './apoio.js';
 
 const MB = 1024 * 1024;
+const cm = (m) => String(Math.round(m * 1000) / 10).replace('.', ',');
 // Limite da API (4 MB) menos uma folga para os cabeçalhos do multipart; o JSON é contado à parte.
 export const LIMITE_ENVIO = 4 * MB - 64 * 1024;
 export const LIMITE_PDF = 2.5 * MB;
@@ -209,6 +211,51 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
   }
   rodape();
 
+  // Cada móvel visto de frente, todos na mesma escala, com a medida de cada porta, gaveta e vão.
+  function desenharFrentes(c) {
+    const moveis = c.moveis.filter((m) => m.colunas.length);
+    if (!moveis.length) return;
+    const escala = Math.min(34, util / Math.max(...moveis.map((m) => m.largura))); // mm por metro
+    const nova = (continua) => {
+      doc.addPage();
+      titulo(`${c.nome}: portas e gavetas${continua ? ' (continuação)' : ''}`, M + 6, 14);
+      legenda('Cada parte com largura × altura, em centímetros', M + 13);
+    };
+    nova(false);
+    let x = M;
+    let topo = M + 19;
+    let alturaDaLinha = 0;
+    moveis.forEach((m) => {
+      const nome = `${catalogo.modulos[m.tipo]?.nome ?? m.tipo} ${cm(m.largura)} × ${cm(m.altura)} × ${cm(m.profundidade)}`;
+      doc.setFontSize(8.5);
+      const w = m.largura * escala;
+      const h = m.altura * escala;
+      const ocupa = Math.max(w, doc.getTextWidth(t(nome)));
+      if (x > M && x + ocupa > M + util) { x = M; topo += alturaDaLinha + 8; alturaDaLinha = 0; }
+      if (topo + h + 6 > H - 20) { rodape(); nova(true); x = M; topo = M + 19; alturaDaLinha = 0; }
+      doc.setTextColor(30);
+      doc.text(t(nome), x, topo + 3);
+      const y0 = topo + 5;
+      doc.setDrawColor(90);
+      doc.setFillColor(248, 244, 237);
+      doc.rect(x, y0, w, h, 'FD');
+      for (const p of pecasDe(m, catalogo)) {
+        const [px, py, pw, ph] = [x + p.x * escala, y0 + h - (p.y + p.altura) * escala, p.largura * escala, p.altura * escala];
+        if (p.tipo === 'nicho') doc.setFillColor(255, 255, 255); else doc.setFillColor(240, 228, 208);
+        doc.rect(px, py, pw, ph, 'FD');
+        const estreita = pw < 13;
+        const linhas = estreita && ph >= 7 ? [`${cm(p.largura)} ×`, cm(p.altura)] : [`${cm(p.largura)} × ${cm(p.altura)}`];
+        if (pw >= 13 && ph >= 9) linhas.push(p.tipo === 'nicho' ? 'aberto' : p.tipo);
+        doc.setFontSize(Math.min(7, estreita ? pw * 0.75 : 7, ph * 2));
+        const passo = doc.getFontSize() * 0.42;
+        linhas.forEach((l, k) => doc.text(t(l), px + pw / 2, py + ph / 2 + passo * (k - (linhas.length - 1) / 2) + passo * 0.33, { align: 'center' }));
+      }
+      x += ocupa + 8;
+      alturaDaLinha = Math.max(alturaDaLinha, h + 5);
+    });
+    rodape();
+  }
+
   for (let i = 0; i < projeto.comodos.length; i++) {
     const c = projeto.comodos[i];
     const v = vistas[i];
@@ -280,6 +327,7 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
       }
     }
     rodape();
+    desenharFrentes(c);
   }
   return doc.output('blob');
 }

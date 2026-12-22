@@ -4,6 +4,7 @@
 import { criarMateriais, construirMovel, construirComodo, posicionarMovel } from './geometria.js';
 import { texturaMadeira } from './textura.js';
 import { enquadrarFrente } from './frentes.js';
+import { apoiadosEm, furosDe, suporteDe } from './encaixe.js';
 
 const PASSO = 0.01; // arraste em passos de 1 cm
 const IMA = 0.05; // distância para encaixar nas pontas e nos vizinhos
@@ -130,6 +131,22 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     return m;
   }
 
+  // Cor própria do item: inox, tecido cinza, metal preto... (grupos em catalogo.cores)
+  const matsCor = new Map();
+  const BASE_DA_COR = { aparelho: base.Corpo, tecido: base.Tecido, metal: base.Metal };
+  function materialDaCor(grupo, id) {
+    const chave = `${grupo} ${id}`;
+    if (!matsCor.has(chave)) {
+      const info = catalogo.cores[grupo].find((c) => c.id === id) ?? catalogo.cores[grupo][0];
+      const m = BASE_DA_COR[grupo].clone();
+      m.color.set(info.cor);
+      m.metalness = info.metal ?? 0;
+      m.roughness = info.rug ?? 0.95;
+      matsCor.set(chave, m);
+    }
+    return matsCor.get(chave);
+  }
+
   // ---------- estado da cena ----------
   let comodoAtual = null;
   let grupoComodo = null;
@@ -173,15 +190,18 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     return pecas;
   }
 
-  function montarMovel(movel) {
-    const g = construirMovel(THREE, movel, base, catalogo);
+  function montarMovel(movel, furos) {
+    const g = construirMovel(THREE, movel, base, catalogo, furos);
+    const grupoCor = (catalogo.modulos[movel.tipo].cor ?? []).find((c) => c !== 'madeira');
+    const cor = grupoCor ? materialDaCor(grupoCor, movel.cor) : null;
     const mdf = materialMDF(movel.mdf);
     const pux = materialPuxador(movel.puxador);
     g.traverse((o) => {
       if (!o.isMesh) return;
-      o.castShadow = true;
+      o.castShadow = !o.material.transparent;
       o.receiveShadow = true;
-      if (o.material === base.MDF) o.material = mdf;
+      if (cor && o.material === BASE_DA_COR[grupoCor]) o.material = cor;
+      else if (o.material === base.MDF) o.material = mdf;
       else if (o.material === base.Puxador) o.material = pux;
     });
     posicionarMovel(g, movel, comodoAtual);
@@ -297,7 +317,9 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   // Com foco, só aparecem o móvel, o piso e a parede em que ele está.
   function aplicarFoco() {
     const it = foco ? grupos.get(foco) : null;
-    grupos.forEach((x, id) => { x.g.visible = !it || id === foco; });
+    // o forno aparece no vão da torre
+    const dentro = it ? new Set(apoiadosEm(it.movel, comodoAtual, catalogo).map((m) => m.id)) : null;
+    grupos.forEach((x, id) => { x.g.visible = !it || id === foco || dentro.has(id); });
     grupoComodo?.children.forEach((o) => { o.visible = !it || o.name === 'piso' || o.name === `parede_${it.movel.parede}`; });
     controles.enabled = !it;
     controles.maxPolarAngle = it ? Math.PI : Math.PI * 0.495;
@@ -332,8 +354,9 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     const alvos = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]
       .map(([x, y]) => it.g.localToWorld(new THREE.Vector3(largura * x, altura * y, profundidade)));
     const p = new THREE.Vector3();
+    const segura = suporteDe(it.movel, comodoAtual, catalogo)?.id;
     grupos.forEach((x, id) => {
-      if (id === perto) return;
+      if (id === perto || id === segura) return;
       x.caixa ??= new THREE.Box3().setFromObject(x.g);
       x.g.visible = !x.caixa.containsPoint(cam.position) && !alvos.some((a) => {
         raioPerto.origin.copy(cam.position);
@@ -419,11 +442,12 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     const vivos = new Set();
     for (const m of comodo.moveis) {
       vivos.add(m.id);
-      const json = JSON.stringify(m);
+      const furos = furosDe(m, comodo, catalogo);
+      const json = JSON.stringify([m, furos]);
       const atual = grupos.get(m.id);
       if (atual && atual.json === json) continue;
       if (atual) { cena.remove(atual.g); descartarObjeto(atual.g); }
-      const { g, pecas } = montarMovel(m);
+      const { g, pecas } = montarMovel(m, furos);
       // quem está mexendo com as portas abertas continua vendo o móvel aberto
       if (atual?.pecas.some((p) => p.para === 1)) pecas.forEach((p) => { p.t = 1; p.para = 1; aplicarPeca(p); });
       cena.add(g);
@@ -693,7 +717,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     ac.abort();
     controles.dispose();
     cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-    [...matsMDF.values(), ...matsPux.values(), ...Object.values(base), matPiso, matRodape, ...matsParede].forEach((m) => m.dispose());
+    [...matsMDF.values(), ...matsPux.values(), ...matsCor.values(), ...Object.values(base), matPiso, matRodape, ...matsParede].forEach((m) => m.dispose());
     texturas.forEach((t) => t.dispose());
     if (envRT) envRT.dispose();
     fundo.dispose();

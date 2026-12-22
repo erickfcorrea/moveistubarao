@@ -13,8 +13,12 @@ export async function nomesAcabamento() {
   return mapaAcabamentos(await carregando);
 }
 
-export const textoAcabamento = (nomes, linha) =>
-  `MDF ${nomes.mdf.get(linha.mdf) ?? linha.mdf}; puxador ${nomes.puxador.get(linha.puxador) ?? linha.puxador}`;
+// Planejados: MDF e puxador. Os demais (eletros, camas, louças) mostram a cor e a madeira, quando têm.
+export function textoAcabamento(nomes, linha) {
+  const mdf = `MDF ${nomes.mdf.get(linha.mdf) ?? linha.mdf}`;
+  if (linha.planejado === false) return [linha.cor, linha.madeira && mdf].filter(Boolean).join('; ') || '—';
+  return `${mdf}; puxador ${nomes.puxador.get(linha.puxador) ?? linha.puxador}`;
+}
 
 /** Contato da marcenaria, gravado pelo build em data-* da seção do editor. */
 export function contatoDaPagina() {
