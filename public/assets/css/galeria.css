@@ -67,17 +67,9 @@
 .gallery-item:hover::before,
 .gallery-item:focus-visible::before { transform: scaleX(1); }
 
-/* Formatos (classes aplicadas pelo JS conforme a proporção real da foto) */
-.gallery-item.is-portrait { grid-row: span 2; }
-/* celular: fotos deitadas ocupam 1 célula (4:3, sem corte); a cada 5, uma ganha largura total para dar ritmo */
-.gallery-item.is-landscape:nth-child(5n+1) { grid-column: span 2; grid-row: span 2; }
-.gallery-item.is-wide { grid-column: span 2; }
-@media (min-width: 700px) {
-  .gallery-item.is-landscape:nth-child(5n+1) { grid-column: auto; grid-row: auto; }
-  .gallery-item.is-feature { grid-column: span 2; grid-row: span 2; }
-}
-
-/* ---------- Filtros ---------- */
+/* ---------- Troca de ambiente e filtros ---------- */
+.filter-bar.amb-abas { margin-bottom: 0; padding-top: 1.25rem; }
+.amb-abas a { display: inline-flex; align-items: center; text-decoration: none; }
 .filter-bar {
   display: flex;
   gap: .5rem;
@@ -105,7 +97,7 @@
   transition: background-color .25s, color .25s, border-color .25s;
 }
 .filter-chip:hover { border-color: var(--wood); color: var(--ink); }
-.filter-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filter-chip[aria-pressed="true"], .filter-chip[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .galeria-status {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
