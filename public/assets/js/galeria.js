@@ -132,7 +132,7 @@
       pagina.hidden = !chip.dataset.pagina;
       if (chip.dataset.pagina) {
         pagina.href = chip.dataset.pagina;
-        pagina.textContent = `Ver as ${chip.dataset.total} fotos de ${nomeDe(filtro).toLowerCase()}`;
+        pagina.textContent = `Ver todas as ${chip.dataset.total} fotos`;
       }
       formatar(filtravel);
       const n = visiveis(filtravel).length;
