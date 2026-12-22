@@ -7,7 +7,9 @@ import { chromium } from 'playwright';
 
 const base = process.argv[2] || 'http://127.0.0.1:8000';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', '404.html'];
+// 'monte:<aba>' abre o editor com um móvel e confere cada aba do painel
+const abas = ['comodo', 'moveis', 'editar', 'planta', 'enviar'];
+const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', '404.html', ...abas.map((a) => `monte:${a}`)];
 const telas = [{ width: 320, height: 640, celular: true }, { width: 390, height: 844, celular: true }, { width: 1280, height: 800 }];
 const falhas = [];
 const navegador = await chromium.launch();
@@ -17,7 +19,20 @@ for (const t of telas) {
     const p = await ctx.newPage();
     const bloqueios = [];
     p.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) bloqueios.push(m.text().slice(0, 120)); });
-    await p.goto(`${base}/${pg}`, { waitUntil: 'networkidle' }).catch(() => {});
+    const aba = pg.startsWith('monte:') ? pg.slice(6) : null;
+    await p.goto(`${base}/${aba ? 'monte-seu-projeto.html' : pg}`, { waitUntil: 'networkidle' }).catch(() => {});
+    if (aba) {
+      // o projeto fica salvo entre as páginas do mesmo aparelho: só escolhe o modelo na primeira vez
+      if (await p.isVisible('[data-modelo="lavanderia"]')) await p.click('[data-modelo="lavanderia"]');
+      await p.waitForSelector('.mt-editor:not([hidden])');
+      await p.evaluate(() => { const c = window.monte.obter().projeto.comodos[0]; window.monte.atualizar((s) => ({ ...s, sel: c.moveis[0].id })); });
+      await p.click(`[data-aba="${aba}"]`);
+      // o resultado de uma mudança de medida tem de aparecer sem rolar o painel
+      if (aba === 'editar') {
+        const cabe = await p.evaluate(() => document.querySelector('.mt-regua').getBoundingClientRect().bottom <= document.querySelector('.mt-abas').getBoundingClientRect().top || innerHeight < 660 || innerWidth >= 1000);
+        if (!cabe) falhas.push(`${pg} em ${t.width}px: controle de medida escondido atrás das abas`);
+      }
+    }
     const r = await p.evaluate(async (fonte) => {
       (0, eval)(fonte);
       const vis = (e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && !e.closest('[inert]'); };

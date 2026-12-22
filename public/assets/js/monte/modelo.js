@@ -292,6 +292,9 @@ function limitarFrentes(movel, catalogo) {
   return novo;
 }
 
+// Medida em centímetros para os avisos do editor (uma casa só quando precisa).
+const fmtCm = (n) => String(Math.round(n * 1000) / 10).replace('.', ',');
+
 export function limitarMovel(movel, catalogo, comodo) {
   const def = catalogo.modulos[movel.tipo];
   const avisos = [];
@@ -305,7 +308,7 @@ export function limitarMovel(movel, catalogo, comodo) {
     const v = limitar(original, min, max);
     m[campo] = v;
     if (Math.abs(v - original) > EPS) {
-      avisos.push(`${nome}: ${rotulo.toLowerCase()} ajustada para ${fmt(v)} m (${original > max ? 'máximo' : 'mínimo'} do módulo).`);
+      avisos.push(`${nome}: ${rotulo.toLowerCase()} ajustada para ${fmtCm(v)} cm (${original > max ? 'máximo' : 'mínimo'} do módulo).`);
     }
   }
 
@@ -316,7 +319,7 @@ export function limitarMovel(movel, catalogo, comodo) {
     if (elev + m.altura > comodo.altura + EPS) {
       m.altura = Math.max(def.altura[1], comodo.altura - elev);
     }
-    avisos.push(`${nome}: ajustado para caber no pé-direito de ${fmt(comodo.altura)} m.`);
+    avisos.push(`${nome}: ajustado para caber no pé-direito de ${fmtCm(comodo.altura)} cm.`);
   }
 
   if (m.parede === null || m.parede === undefined) {
@@ -343,7 +346,7 @@ export function limitarMovel(movel, catalogo, comodo) {
       const comprimento = m.parede % 2 === 0 ? comodo.largura : comodo.profundidade;
       const maxPos = comprimento - m.largura;
       if (maxPos < 0) {
-        avisos.push(`${nome}: não cabe nesta parede (${fmt(comprimento)} m).`);
+        avisos.push(`${nome}: não cabe nesta parede (${fmtCm(comprimento)} cm).`);
         m.posicao = 0;
       } else {
         const pos = limitar(num(m.posicao, 0), 0, maxPos);

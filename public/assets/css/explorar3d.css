@@ -195,3 +195,10 @@
 .x3d-cta-texto strong { font-family: var(--font-display, inherit); font-size: clamp(1.15rem, 2.4vw, 1.45rem); }
 .x3d-cta-texto span { color: var(--ink-soft); }
 @media (max-width: 600px) { .x3d-cta-criar .btn { width: 100%; justify-content: center; } }
+
+/* Celular: o ambiente em 3D vem primeiro; o convite para criar fica logo depois */
+@media (max-width: 700px) {
+  .x3d { display: flex; flex-direction: column; padding-top: 1rem; }
+  .x3d > * { flex: none; }
+  .x3d-cta-criar { order: 1; margin: 1.25rem 0 0; }
+}

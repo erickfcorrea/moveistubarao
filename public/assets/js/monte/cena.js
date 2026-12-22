@@ -37,7 +37,7 @@ export function encaixarNaParede(posicao, largura, comprimento, vizinhos = []) {
   return Math.round(Math.min(max, Math.max(0, v)) * 1000) / 1000;
 }
 
-export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMover = () => {} } = {}) {
+export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMover = () => {}, aoGirar = () => {} } = {}) {
   const { OrbitControls, RoomEnvironment, catalogo, acabamentos } = libs;
   const ac = new AbortController();
   const on = (el, ev, fn, o) => el.addEventListener(ev, fn, { signal: ac.signal, ...o });
@@ -146,6 +146,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   let ultimo = 0;
   const pedir = () => { if (!quadro && ativo) quadro = requestAnimationFrame(desenharQuadro); };
   controles.addEventListener('change', pedir);
+  controles.addEventListener('start', aoGirar);
 
   function descartarObjeto(o) {
     o.traverse((x) => { if (x.geometry) x.geometry.dispose(); });
@@ -400,7 +401,11 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 62 : 50;
+    // no celular os botões da câmera ficam embaixo: o cômodo sobe um pouco para não ficar atrás deles
+    if (innerWidth < 1000 && h > 220) camera.setViewOffset(w, h, 0, 24, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    // mudar o tamanho limpa o canvas: desenha já, para não piscar enquanto o painel sobe e desce
+    renderer.render(cena, camera);
     pedir();
   }
   const ro = new ResizeObserver(redimensionar);
