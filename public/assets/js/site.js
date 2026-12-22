@@ -74,13 +74,13 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 
   // Botão flutuante do WhatsApp some quando uma seção com o próprio botão de contato está na tela
   const flutuante = document.querySelector('.whatsapp-float');
-  const comContato = document.querySelectorAll('#simulador, #quiz, #orcamento');
+  const comContato = document.querySelectorAll('#simulador, #quiz, #orcamento, #explorar');
   if (flutuante && comContato.length && 'IntersectionObserver' in window) {
     const visiveis = new Set();
     const obs = new IntersectionObserver((entradas) => {
       entradas.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
       flutuante.classList.toggle('is-hidden', visiveis.size > 0);
-    }, { threshold: 0.15 });
+    }, { rootMargin: '-15% 0px' });
     comContato.forEach((el) => obs.observe(el));
   }
 
