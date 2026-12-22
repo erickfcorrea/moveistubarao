@@ -185,7 +185,7 @@
       <p class="visor-legenda"></p>
       <div class="visor-acoes">
         <button class="visor-bt visor-ant" type="button" aria-label="Foto anterior">${icon('M15 5l-7 7 7 7')}</button>
-        <a class="btn btn-primary visor-cta" target="_blank" rel="noopener">Quero um assim</a>
+        <a class="btn btn-primary visor-cta" href="https://wa.me/${numero}" target="_blank" rel="noopener">Quero um assim</a>
         <button class="visor-bt visor-prox" type="button" aria-label="Próxima foto">${icon('M9 5l7 7-7 7')}</button>
       </div>
     </div>`;

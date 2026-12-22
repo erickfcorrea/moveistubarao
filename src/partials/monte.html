@@ -7,6 +7,7 @@
                 <header class="section-head mt-head">
                     <h1 id="mt-h1">Monte o seu ambiente</h1>
                     <p>Informe as medidas, coloque os móveis e mande para a gente orçar.</p>
+                    <button type="button" class="mt-bt-texto mt-ver-tutorial" data-ver-tutorial><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z"/></svg>Ver como funciona</button>
                 </header>
                 <p class="mt-aviso-inicio" role="alert" data-aviso hidden></p>
                 <button type="button" class="btn btn-outline mt-voltar" data-voltar hidden>Voltar ao projeto</button>
@@ -140,5 +141,19 @@
                     </div>
                 </div>
             </div>
+            <dialog class="mt-tutorial" aria-labelledby="mt-tut-t" data-tutorial>
+                <div class="mt-tut-cab">
+                    <h2 id="mt-tut-t">Como montar o seu projeto</h2>
+                    <button type="button" class="mt-topo-bt" data-fechar-tutorial aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </div>
+                <div class="mt-tut-corpo">
+                    <div class="mt-tut-video" role="group" aria-label="Vídeo sem som mostrando o editor sendo usado. Os passos estão escritos ao lado.">
+                        <video width="540" height="960" muted playsinline preload="none" poster="assets/video/tutorial-monte.webp" data-video></video>
+                        <button type="button" class="mt-tut-play" data-tocar aria-label="Pausar vídeo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" data-ico-tocar/><path d="M8 5v14M16 5v14" data-ico-pausar/></svg></button>
+                    </div>
+                    <ol class="mt-tut-passos" data-passos></ol>
+                </div>
+                <button type="button" class="btn btn-primary" data-fechar-tutorial>Começar</button>
+            </dialog>
             <noscript><p class="mt-dica">O editor precisa de JavaScript ativado.</p></noscript>
         </section>
