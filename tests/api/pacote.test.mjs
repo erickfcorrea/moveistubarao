@@ -162,3 +162,14 @@ test('limpa_gravacao_parcial', async () => {
   assert.equal(gravados.length, 1);
   assert.deepEqual(removidos, gravados);
 });
+
+test('aceita_ate_quatro_fotos_do_lugar', async () => {
+  const a = armazem();
+  const r = await enviar(pacote({ arquivos: { 'projeto.pdf': PDF, 'foto-1.jpg': JPEG, 'foto-4.jpg': JPEG } }), a);
+  assert.equal(r.status, 201);
+  assert.equal(a.chamadas.find((c) => c.caminho.endsWith('foto-1.jpg')).contentType, 'image/jpeg');
+  for (const nome of ['foto-0.jpg', 'foto-5.jpg', 'foto-1.png', '../foto-1.jpg']) {
+    assert.equal((await enviar(pacote({ arquivos: { [nome]: JPEG } }), armazem())).status, 400, nome);
+  }
+  assert.equal((await enviar(pacote({ arquivos: { 'foto-1.jpg': PNG } }), armazem())).status, 400);
+});

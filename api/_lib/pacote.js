@@ -13,7 +13,7 @@ const ENVIOS_POR_HORA = 5;
 const HORA = 60 * 60 * 1000;
 const CAMPOS_TEXTO = ['projeto', 'site', 'tempoMontagem'];
 const BASE62 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-const NOME = /^(c[0-5]-(frente|cima|perspectiva)\.jpg|c[0-5]-planta\.png|projeto\.pdf)$/;
+const NOME = /^(c[0-5]-(frente|cima|perspectiva)\.jpg|c[0-5]-planta\.png|foto-[1-4]\.jpg|projeto\.pdf)$/;
 const ID = /^[A-Za-z0-9]{22}$/;
 const TIPO_ESPERADO = { jpg: 'jpeg', png: 'png', pdf: 'pdf' };
 const CONTENT_TYPE = { jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf' };
@@ -42,6 +42,8 @@ export function tipoArquivo(bytes) {
   return null;
 }
 
+// Fotos da casa do cliente: não ficam guardadas em cache nenhum (ver api/projetos/[id].js).
+export const ehFoto = (nome) => /^foto-/.test(nome ?? '');
 export const nomeValido = (nome) => typeof nome === 'string' && NOME.test(nome);
 
 export const prefixo = (env) => (env?.VERCEL_ENV === 'production' ? 'producao/' : 'homo/');

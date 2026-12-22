@@ -1,7 +1,7 @@
 // GET /api/projetos/<id>               → projeto.json
 // GET /api/projetos/<id>?arquivo=<nome> → imagem/PDF do pacote
 import { get } from '@vercel/blob';
-import { idValido, nomeValido, prefixo, contentTypeDe } from '../_lib/pacote.js';
+import { ehFoto, idValido, nomeValido, prefixo, contentTypeDe } from '../_lib/pacote.js';
 
 const naoEncontrado = () =>
   Response.json({ erro: 'Projeto não encontrado.' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
@@ -27,7 +27,8 @@ export async function GET(request) {
     status: 200,
     headers: {
       'Content-Type': contentTypeDe(nome),
-      'Cache-Control': arquivo ? 'private, max-age=86400' : 'no-store',
+      'Cache-Control': arquivo && !ehFoto(arquivo) ? 'private, max-age=86400' : 'no-store',
+      'X-Robots-Tag': 'noindex, noimageindex',
       // PDF enviado pelo visitante: baixa em vez de abrir no domínio do site.
       ...(nome.endsWith('.pdf') ? { 'Content-Disposition': 'attachment; filename="projeto.pdf"' } : {}),
     },
