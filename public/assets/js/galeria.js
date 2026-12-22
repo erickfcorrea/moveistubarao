@@ -103,7 +103,7 @@
     status.setAttribute('aria-live', 'polite');
     filtravel.before(status);
     const todos = Array.from(filtravel.querySelectorAll('.gallery-item'));
-    // No celular, "Todos" mostra só a 1ª foto de cada ambiente (a home fica curta); "Ver mais" abre o resto.
+    // "Todos" começa com 1 foto de cada ambiente no celular e 2 no computador (a home fica curta); "Ver mais" abre o resto.
     const pequeno = window.matchMedia('(max-width: 600px)');
     const ordem = {};
     todos.forEach((el) => { el.dataset.ordem = ordem[el.dataset.ambiente] = (ordem[el.dataset.ambiente] ?? -1) + 1; });
@@ -112,19 +112,27 @@
     const mais = document.createElement('button');
     mais.type = 'button';
     mais.className = 'btn btn-ghost galeria-mais';
-    filtravel.after(mais);
+    const pagina = document.createElement('a');
+    pagina.className = 'btn btn-ghost galeria-mais';
+    filtravel.after(mais, pagina);
     mais.addEventListener('click', () => { expandido = true; aplicar(atual); });
 
     const aplicar = (filtro, animar = true) => {
       const antes = new Map(todos.filter((el) => !el.hidden).map((el) => [el, el.getBoundingClientRect()]));
       atual = filtro;
-      const limitar = filtro === 'todos' && pequeno.matches && !expandido;
+      const limite = filtro === 'todos' && !expandido ? (pequeno.matches ? 1 : 2) : Infinity;
       todos.forEach((el) => {
-        el.hidden = (filtro !== 'todos' && el.dataset.ambiente !== filtro) || (limitar && el.dataset.ordem !== '0');
+        el.hidden = (filtro !== 'todos' && el.dataset.ambiente !== filtro) || el.dataset.ordem >= limite;
       });
-      const ocultas = limitar ? todos.filter((el) => el.hidden).length : 0;
+      const ocultas = filtro === 'todos' ? todos.filter((el) => el.hidden).length : 0;
       mais.hidden = !ocultas;
       mais.textContent = `Ver mais ${ocultas} fotos`;
+      const chip = chips.find((c) => c.dataset.filtro === filtro);
+      pagina.hidden = !chip.dataset.pagina;
+      if (chip.dataset.pagina) {
+        pagina.href = chip.dataset.pagina;
+        pagina.textContent = `Ver as ${chip.dataset.total} fotos de ${nomeDe(filtro).toLowerCase()}`;
+      }
       formatar(filtravel);
       const n = visiveis(filtravel).length;
       status.textContent = `${n} ${n === 1 ? 'foto' : 'fotos'} de ${filtro === 'todos' ? 'todos os ambientes' : nomeDe(filtro)}`;
