@@ -12,15 +12,17 @@
 .gallery-container {
   --cols: 2;
   --gap: clamp(.5rem, 1.4vw, 1rem);
-  --row: calc((min(100vw, 1320px) - 2rem) / var(--cols) * .75);
+  --row: calc((min(100vw, 1320px) - 2 * clamp(1rem, 4vw, 2.5rem) - var(--gap) * (var(--cols) - 1)) / var(--cols) * .75);
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-auto-rows: var(--row);
   grid-auto-flow: row dense;
   gap: var(--gap);
 }
-@media (min-width: 700px)  { .gallery-container { --cols: 3; } }
-@media (min-width: 1100px) { .gallery-container { --cols: 4; } }
+/* --m2, --m3 e --m4: lugar da foto com 2, 3 e 4 colunas, calculado no build */
+.gallery-item { grid-area: var(--m2, auto); }
+@media (min-width: 700px)  { .gallery-container { --cols: 3; } .gallery-item { grid-area: var(--m3, auto); } }
+@media (min-width: 1100px) { .gallery-container { --cols: 4; } .gallery-item { grid-area: var(--m4, auto); } }
 
 .gallery-item {
   position: relative;

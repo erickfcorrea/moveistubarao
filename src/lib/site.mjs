@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { runInThisContext } from 'node:vm';
 import { medidas, recorteRetrato, imagemOg, corMedia } from './imagens.mjs';
 
 // o build do Astro roda a partir da raiz do projeto (o código empacotado fica em dist/, então import.meta.url não serve)
@@ -36,6 +37,15 @@ export const og = (caminho) => imagemOg(RAIZ, caminho);
 export const retrato = (caminho) => recorteRetrato(RAIZ, caminho);
 export const tamanhos = (caminho) => medidas(RAIZ, caminho);
 export const existe = (rel) => existsSync(join(RAIZ, rel));
+
+// O mesmo arquivo roda no navegador, como script comum: ele define globalThis.mosaico.
+runInThisContext(ler('public/assets/js/mosaico.js'));
+/** Quanto cada foto ocupa no mosaico com 2, 3 e 4 colunas: [[colunas, linhas], ...] para cada caso. */
+export async function vaosDoMosaico(caminhos) {
+  const medidasFotos = await Promise.all(caminhos.map((c) => tamanhos(c)));
+  const proporcoes = medidasFotos.map(({ w, h }) => w / h);
+  return [2, 3, 4].map((cols) => globalThis.mosaico(proporcoes, cols));
+}
 
 /** <link>/<script> versionados dos módulos que existirem em public/assets/css|js/<nome>. */
 const MODULOS_ES = new Set(['explorar3d', 'monte', 'projeto']);
