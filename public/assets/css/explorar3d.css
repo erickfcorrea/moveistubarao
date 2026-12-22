@@ -1,7 +1,7 @@
 /* Explorar em 3D */
 .x3d { padding: 1.5rem 1rem 3rem; max-width: 1400px; margin: 0 auto; }
 .x3d-head h1 { font-family: var(--font-display); }
-.x3d-app { position: relative; display: grid; gap: 1rem; }
+.x3d-app { scroll-margin-top: calc(var(--nav-h) + .25rem); position: relative; display: grid; gap: 1rem; }
 .x3d-palco {
   position: relative;
   aspect-ratio: 4 / 5;
@@ -145,6 +145,7 @@
   .x3d { padding-inline: 2rem; }
   .x3d-app[data-estado="pronto"] { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
   .x3d-palco { aspect-ratio: 16 / 10; }
+  .x3d-app[data-estado="capa"] .x3d-palco { max-height: calc(100svh - var(--nav-h) - 19rem); } /* o botão de entrar já aparece sem rolar */
   .x3d-painel-alca { pointer-events: none; }
   .x3d-painel-alca::after { display: none; }
   .x3d-opcoes { display: block; max-height: calc(100svh - var(--nav-h) - 7rem); overflow: auto; }
@@ -183,10 +184,9 @@
   .x3d-modos a { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.15; padding: .35rem .6rem; font-size: .9rem; }
   .x3d-modos a.x3d-modo-criar:not([aria-current]) { flex-wrap: wrap; gap: .15rem .35rem; }
 }
-.x3d-novo { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .15rem .45rem; border-radius: 999px; background: var(--wood); color: #fff; }
 .x3d-cta-criar {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap;
-  max-width: 1320px; margin: 0 auto 1.5rem; padding: 1.1rem 1.25rem; border-radius: var(--radius);
+  margin: 1.5rem 0 0; padding: 1.1rem 1.25rem; border-radius: var(--radius);
   background: linear-gradient(120deg, #f6ede2, #efe1cf); border: 1px solid #e2cdb3; border-left: 6px solid var(--wood);
   text-decoration: none; color: var(--ink); box-shadow: 0 6px 18px rgba(124, 84, 48, .12); transition: transform .2s var(--ease), box-shadow .2s var(--ease);
 }
@@ -196,9 +196,15 @@
 .x3d-cta-texto span { color: var(--ink-soft); }
 @media (max-width: 600px) { .x3d-cta-criar .btn { width: 100%; justify-content: center; } }
 
-/* Celular: o ambiente em 3D vem primeiro; o convite para criar fica logo depois */
-@media (max-width: 700px) {
-  .x3d { display: flex; flex-direction: column; padding-top: 1rem; }
-  .x3d > * { flex: none; }
-  .x3d-cta-criar { order: 1; margin: 1.25rem 0 0; }
+/* Celular: o 3D fica preso no topo enquanto a pessoa troca as cores logo abaixo */
+@media (max-width: 999px) {
+  .x3d { padding-top: 1rem; }
+  .x3d-head { margin-bottom: 1.1rem; }
+  .x3d-head p { margin-top: .6rem; }
+  .x3d-app[data-estado="pronto"]:not(:fullscreen) .x3d-palco { position: sticky; top: calc(var(--nav-h) + .25rem); z-index: 2; aspect-ratio: auto; height: 50svh; min-height: 280px; }
+  .x3d-dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
+}
+/* celular deitado: sem prender, senão não sobra tela para as opções */
+@media (max-width: 999px) and (max-height: 500px) {
+  .x3d-app[data-estado="pronto"]:not(:fullscreen) .x3d-palco { position: relative; top: 0; height: calc(100svh - var(--nav-h) - 1rem); }
 }
