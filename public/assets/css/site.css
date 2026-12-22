@@ -40,6 +40,7 @@ html { scroll-behavior: smooth; }
 
 /* Texto corrido, botões e rótulos na fonte de leitura; o versalete fica para títulos e menu */
 h1, h2, h3, h4, legend, .nav-links a, .room-card-name, .room-nav-name, .stories-title { font-family: var(--font-display); }
+h1, h2, h3 { text-wrap: balance; }
 
 body {
   font-family: var(--font-hand);
@@ -512,6 +513,11 @@ a { color: inherit; }
 .field [aria-invalid="true"] { border-color: #b3412f; }
 .field-error { color: #b3412f; font-size: .9rem; font-family: var(--font-hand); }
 .quote-form .btn { justify-self: start; }
+.quote-mais summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; color: var(--wood-dark); list-style: none; }
+.quote-mais summary::-webkit-details-marker { display: none; }
+.quote-mais summary::before { content: '+'; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 50%; line-height: 1; }
+.quote-mais[open] summary::before { content: '\2212'; }
+.quote-mais-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; padding-top: .6rem; }
 .quote-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
 .quote-acoes .btn svg, .quote-whats svg { width: 18px; height: 18px; }
 .quote-acoes .btn { display: inline-flex; align-items: center; gap: .55rem; }
@@ -527,28 +533,8 @@ a { color: inherit; }
 .quote-status[data-tipo="info"] { background: #f4efe9; color: var(--ink-soft); }
 .field-oculto { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* ---------- Chamada no fim das galerias ---------- */
-.cta { padding: 0 clamp(1rem, 4vw, 2.5rem) clamp(2rem, 5vw, 3rem); }
-.cta-inner {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: clamp(2rem, 5vw, 3rem);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--wood);
-  border-radius: var(--radius);
-  background: var(--surface);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-}
-.cta h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
-.cta p { font-family: var(--font-hand); color: var(--ink-soft); margin-top: .35rem; }
-.cta-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .btn-outline { border-color: var(--line); color: var(--ink); background: var(--surface); }
 .btn-outline:hover { border-color: var(--wood); }
-.gallery-section:has(+ .cta) { padding-bottom: clamp(2rem, 4vw, 3rem); }
 
 /* ---------- Rodapé ---------- */
 .footer {
@@ -662,7 +648,7 @@ html { -webkit-tap-highlight-color: rgba(156, 106, 61, .18); }
     right: 0;
     height: calc(100dvh - var(--nav-h));
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center; /* tela deitada: o começo do menu continua alcançável */
     gap: 0;
     padding: 1rem clamp(1.25rem, 6vw, 2.5rem) 3rem;
     background: var(--ink);
@@ -714,7 +700,7 @@ html { -webkit-tap-highlight-color: rgba(156, 106, 61, .18); }
   .room-card-count { font-size: .85rem; }
   .room-nav-name { font-size: 1.1rem; }
   .room-nav-link { padding: 1rem .25rem; }
-  .quote-form { grid-template-columns: 1fr; }
+  .quote-form, .quote-mais-campos { grid-template-columns: 1fr; }
   .quote-form .btn { justify-self: stretch; justify-content: center; }
   .quote-acoes { flex-direction: column; align-items: stretch; }
   .quote-whats { justify-content: center; }

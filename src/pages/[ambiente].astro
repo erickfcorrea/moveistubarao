@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Galeria from '../components/Galeria.astro';
-import ChamadaContato from '../components/ChamadaContato.astro';
+import FormularioOrcamento from '../components/FormularioOrcamento.astro';
 import { DADOS, descricaoFoto, trilha } from '../lib/site.mjs';
 export function getStaticPaths() {
   return DADOS.ambientes.map((a, i) => ({ params: { ambiente: a.arquivo.replace(/\.html$/, '') }, props: { a, i } }));
@@ -11,7 +11,8 @@ const amb = DADOS.ambientes;
 const ant = amb.at(i - 1), prox = amb[(i + 1) % amb.length];
 const fotos = a.fotos.map((n, j) => [`${a.pasta}/${n}`, descricaoFoto(a, j, n)]);
 ---
-<Base titulo={`${a.menu} - ${DADOS.nome}`} descricao={`${a.menu} planejados sob medida pela ${DADOS.nome}, em Tubarão - SC.`} arquivo={a.arquivo}
+<Base titulo={`${a.menu} - ${DADOS.nome}`} descricao={`${a.menu} planejados sob medida pela ${DADOS.nome}, em Tubarão - SC.`} arquivo={a.arquivo} orcamento="#orcamento"
+  mensagem={`Olá! Vi as fotos de ${a.nome_mensagem ?? a.menu.toLowerCase()} no site e gostaria de um orçamento.`}
   og={`${a.pasta}/${a.fotos[0]}`} extra={`<script type="application/ld+json">${trilha(a)}</script>`}>
   <main class="gallery-section" id="conteudo">
     <header class="page-head">
@@ -23,9 +24,9 @@ const fotos = a.fotos.map((n, j) => [`${a.pasta}/${n}`, descricaoFoto(a, j, n)])
       <Galeria fotos={fotos} />
     </div>
   </main>
-  <ChamadaContato titulo="Gostou destes projetos?" texto="Fazemos o seu sob medida. Peça um orçamento sem compromisso." />
   <nav class="room-nav" aria-label="Outros ambientes">
     <a class="room-nav-link" href={ant.arquivo} rel="prev"><span class="room-nav-dir">Anterior</span><span class="room-nav-name">{ant.menu}</span></a>
     <a class="room-nav-link room-nav-next" href={prox.arquivo} rel="next"><span class="room-nav-dir">Próximo</span><span class="room-nav-name">{prox.menu}</span></a>
   </nav>
+  <FormularioOrcamento titulo="Gostou? Fazemos o seu" ambiente={a.menu} />
 </Base>

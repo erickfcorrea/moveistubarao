@@ -1,5 +1,8 @@
 ---
 import { DADOS, IMG, ICONE } from '../lib/site.mjs';
+// nas páginas com formulário, 'orcamento' é #orcamento: rola até ele em vez de trocar de página
+interface Props { orcamento?: string }
+const { orcamento = 'index.html#orcamento' } = Astro.props;
 ---
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <nav class="navbar" aria-label="Principal">
@@ -18,7 +21,7 @@ import { DADOS, IMG, ICONE } from '../lib/site.mjs';
         </div>
       </div>
       <a href="projeto-3d.html" data-tambem="explorar-3d.html monte-seu-projeto.html">Projeto 3D</a>
-      <a class="nav-cta" href="index.html#orcamento"><Fragment set:html={ICONE.whatsapp} />Orçamento</a>
+      <a class="nav-cta" href={orcamento}><Fragment set:html={ICONE.whatsapp} />Orçamento</a>
     </div>
   </div>
 </nav>

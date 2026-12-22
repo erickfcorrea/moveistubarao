@@ -1,0 +1,9 @@
+---
+interface Props { opcional?: boolean }
+const { opcional = false } = Astro.props;
+---
+<div class="field">
+  <label for="f-telefone">WhatsApp ou telefone</label>
+  <input id="f-telefone" type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="(48) 99999-9999" required={!opcional} aria-describedby="f-telefone-erro" />
+  <p class="field-error" id="f-telefone-erro" role="alert" hidden>Informe um número com DDD.</p>
+</div>

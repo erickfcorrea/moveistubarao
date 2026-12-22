@@ -89,7 +89,11 @@ async function mostrar(registro, catalogo, base) {
     pdf.hidden = false;
   }
   raiz.querySelector('[data-acoes]').hidden = false;
-  raiz.querySelector('[data-comodos]').innerHTML = p.comodos.map((c, i) => htmlComodo(c, i, arquivos, base, catalogo, nomes)).join('');
+  const fotos = arquivos.filter((n) => /^foto-[1-4]\.jpg$/.test(n));
+  const htmlFotos = fotos.length ? `<section class="pj-comodo" aria-labelledby="pj-fotos"><h2 id="pj-fotos">Fotos do lugar</h2>
+      <p class="pj-medidas">Enviadas pelo cliente para o orçamento. Não repasse sem autorização.</p>
+      <div class="pj-fotos">${fotos.map((n, i) => `<a href="${base}?arquivo=${n}" target="_blank" rel="noopener"><img src="${base}?arquivo=${n}" alt="Foto ${i + 1} do lugar" loading="lazy"></a>`).join('')}</div></section>` : '';
+  raiz.querySelector('[data-comodos]').innerHTML = htmlFotos + p.comodos.map((c, i) => htmlComodo(c, i, arquivos, base, catalogo, nomes)).join('');
   raiz.removeAttribute('data-carregando');
 }
 

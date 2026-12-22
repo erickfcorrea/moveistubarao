@@ -400,9 +400,10 @@ async function gerarEtapa(projeto, cena, catalogo, etapa, contato, aoPasso) {
 
 /**
  * Gera tudo o que vai para a marcenaria: 3 vistas + planta por cômodo e o PDF.
+ * `reservado`: bytes das fotos do cliente, que vão no mesmo envio.
  * Baixa a qualidade por etapas até o pacote (com o JSON) caber no limite do envio.
  */
-export async function gerarPacote(projeto, cena, catalogo, { aoProgresso } = {}) {
+export async function gerarPacote(projeto, cena, catalogo, { aoProgresso, reservado = 0 } = {}) {
   const contato = contatoDaPagina();
   const tamanhoJson = new Blob([serializar(projeto)]).size;
   const porEtapa = (cena ? projeto.comodos.length * VISTAS.length : 0) + 1;
@@ -414,7 +415,7 @@ export async function gerarPacote(projeto, cena, catalogo, { aoProgresso } = {})
     const g = await gerarEtapa(projeto, cena, catalogo, etapa, contato, passo);
     passo();
     return { ...g, total: totalDoPacote(g.arquivos, g.pdf, tamanhoJson) };
-  }, ETAPAS, LIMITE_ENVIO);
+  }, ETAPAS, LIMITE_ENVIO - reservado);
   if (!r) throw new Error('O projeto ficou grande demais para enviar. Tente com menos cômodos ou menos móveis.');
   aoProgresso?.(1);
   return { arquivos: r.arquivos, pdf: r.pdf };
@@ -443,6 +444,34 @@ export async function baixarPDF(projeto, cena, catalogo) {
   return r.pdf;
 }
 
+export const MAX_FOTOS = 4;
+const FOTO_MAX = 260 * 1024;
+/**
+ * Foto do lugar escolhida pelo cliente: diminui e grava de novo como JPEG. A cópia sai sem os dados
+ * escondidos do arquivo original (localização, data, modelo do celular).
+ */
+export async function prepararFoto(arquivo) {
+  let img;
+  try { img = await createImageBitmap(arquivo); } catch { throw new Error('Não foi possível abrir essa foto. Tente uma imagem JPG ou PNG.'); }
+  try {
+    for (const [lado, qualidade] of [[1280, 0.75], [1280, 0.6], [1024, 0.55], [800, 0.5]]) {
+      const k = Math.min(1, lado / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * k));
+      canvas.height = Math.max(1, Math.round(img.height * k));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await canvasParaBlob(canvas, 'image/jpeg', qualidade);
+      if (blob.size <= FOTO_MAX || lado === 800) return blob;
+    }
+    return null;
+  } finally {
+    img.close();
+  }
+}
+
 export async function tirarFoto(cena) {
   const png = await cena.fotoAtual();
   baixar(png, `foto-${dataArquivo()}.png`);
@@ -453,12 +482,13 @@ export async function tirarFoto(cena) {
  * Envia o pacote para a API e abre o WhatsApp com o resumo e o link do projeto.
  * Em caso de falha lança um Error com mensagem em português (para mostrar na tela).
  */
-export async function enviar(projeto, pacote, { tempoMontagem, numeroWhatsApp, catalogo, site = '', navegar = (u) => location.assign(u) }) {
+export async function enviar(projeto, pacote, { fotos = [], tempoMontagem, numeroWhatsApp, catalogo, site = '', navegar = (u) => location.assign(u) }) {
   const fd = new FormData();
   fd.append('projeto', serializar(projeto));
   fd.append('site', site);
   fd.append('tempoMontagem', String(Math.floor(tempoMontagem)));
   for (const [nome, blob] of pacote.arquivos) fd.append(nome, blob, nome);
+  fotos.forEach((f, i) => fd.append(`foto-${i + 1}.jpg`, f, `foto-${i + 1}.jpg`));
   fd.append('projeto.pdf', pacote.pdf, 'projeto.pdf');
 
   let resp;

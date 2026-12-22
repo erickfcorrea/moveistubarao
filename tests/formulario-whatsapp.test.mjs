@@ -56,3 +56,7 @@ test('whatsapp_omite_telefone_e_email_vazios', () => {
   assert.match(soEmail, /^E-mail: a@b\.com$/m);
   assert.doesNotMatch(soEmail, /Telefone:/);
 });
+
+test('whatsapp_sem_ambiente_escolhido_nao_inventa_um', () => {
+  assert.equal(textoEnviado({ nome: 'Ana' }), 'Olá! Meu nome é Ana e gostaria de um orçamento.');
+});
