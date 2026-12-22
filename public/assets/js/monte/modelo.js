@@ -9,12 +9,17 @@
 //   `rotacao` acompanha a parede (parede * 90) e é recalculada pelos limites.
 // - Móvel livre (parede null): `x`, `z` são o canto de menor x e menor z da caixa já girada
 //   (em 90/270 a caixa troca largura e profundidade).
+// - `recuo` (opcional, só na parede): distância entre a parede e o fundo do item, como o cooktop
+//   no meio do tampo ou a TV na frente do painel.
 // - Obstáculo: `x`, `y` são o canto de menor x e menor z em planta (y = z da planta),
 //   `largura` corre em x e `profundidade` em z.
+
+import { pecasDe } from './frentes.js'; // frentes.js também usa este módulo: só dentro das funções
 
 export const VERSAO = 1;
 
 const EPS = 1e-6;
+const RODAPE_TORRE = 0.1; // rodapé dos móveis de piso (frentes.js)
 const LIMITES_COMODO = { ladoMin: 1, ladoMax: 15, peDireitoMin: 2.2, peDireitoMax: 4 };
 const NOMES_PAREDE = ['do fundo', 'direita', 'da frente', 'esquerda'];
 
@@ -38,11 +43,12 @@ export function criarProjeto() {
   return { versao: VERSAO, nome: '', cidade: '', observacoes: '', comodos: [] };
 }
 
-export function criarComodo({ nome = 'Cômodo', largura = 3, profundidade = 3, altura = 2.7 } = {}, catalogo) {
+export function criarComodo({ nome = 'Cômodo', largura = 3, profundidade = 3, altura = 2.7, tipo = null } = {}, catalogo) {
   const lim = catalogo?.comodo ?? LIMITES_COMODO;
   return {
     id: novoId('c'),
     nome: String(nome),
+    ...(tipo ? { tipo } : {}),
     largura: limitar(num(largura, 3), lim.ladoMin, lim.ladoMax),
     profundidade: limitar(num(profundidade, 3), lim.ladoMin, lim.ladoMax),
     altura: limitar(num(altura, 2.7), lim.peDireitoMin, lim.peDireitoMax),
@@ -108,6 +114,9 @@ export function criarMovel(tipo, catalogo, { parede = 0, posicao = 0, x = 0, z =
     movel.x = x;
     movel.z = z;
   }
+  // aparelhos e estofados têm cor própria; o que é só de madeira usa a cor do MDF
+  const cores = (def.cor ?? []).find((g) => g !== 'madeira');
+  if (cores) movel.cor = catalogo.cores[cores][0].id;
   movel.colunas = colunasPadrao(def, movel.largura);
   return movel;
 }
@@ -119,11 +128,12 @@ export function caixaPlanta(movel, comodo) {
   const w = movel.largura;
   const d = movel.profundidade;
   const p = movel.posicao;
+  const r = movel.recuo ?? 0;
   switch (movel.parede) {
-    case 0: return { x0: p, x1: p + w, z0: 0, z1: d };
-    case 1: return { x0: comodo.largura - d, x1: comodo.largura, z0: p, z1: p + w };
-    case 2: return { x0: p, x1: p + w, z0: comodo.profundidade - d, z1: comodo.profundidade };
-    case 3: return { x0: 0, x1: d, z0: p, z1: p + w };
+    case 0: return { x0: p, x1: p + w, z0: r, z1: r + d };
+    case 1: return { x0: comodo.largura - r - d, x1: comodo.largura - r, z0: p, z1: p + w };
+    case 2: return { x0: p, x1: p + w, z0: comodo.profundidade - r - d, z1: comodo.profundidade - r };
+    case 3: return { x0: r, x1: r + d, z0: p, z1: p + w };
     default: {
       const girado = movel.rotacao === 90 || movel.rotacao === 270;
       const lx = girado ? d : w;
@@ -165,34 +175,60 @@ export function porNaParede(o, comodo, parede) {
 
 const sobrepoe = (a0, a1, b0, b1) => a0 < b1 - 1e-9 && b0 < a1 - 1e-9;
 
-export function sobreposicoes(comodo) {
-  const itens = comodo.moveis.map((m) => ({
-    id: m.id,
-    movel: true,
-    caixa: caixaPlanta(m, comodo),
-    y0: m.elevacao,
-    y1: m.elevacao + m.altura,
-  }));
-  (comodo.obstaculos ?? []).forEach((o, i) => {
-    itens.push({
-      id: `o_${i}`,
-      movel: false,
-      caixa: { x0: o.x, x1: o.x + o.largura, z0: o.y, z1: o.y + o.profundidade },
-      y0: o.elevacao,
-      y1: o.elevacao + o.altura,
+const itemMovel = (m, comodo) => ({ id: m.id, movel: m, caixa: caixaPlanta(m, comodo), y0: m.elevacao, y1: m.elevacao + m.altura });
+const itemObstaculo = (o, i) => ({
+  id: `o_${i}`,
+  movel: null,
+  caixa: { x0: o.x, x1: o.x + o.largura, z0: o.y, z1: o.y + o.profundidade },
+  y0: o.elevacao,
+  y1: o.elevacao + o.altura,
+});
+
+// Encaixes que não são erro: tapete embaixo de tudo, cadeira embaixo da mesa, cuba no balcão,
+// forno na torre. Quem se encaixa tem o centro em cima do móvel que o segura.
+function encaixa(a, b, catalogo) {
+  const d = catalogo?.modulos[a.movel?.tipo];
+  if (!d) return false;
+  if (d.passa === true) return true;
+  if (!b.movel) return false;
+  if (d.passa?.includes(b.movel.tipo)) return true;
+  const seguraEste = d.apoia ? d.apoia.em.includes(b.movel.tipo) : d.embute && b.movel.tipo === 'torre';
+  if (!seguraEste) return false;
+  const x = (a.caixa.x0 + a.caixa.x1) / 2;
+  const z = (a.caixa.z0 + a.caixa.z1) / 2;
+  if (x < b.caixa.x0 || x > b.caixa.x1 || z < b.caixa.z0 || z > b.caixa.z1) return false;
+  if (d.apoia) return Math.abs(a.y0 + (d.apoia.afunda ?? 0) - b.y1) < 0.02;
+  // embutido: só dentro de um vão aberto da torre
+  const r = b.movel;
+  const util = r.altura - RODAPE_TORRE;
+  return r.colunas.some((c) => {
+    let y = r.elevacao + RODAPE_TORRE;
+    return c.frentes.some((f) => {
+      const [y0, y1] = [y, y + f.altura * util];
+      y = y1;
+      return f.tipo === 'nicho' && a.y0 > y0 - 0.02 && a.y1 < y1 + 0.02;
     });
   });
+}
+
+const batem = (a, b, catalogo) => sobrepoe(a.caixa.x0, a.caixa.x1, b.caixa.x0, b.caixa.x1)
+  && sobrepoe(a.caixa.z0, a.caixa.z1, b.caixa.z0, b.caixa.z1)
+  && sobrepoe(a.y0, a.y1, b.y0, b.y1)
+  && !encaixa(a, b, catalogo) && !encaixa(b, a, catalogo);
+
+// O móvel, nesse lugar, não bate em nada do cômodo?
+export function livreEm(comodo, movel, catalogo) {
+  const item = itemMovel(movel, comodo);
+  return !comodo.moveis.some((m) => m.id !== movel.id && batem(item, itemMovel(m, comodo), catalogo))
+    && !(comodo.obstaculos ?? []).some((o, i) => batem(item, itemObstaculo(o, i), catalogo));
+}
+
+export function sobreposicoes(comodo, catalogo) {
+  const itens = [...comodo.moveis.map((m) => itemMovel(m, comodo)), ...(comodo.obstaculos ?? []).map(itemObstaculo)];
   const pares = [];
   for (let i = 0; i < itens.length; i += 1) {
     for (let j = i + 1; j < itens.length; j += 1) {
-      const a = itens[i];
-      const b = itens[j];
-      if (!a.movel && !b.movel) continue;
-      if (sobrepoe(a.caixa.x0, a.caixa.x1, b.caixa.x0, b.caixa.x1)
-        && sobrepoe(a.caixa.z0, a.caixa.z1, b.caixa.z0, b.caixa.z1)
-        && sobrepoe(a.y0, a.y1, b.y0, b.y1)) {
-        pares.push([a.id, b.id]);
-      }
+      if ((itens[i].movel || itens[j].movel) && batem(itens[i], itens[j], catalogo)) pares.push([itens[i].id, itens[j].id]);
     }
   }
   return pares;
@@ -356,6 +392,7 @@ export function limitarMovel(movel, catalogo, comodo) {
     m.parede = null;
     m.rotacao = [0, 90, 180, 270].includes(m.rotacao) ? m.rotacao : 0;
     m.posicao = 0;
+    delete m.recuo;
     if (comodo) {
       const girado = m.rotacao === 90 || m.rotacao === 270;
       const lx = girado ? m.profundidade : m.largura;
@@ -372,6 +409,12 @@ export function limitarMovel(movel, catalogo, comodo) {
     m.rotacao = m.parede * 90;
     delete m.x;
     delete m.z;
+    if (m.recuo === undefined) delete m.recuo;
+    else {
+      const fundo = comodo ? (m.parede % 2 === 0 ? comodo.profundidade : comodo.largura) - m.profundidade : Infinity;
+      m.recuo = arred(limitar(num(m.recuo, 0), 0, Math.max(0, fundo)));
+      if (!m.recuo) delete m.recuo;
+    }
     if (comodo) {
       const comprimento = m.parede % 2 === 0 ? comodo.largura : comodo.profundidade;
       const maxPos = comprimento - m.largura;
@@ -453,8 +496,9 @@ export function desserializar(txt) {
 const MEDIDAS = (m) => `${fmt(m.largura)} × ${fmt(m.altura)} × ${fmt(m.profundidade)}`;
 const SIGLA_ABRE = { esquerda: 'esq.', direita: 'dir.', cima: 'cima', baixo: 'baixo' };
 
-function descreverFrentes(movel) {
-  const todas = movel.colunas.flatMap((c) => c.frentes);
+// "1 gaveta de 80 × 20 cm + 2 portas (esq./dir.) de 40 × 57 cm": as iguais ficam juntas, com a medida real de cada uma.
+function descreverFrentes(movel, catalogo) {
+  const todas = pecasDe(movel, catalogo);
   if (!todas.length) return '—';
   const grupos = [
     ['porta', 'porta', 'portas'],
@@ -464,11 +508,15 @@ function descreverFrentes(movel) {
   ];
   const partes = [];
   for (const [tipo, um, varios] of grupos) {
-    const lista = todas.filter((f) => f.tipo === tipo);
-    if (!lista.length) continue;
-    let texto = plural(lista.length, um, varios);
-    if (tipo === 'porta' || tipo === 'basculante') texto += ` (${lista.map((f) => SIGLA_ABRE[f.abre]).join('/')})`;
-    partes.push(texto);
+    const porMedida = new Map();
+    todas.filter((f) => f.tipo === tipo).forEach((f) => {
+      const medida = `${fmtCm(f.largura)} × ${fmtCm(f.altura)} cm`;
+      porMedida.set(medida, [...(porMedida.get(medida) ?? []), f]);
+    });
+    for (const [medida, lista] of porMedida) {
+      const abre = tipo === 'porta' || tipo === 'basculante' ? ` (${lista.map((f) => SIGLA_ABRE[f.abre]).join('/')})` : '';
+      partes.push(`${plural(lista.length, um, varios)}${abre} de ${medida}`);
+    }
   }
   return partes.join(' + ');
 }
@@ -478,13 +526,32 @@ function descreverPosicao(movel) {
   return `Parede ${NOMES_PAREDE[movel.parede]}, a ${fmt(movel.posicao)} m do canto`;
 }
 
+const ehPlanejado = (m, catalogo) => (catalogo.modulos[m.tipo]?.grupo ?? 'planejado') === 'planejado';
+
+// Cor própria do item (inox, tecido cinza...), como aparece nas tabelas.
+function nomesDeCor(m, catalogo) {
+  const grupo = (catalogo.modulos[m.tipo]?.cor ?? []).find((g) => g !== 'madeira');
+  return catalogo.cores?.[grupo]?.find((c) => c.id === m.cor)?.nome ?? '';
+}
+
+// "3 móveis", ou "3 móveis e 2 outros itens" quando há eletros, camas, louças...
+export function contarItens(moveis, catalogo) {
+  const n = moveis.filter((m) => ehPlanejado(m, catalogo)).length;
+  const outros = moveis.length - n;
+  if (!outros) return plural(n, 'móvel', 'móveis');
+  return `${plural(n, 'móvel planejado', 'móveis planejados')} e ${plural(outros, 'outro item', 'outros itens')}`;
+}
+
 export function tabelaMoveis(comodo, catalogo) {
   return comodo.moveis.map((m) => ({
+    planejado: ehPlanejado(m, catalogo),
     nome: catalogo.modulos[m.tipo]?.nome ?? m.tipo,
     medidas: MEDIDAS(m),
-    frentes: descreverFrentes(m),
+    frentes: descreverFrentes(m, catalogo),
     mdf: m.mdf,
     puxador: m.puxador,
+    cor: nomesDeCor(m, catalogo),
+    madeira: Boolean(catalogo.modulos[m.tipo]?.cor?.includes('madeira')),
     posicao: descreverPosicao(m),
   }));
 }
@@ -494,13 +561,11 @@ export function resumoTexto(projeto, catalogo) {
   if (projeto.nome) linhas.push(`Projeto: ${projeto.nome}`);
   if (projeto.cidade) linhas.push(`Cidade: ${projeto.cidade}`);
   linhas.push('');
-  let totalMoveis = 0;
   for (const c of projeto.comodos) {
-    totalMoveis += c.moveis.length;
-    linhas.push(`${c.nome} ${fmt(c.largura)} × ${fmt(c.profundidade)} m (pé-direito ${fmt(c.altura)}): ${plural(c.moveis.length, 'móvel', 'móveis')}`);
+    linhas.push(`${c.nome} ${fmt(c.largura)} × ${fmt(c.profundidade)} m (pé-direito ${fmt(c.altura)}): ${contarItens(c.moveis, catalogo)}`);
   }
   linhas.push('');
-  linhas.push(`Total: ${plural(projeto.comodos.length, 'cômodo', 'cômodos')}, ${plural(totalMoveis, 'móvel', 'móveis')}.`);
+  linhas.push(`Total: ${plural(projeto.comodos.length, 'cômodo', 'cômodos')}, ${contarItens(projeto.comodos.flatMap((c) => c.moveis), catalogo)}.`);
   if (projeto.observacoes) linhas.push(`Observações: ${projeto.observacoes}`);
   return linhas.join('\n');
 }

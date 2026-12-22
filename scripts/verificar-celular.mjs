@@ -8,8 +8,9 @@ import { chromium } from 'playwright';
 const base = process.argv[2] || 'http://127.0.0.1:8000';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 // 'monte:<aba>' abre o editor e confere cada aba do painel; as seções abrem um móvel ('peca' escolhe uma porta)
+// ('item' e 'apoio' abrem um cooktop do catálogo, que fica em cima do balcão)
 const secoes = ['medidas', 'frentes', 'peca', 'posicao', 'cores'];
-const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes];
+const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes, 'item', 'apoio'];
 const paginas = ['index.html', 'cozinhas.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', '404.html', ...abas.map((a) => `monte:${a}`)];
 const telas = [{ width: 320, height: 640, celular: true }, { width: 390, height: 844, celular: true }, { width: 1280, height: 800 }];
 const falhas = [];
@@ -30,6 +31,11 @@ for (const t of telas) {
         await p.evaluate(() => { const c = window.monte.obter().projeto.comodos[0]; window.monte.atualizar((s) => ({ ...s, sel: c.moveis[0].id, aba: 'editar' })); });
         await p.click(`[data-secao="${aba === 'peca' ? 'frentes' : aba}"]`);
         if (aba === 'peca') await p.click('.mt-convite');
+      } else if (aba === 'item' || aba === 'apoio') {
+        await p.click('[data-aba="moveis"]');
+        await p.click('[data-acao="ver-tudo"][aria-pressed="false"]');
+        await p.click('[data-tipo="cooktop_gas"]');
+        if (aba === 'apoio') await p.click('[data-secao="posicao"]');
       } else {
         await p.click(`[data-aba="${aba}"]`);
       }
