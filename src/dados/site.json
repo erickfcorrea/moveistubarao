@@ -44,7 +44,7 @@
       "fotos": ["15", "9", "14", "7", "6", "12", "18", "11", "10", "17", "16", "4", "3", "13", "5", "8", "1", "2"] },
     { "arquivo": "escritorio.html", "menu": "Escritórios", "titulo": "Nossos Escritórios", "pasta": "escritorios", "alt": "Escritório planejado",
       "fotos": ["2", "3", "1", "5", "4"] },
-    { "arquivo": "comercial.html", "menu": "Comerciais", "nome_mensagem": "móveis comerciais", "titulo": "Nossos Comerciais", "pasta": "comerciais", "alt": "Móvel comercial planejado",
+    { "arquivo": "comercial.html", "menu": "Comerciais", "nome_mensagem": "móveis comerciais", "titulo": "Nossos Projetos Comerciais", "pasta": "comerciais", "alt": "Móvel comercial planejado",
       "fotos": ["3", "1", "4", "2", "5"] }
   ],
   "redirecionamentos": { "cosinhas.html": "cozinhas.html" }

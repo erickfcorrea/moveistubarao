@@ -425,21 +425,6 @@ a { color: inherit; }
 .teaser-criar:hover .btn { background: var(--wood-dark); }
 @media (max-width: 600px) { .teaser-criar .btn { width: 100%; justify-content: center; } }
 
-/* ---------- Trilha de navegação ---------- */
-.breadcrumb {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .5rem;
-  font-family: var(--font-hand);
-  font-size: .98rem;
-  color: var(--ink-soft);
-  margin-bottom: .9rem;
-}
-.breadcrumb a { color: var(--ink-soft); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: .35rem; margin-inline: -.35rem; }
-.breadcrumb a:hover { color: var(--ink); }
-.breadcrumb [aria-current] { color: var(--ink); }
-
 /* ---------- Anterior / próximo ambiente ---------- */
 .room-nav {
   max-width: 1320px;
