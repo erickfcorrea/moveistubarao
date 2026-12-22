@@ -14,6 +14,7 @@
 
 import { caixaPlanta } from './modelo.js';
 import { rodapeDe } from './frentes.js';
+import { desenharItem, materiaisDosItens, temDesenho } from './aparelhos.js';
 
 const E = 0.018; // espessura do MDF da caixa
 const F = 0.018; // espessura das frentes
@@ -37,6 +38,7 @@ export function criarMateriais(THREE) {
     Piso: mat('Piso', { color: '#cfc6b8', roughness: 0.85 }),
     LED: mat('LED', { color: '#fff3d6', emissive: '#ffcf8a', emissiveIntensity: 1 }),
     Obstaculo: mat('Obstaculo', { color: '#9aa3ab', roughness: 0.8, transparent: true, opacity: 0.6 }),
+    ...materiaisDosItens(THREE),
   };
 }
 
@@ -48,17 +50,43 @@ function caixa(THREE, nome, material, x0, y0, z0, lx, ly, lz) {
   return m;
 }
 
-export function construirMovel(THREE, movel, materiais, catalogo) {
+// Chapa horizontal com recortes para as cubas (`furos` em medidas locais: x0, x1, z0, z1).
+function chapa(THREE, nome, material, x0, y0, z0, lx, ly, lz, furos) {
+  const dentro = furos.map((f) => ({
+    x0: Math.max(x0 + 0.005, f.x0), x1: Math.min(x0 + lx - 0.005, f.x1), z0: Math.max(z0 + 0.005, f.z0), z1: Math.min(z0 + lz - 0.005, f.z1),
+  })).filter((f) => f.x1 > f.x0 && f.z1 > f.z0);
+  if (!dentro.length) return caixa(THREE, nome, material, x0, y0, z0, lx, ly, lz);
+  const ret = (Tipo, a, b, c, d) => {
+    const s = new Tipo();
+    s.moveTo(a, -c); s.lineTo(b, -c); s.lineTo(b, -d); s.lineTo(a, -d); s.closePath();
+    return s;
+  };
+  const forma = ret(THREE.Shape, x0, x0 + lx, z0, z0 + lz);
+  dentro.forEach((f) => forma.holes.push(ret(THREE.Path, f.x0, f.x1, f.z0, f.z1)));
+  const geo = new THREE.ExtrudeGeometry(forma, { depth: ly, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, material);
+  m.name = nome;
+  m.position.y = y0;
+  return m;
+}
+
+export function construirMovel(THREE, movel, materiais, catalogo, furos = []) {
   const def = catalogo.modulos[movel.tipo];
   const g = new THREE.Group();
   g.name = `movel_${movel.id}`;
   g.userData.movelId = movel.id;
   const { largura: w, altura: h, profundidade: d } = movel;
 
+  if (temDesenho(movel.tipo)) {
+    desenharItem(THREE, g, movel, materiais);
+    return g;
+  }
+
   // Painel e bancada: peça maciça única
   if (!movel.colunas.length) {
     const mat = movel.tipo === 'bancada' ? materiais.Bancada : materiais.MDF;
-    g.add(caixa(THREE, movel.tipo, mat, 0, 0, 0, w, h, d));
+    g.add(chapa(THREE, movel.tipo, mat, 0, 0, 0, w, h, d, furos));
     return g;
   }
 
@@ -68,14 +96,14 @@ export function construirMovel(THREE, movel, materiais, catalogo) {
   const M = materiais.MDF;
   const MI = materiais.MDF_Interno;
 
-  if (movel.tampo) g.add(caixa(THREE, 'tampo', materiais.Bancada, 0, topoY, 0, w, TAMPO, d));
+  if (movel.tampo) g.add(chapa(THREE, 'tampo', materiais.Bancada, 0, topoY, 0, w, TAMPO, d, furos));
   if (r > 0) g.add(caixa(THREE, 'rodape', M, E, 0, 0, w - 2 * E, r, dc - RECUO_RODAPE));
 
   // Caixa
   g.add(caixa(THREE, 'lateral_esq', M, 0, r, 0, E, topoY - r, dc));
   g.add(caixa(THREE, 'lateral_dir', M, w - E, r, 0, E, topoY - r, dc));
   g.add(caixa(THREE, 'base', MI, E, r, 0, w - 2 * E, E, dc));
-  g.add(caixa(THREE, 'topo', MI, E, topoY - E, 0, w - 2 * E, E, dc));
+  g.add(chapa(THREE, 'topo', MI, E, topoY - E, 0, w - 2 * E, E, dc, furos));
   g.add(caixa(THREE, 'fundo', MI, E, r + E, 0, w - 2 * E, topoY - r - 2 * E, FUNDO));
 
   const cont = { porta: 0, gaveta: 0, puxador: 0, prateleira: 0 };
@@ -89,12 +117,16 @@ export function construirMovel(THREE, movel, materiais, catalogo) {
     const x1 = cx + cw;
     cx = x1;
     // Divisória entre colunas
-    if (ci > 0) g.add(caixa(THREE, `divisoria_${ci}`, MI, x0 - E / 2, r + E, FUNDO, E, alturaUtil - 2 * E, dc - FUNDO));
+    if (ci > 0) {
+      // embaixo da cuba a divisória é mais baixa, para não atravessar o bojo
+      const cuba = furos.some((f) => x0 > f.x0 - E && x0 < f.x1 + E) ? 0.2 : 0;
+      g.add(caixa(THREE, `divisoria_${ci}`, MI, x0 - E / 2, r + E, FUNDO, E, Math.max(E, alturaUtil - 2 * E - cuba), dc - FUNDO));
+    }
     const ix0 = ci === 0 ? E : x0 + E / 2; // vão interno da coluna
     const ix1 = ci === movel.colunas.length - 1 ? w - E : x1 - E / 2;
 
     let y = r;
-    col.frentes.forEach((fr) => {
+    col.frentes.forEach((fr, fi) => {
       const fh = fr.altura * alturaUtil;
       const fy0 = y;
       y += fh;
@@ -103,7 +135,13 @@ export function construirMovel(THREE, movel, materiais, catalogo) {
       const fhh = fh - FOLGA;
       const fyy = fy0 + FOLGA / 2;
 
-      if (fr.tipo === 'nicho') return;
+      if (fr.tipo === 'nicho') {
+        // piso e teto do vão, quando há porta ou gaveta em cima ou embaixo dele
+        const outra = (k) => col.frentes[k] && (col.frentes[k].tipo !== 'nicho' || k > fi);
+        if (outra(fi - 1)) g.add(caixa(THREE, `vao_${ci}_${fi}_piso`, MI, ix0, fy0 - E, FUNDO, ix1 - ix0, E, dc - FUNDO));
+        if (outra(fi + 1)) g.add(caixa(THREE, `vao_${ci}_${fi}_teto`, MI, ix0, fy0 + fh, FUNDO, ix1 - ix0, E, dc - FUNDO));
+        return;
+      }
 
       if (fr.tipo === 'gaveta') {
         cont.gaveta += 1;

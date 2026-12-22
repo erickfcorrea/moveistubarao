@@ -3,8 +3,9 @@
 // painel, sincroniza a cena 3D e salva no navegador (localStorage, com espera de 400 ms).
 import {
   criarComodo, criarMovel, caixaPlanta, sobreposicoes, definirColunas, moverFrente,
-  definirAbertura, limitarMovel, serializar, acomodarVizinhos, paredeDoObstaculo, porNaParede,
+  definirAbertura, limitarMovel, serializar, paredeDoObstaculo, porNaParede, contarItens,
 } from './modelo.js';
+import { acrescentar, aplicarMudanca, ehEncaixado, faixaNoApoio, itensDoComodo, retirar, suporteDe, tipoDoComodo } from './encaixe.js';
 import {
   pecasDe, enquadrarFrente, faixaDaAltura, faixaDaLargura, mudarAltura, mudarLargura, trocarTipo, podeJuntar, juntar, pilhaDe, mudarPilha,
   gavetaEmCima, podeGavetaEmCima, dividir, podeDividir, tirar, modelosDeFrente, mesmoArranjo,
@@ -33,19 +34,8 @@ const ABERTURAS = {
   basculante: [['cima', 'Abre para cima'], ['baixo', 'Abre para baixo']],
 };
 const NOMES_OBST = { coluna: 'Coluna', janela: 'Janela', porta: 'Porta', viga: 'Viga' };
-// Desenhos simples dos módulos para o catálogo
-const TRACOS = {
-  balcao: '<path d="M8 12h32v22H8zM24 12v22M21 18v5M27 18v5M6 12h36"/>',
-  aereo: '<path d="M8 8h32v17H8zM24 8v17M21 17v5M27 17v5"/><path d="M8 35h32" stroke-dasharray="2 3"/>',
-  torre: '<path d="M15 4h18v32H15zM15 15h18M15 23h18M29 8v4M29 27v5"/>',
-  guarda_roupa: '<path d="M7 4h34v32H7zM18.5 4v32M29.5 4v32M16 17v6M21 17v6M32 17v6"/>',
-  gaveteiro: '<path d="M12 9h24v27H12zM12 18h24M12 27h24M21 13.5h6M21 22.5h6M21 31.5h6"/>',
-  nicho: '<path d="M8 13h32v14H8zM24 13v14"/>',
-  painel: '<path d="M6 7h36v24H6zM15 7v24M24 7v24M33 7v24"/>',
-  ilha: '<path d="M4 12h40M7 12v23h34V12M24 12v23M7 20h34M7 27.5h34"/>',
-  bancada: '<path d="M4 16h40v4H4zM9 20v15M39 20v15"/>',
-};
-const icone = (tipo) => `<svg class="mt-modulo-ico" viewBox="0 0 48 40" aria-hidden="true" focusable="false">${TRACOS[tipo] ?? TRACOS.nicho}</svg>`;
+// Foto do item em 3D, gerada por scripts/miniaturas-monte.mjs
+const icone = (tipo) => `<img class="mt-modulo-ico" src="assets/img/monte/${tipo}.webp" alt="" width="240" height="180" loading="lazy" decoding="async">`;
 
 // ---------- utilitários ----------
 const copiar = (o) => JSON.parse(JSON.stringify(o));
@@ -75,28 +65,6 @@ export function renovarIds(comodo) {
   c.id = novoId('c');
   c.moveis.forEach((m) => { m.id = novoId('m'); });
   return c;
-}
-
-// Lugar para um móvel novo: o primeiro vão livre nas paredes (fundo, esquerda, direita, frente),
-// entre móveis da mesma faixa de altura. Sem vão, fica no começo da parede do fundo.
-export function lugarParaNovo(comodo, movel) {
-  if (movel.tipo === 'ilha') {
-    return { parede: null, x: arred(Math.max(0, (comodo.largura - movel.largura) / 2)), z: arred(Math.max(0, (comodo.profundidade - movel.profundidade) / 2)) };
-  }
-  for (const parede of [0, 3, 1, 2]) {
-    const comp = parede % 2 === 0 ? comodo.largura : comodo.profundidade;
-    const ocupados = comodo.moveis
-      .filter((m) => m.parede === parede && m.elevacao < movel.elevacao + movel.altura && movel.elevacao < m.elevacao + m.altura)
-      .map((m) => [m.posicao, m.posicao + m.largura])
-      .sort((a, b) => a[0] - b[0]);
-    let pos = 0;
-    for (const [a, b] of ocupados) {
-      if (a - pos >= movel.largura - 1e-9) break;
-      pos = Math.max(pos, b);
-    }
-    if (pos + movel.largura <= comp + 1e-9) return { parede, posicao: arred(pos) };
-  }
-  return { parede: 0, posicao: 0 };
 }
 
 // Atualiza `alvo` para ficar igual ao HTML sem recriar o que já existe: o foco, o dedo no controle
@@ -198,6 +166,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     origem: null, // o que a peça era antes de trocar de tipo, para poder voltar
     medida: {}, // medida escolhida em cada grupo de medidas
     obst: 0, // obstáculo aberto
+    grupo: null, // grupo do catálogo à mostra (null: todos)
+    verTudo: false, // catálogo com os itens de todos os cômodos
     avisos: [],
     nota: inicial.aviso ?? null,
   };
@@ -264,6 +234,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     renderizar();
   }
   let timerToast = 0;
+  function avisar(texto) {
+    atualizar((s) => ({ ...s, avisos: [texto] }));
+  }
   function avisarComDesfazer(texto) {
     toast.querySelector('span').textContent = texto;
     toast.hidden = false;
@@ -288,8 +261,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         if (i < 0) return c;
         const antes = c.moveis[i];
         const r = limitarMovel(fn(copiar(antes)), catalogo, c);
-        c.moveis[i] = r.movel;
-        c.moveis = acomodarVizinhos(c, antes, r.movel);
+        c.moveis = aplicarMudanca(c, r.movel, catalogo);
         avisos = r.avisos;
         return c;
       });
@@ -365,7 +337,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
 
   function conflitosDe(comodo) {
     const ids = new Set();
-    for (const par of sobreposicoes(comodo)) par.forEach((id) => { if (!id.startsWith('o_')) ids.add(id); });
+    for (const par of sobreposicoes(comodo, catalogo)) par.forEach((id) => { if (!id.startsWith('o_')) ids.add(id); });
     return ids;
   }
 
@@ -387,7 +359,10 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   let giradoEm = '';
   const chaveEdicao = () => `${estado.sel} ${estado.secao}`;
   const movelAtual = () => comodoDe(estado)?.moveis.find((m) => m.id === estado.sel) ?? null;
-  const secaoDe = (m) => (estado.secao === 'frentes' && !m.colunas.length ? 'medidas' : estado.secao);
+  const defDe = (m) => catalogo.modulos[m.tipo];
+  const ehPlanejado = (m) => defDe(m).grupo === 'planejado';
+  const temCores = (m) => ehPlanejado(m) || Boolean(defDe(m).cor);
+  const secaoDe = (m) => ((estado.secao === 'frentes' && !m.colunas.length) || (estado.secao === 'cores' && !temCores(m)) ? 'medidas' : estado.secao);
   const editandoFrentes = () => {
     const m = estado.aba === 'editar' ? movelAtual() : null;
     return m && secaoDe(m) === 'frentes' ? m : null;
@@ -663,7 +638,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const itens = [...estado.avisos];
     const nomes = new Map(comodo.moveis.map((m) => [m.id, nomeMovel(m)]));
     const nomeDe = (id) => nomes.get(id) ?? `${NOMES_OBST[comodo.obstaculos[Number(id.slice(2))]?.tipo] ?? 'Obstáculo'}`;
-    for (const [a, b] of sobreposicoes(comodo)) {
+    for (const [a, b] of sobreposicoes(comodo, catalogo)) {
       if (estado.aba === 'editar' && estado.sel && a !== estado.sel && b !== estado.sel) continue;
       const [na, nb] = [nomeDe(a), nomeDe(b)];
       itens.push(na === nb ? `Dois móveis iguais (${na}) estão no mesmo lugar.` : `${na} e ${nb} estão no mesmo lugar.`);
@@ -717,7 +692,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     }).join('');
     const a = 'data-alvo="comodo"';
     const lado = (v) => Math.min(lim.ladoMax, Math.max(8, v)); // régua até 8 m; acima disso, digitando
-    return `<h2 class="mt-titulo">Medidas do cômodo</h2>
+    return `${chipsDeTipo(c)}
+      <h2 class="mt-titulo">Medidas do cômodo</h2>
       ${medidor('comodo', a, [
         { campo: 'largura', rotulo: 'Largura', valor: c.largura, min: lim.ladoMin, max: lado(c.largura) },
         { campo: 'profundidade', rotulo: 'Profundidade', valor: c.profundidade, min: lim.ladoMin, max: lado(c.profundidade) },
@@ -732,17 +708,35 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         <button type="button" class="mt-bt-texto mt-perigo" data-acao="excluir-comodo" data-k="excluir-comodo">Excluir este cômodo</button></div>`;
   }
 
+  // Que cômodo é: decide o que o catálogo mostra.
+  function chipsDeTipo(c) {
+    const atual = tipoDoComodo(c);
+    return `<h2 class="mt-titulo">Que cômodo é este?</h2>
+      <div class="mt-nomes mt-tipo-comodo" role="group" aria-label="Que cômodo é este?">${Object.entries(catalogo.ambientes).map(([id, nome]) => `<button type="button" class="mt-chip" data-acao="tipo-comodo" data-tipo-comodo="${id}" data-k="amb-${id}" aria-pressed="${id === atual}">${esc(nome)}</button>`).join('')}</div>`;
+  }
+
   function abaMoveis(c) {
-    const cards = Object.entries(catalogo.modulos).map(([tipo, d]) => `<button type="button" class="mt-modulo" data-acao="add-movel" data-tipo="${tipo}" data-k="add-${tipo}"${c.moveis.length >= MAX_MOVEIS ? ' disabled' : ''}>
-        ${icone(tipo)}
+    const tipo = tipoDoComodo(c);
+    const grupos = itensDoComodo(catalogo, estado.verTudo ? null : tipo);
+    const aberto = grupos.find((g) => g.id === estado.grupo) ?? null;
+    const cheio = c.moveis.length >= MAX_MOVEIS ? ' disabled' : '';
+    const card = ([id, d]) => `<button type="button" class="mt-modulo" data-acao="add-movel" data-tipo="${id}" data-k="add-${id}"${cheio}>
+        ${icone(id)}
         <span class="mt-modulo-nome">${esc(d.nome)}</span>
-        <span class="mt-modulo-med">${paraCm(d.largura[0])} × ${paraCm(d.altura[0])} cm</span>
-      </button>`).join('');
-    const lista = c.moveis.map((m) => `<li><button type="button" class="mt-meu" data-acao="selecionar" data-id="${esc(m.id)}" data-k="sel-${esc(m.id)}">
-        ${m.colunas.length ? miniatura(m, catalogo) : icone(m.tipo)}<span>${esc(nomeMovel(m))}</span><span class="mt-modulo-med">${paraCm(m.largura)} × ${paraCm(m.altura)} cm</span></button></li>`).join('');
-    return `${lista ? `<h2 class="mt-titulo">Neste cômodo</h2><p class="mt-dica">Toque num móvel, aqui ou no 3D, para mudar.</p><ul class="mt-meus">${lista}</ul>` : ''}
-      <h2 class="mt-titulo">Adicionar móvel</h2>
-      <div class="mt-catalogo">${cards}</div>`;
+        <span class="mt-modulo-med">${paraCm(d.largura[0])} × ${paraCm(d.altura[0] < 0.1 ? d.profundidade[0] : d.altura[0])} cm</span>
+      </button>`;
+    const filtro = [{ id: '', nome: 'Tudo' }, ...grupos].map((g) => `<button type="button" class="mt-chip" data-acao="grupo" data-grupo="${g.id}" data-k="grupo-${g.id}" aria-pressed="${g.id === (aberto?.id ?? '')}">${esc(g.nome)}</button>`).join('');
+    const secoes = (aberto ? [aberto] : grupos).map((g) => `<section data-k="g-${g.id}" aria-label="${esc(g.nome)}"><h3 class="mt-sub">${esc(g.nome)}</h3><div class="mt-catalogo">${g.itens.map(card).join('')}</div></section>`).join('');
+    const lista = c.moveis.map((m) => `<li data-k="li-${esc(m.id)}"><button type="button" class="mt-meu" data-acao="selecionar" data-id="${esc(m.id)}" data-k="sel-${esc(m.id)}">
+        ${m.colunas.length ? miniatura(m, catalogo) : icone(m.tipo)}<span>${esc(nomeMovel(m))}</span><span class="mt-modulo-med">${paraCm(m.largura)} × ${paraCm(m.altura < 0.1 ? m.profundidade : m.altura)} cm</span></button></li>`).join('');
+    const nome = catalogo.ambientes[tipo];
+    const outros = tipo ? `<button type="button" class="mt-bt-texto mt-largo" data-acao="ver-tudo" data-k="ver-tudo" aria-pressed="${estado.verTudo}">${estado.verTudo ? `Mostrar só o que é de ${esc(nome.toLowerCase())}` : 'Mostrar itens de outros cômodos'}</button>` : '';
+    return `<div data-k="meus">${lista ? `<h2 class="mt-titulo">Neste cômodo</h2><p class="mt-dica">Toque num item, aqui ou no 3D, para mudar.</p><ul class="mt-meus">${lista}</ul>` : ''}</div>
+      <div data-k="pergunta">${tipo ? '' : `${chipsDeTipo(c)}<p class="mt-dica">Assim mostramos só o que combina com ele.</p>`}</div>
+      <h2 class="mt-titulo">${tipo && !estado.verTudo ? `Adicionar: ${esc(nome.toLowerCase())}` : 'Adicionar'}</h2>
+      <div class="mt-filtro" role="group" aria-label="Mostrar">${filtro}</div>
+      <div data-k="secoes">${secoes}</div>
+      ${outros}`;
   }
 
   // Portas e gavetas. Sem peça escolhida: modelos prontos para o móvel todo. Com uma peça: só ela.
@@ -805,13 +799,19 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       ${mais ? `<div class="mt-chips" data-k="peca-mais">${mais}</div>` : ''}</div>`;
   }
 
+  // Grupo de cores próprio do item (aparelho, tecido ou metal); só madeira usa as cores do MDF.
+  const grupoDeCor = (m) => (defDe(m).cor ?? []).find((g) => g !== 'madeira') ?? null;
+  const mesmaCor = (m, x) => (ehPlanejado(m) ? ehPlanejado(x) : grupoDeCor(m) !== null && grupoDeCor(m) === grupoDeCor(x));
+
   function abaEditar(c) {
     const m = movelAtual();
     const d = catalogo.modulos[m.tipo];
     const a = 'data-alvo="movel"';
     const livre = m.parede === null;
+    const base = ehEncaixado(m, catalogo) ? suporteDe(m, c, catalogo) : null;
     const medidas = [['largura', 'Largura'], ['altura', 'Altura'], ['profundidade', 'Profundidade'], ['elevacao', 'Do chão']]
-      .filter(([campo]) => d[campo][1] !== d[campo][2])
+      // quem fica em cima ou dentro de outro móvel tem a altura do chão definida por ele
+      .filter(([campo]) => d[campo][1] !== d[campo][2] && !(campo === 'elevacao' && base))
       .map(([campo, rotulo]) => ({ campo, rotulo, valor: m[campo], min: d[campo][1], max: d[campo][2] }));
     const girado = m.rotacao === 90 || m.rotacao === 270;
     const ladoX = girado ? m.profundidade : m.largura;
@@ -826,26 +826,46 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       ])
       : `<div class="mt-aberturas mt-lados" role="group" aria-label="Lugar na parede">${lados.map(([t, v]) => `<button type="button" class="mt-tipo" data-acao="encostar" data-pos="${arred(v)}" data-k="lado-${t.slice(-4)}" aria-pressed="${Math.abs(m.posicao - v) < 0.002}">${t}</button>`).join('')}</div>
         <p class="mt-rotulo">Distância do canto ${CANTO[m.parede]}</p>${medidor('canto', a, [{ campo: 'posicao', rotulo: 'Distância do canto', valor: m.posicao, min: 0, max: folga }])}`;
+    // Em cima do balcão ou dentro da torre: desliza só no espaço do móvel que o segura
+    const noApoio = () => {
+      const nome = nomeMovel(base).toLowerCase();
+      const abrir = `<button type="button" class="mt-bt-texto mt-largo" data-acao="selecionar" data-id="${esc(base.id)}" data-k="abrir-base">Mudar ${esc(nome)}</button>`;
+      if (d.embute) return `<p class="mt-dica">Fica dentro da ${esc(nome)} e anda junto com ela. Para mudar a altura dele, mova o vão aberto da ${esc(nome)}.</p>${abrir}`;
+      const f = faixaNoApoio(m, c, catalogo);
+      if (!f) return `<p class="mt-dica">Fica em cima do móvel (${esc(nome)}) e anda junto com ele. Arraste no 3D para mudar de lugar.</p>${posicao}${abrir}`;
+      const espelhado = CANTO[m.parede] === 'direito';
+      const pontos = [['À esquerda', espelhado ? f.max : f.min], ['No meio', (f.min + f.max) / 2], ['À direita', espelhado ? f.min : f.max]];
+      return `<p class="mt-dica">Fica em cima do móvel (${esc(nome)}) e anda junto com ele.</p>
+        <div class="mt-aberturas mt-lados" role="group" aria-label="Lugar em cima do móvel">${pontos.map(([t, v]) => `<button type="button" class="mt-tipo" data-acao="encostar" data-pos="${arred(v)}" data-k="apoio-${t.slice(-4)}" aria-pressed="${Math.abs(m.posicao - v) < 0.002}">${t}</button>`).join('')}</div>
+        ${f.max - f.min > 0.004 ? `<p class="mt-rotulo">Distância do canto ${CANTO[m.parede]} da parede</p>${medidor('apoio', a, [{ campo: 'posicao', rotulo: 'Distância do canto', valor: m.posicao, min: f.min, max: f.max }])}` : ''}${abrir}`;
+    };
     const amostras = mdfs.map((x) => {
       const fundo = x.tipo === 'madeirado' && x.veio
         ? `repeating-linear-gradient(90deg,${x.base} 0 5px,${x.veio} 5px 6px,${x.base} 6px 11px)` : x.base;
       return `<label class="x3d-amostra" title="${esc(x.nome)}"><input type="radio" name="mt-mdf" value="${esc(x.id)}" data-campo="mdf" ${a} data-k="mdf-${esc(x.id)}"${x.id === m.mdf ? ' checked' : ''} aria-label="${esc(x.nome)}${x.marca ? `, ${esc(x.marca)}` : ''}"><span class="x3d-amostra-cor" style="background:${esc(fundo)}"></span></label>`;
     }).join('');
     const mdfAtual = mdfs.find((x) => x.id === m.mdf);
+    const corDoItem = () => {
+      const g = grupoDeCor(m);
+      if (!g) return '';
+      const cores = catalogo.cores[g];
+      return `<fieldset class="x3d-grupo"><legend>${{ aparelho: 'Cor do aparelho', tecido: 'Cor do tecido', metal: 'Cor do metal' }[g]}</legend><div class="x3d-mdf">${cores.map((x) => `<label class="x3d-amostra" title="${esc(x.nome)}"><input type="radio" name="mt-cor" value="${esc(x.id)}" data-campo="cor" ${a} data-k="cor-${esc(x.id)}"${x.id === m.cor ? ' checked' : ''} aria-label="${esc(x.nome)}"><span class="x3d-amostra-cor" style="background:${esc(x.cor)}"></span></label>`).join('')}</div>
+        <p class="x3d-mdf-nome">${esc(cores.find((x) => x.id === m.cor)?.nome ?? '')}</p></fieldset>`;
+    };
     const chips = puxadores.map((p) => `<label class="x3d-chip"><input type="radio" name="mt-pux" value="${esc(p.id)}" data-campo="puxador" ${a} data-k="pux-${esc(p.id)}"${p.id === m.puxador ? ' checked' : ''}><span>${esc(p.nome)}</span></label>`).join('');
     const secao = secaoDe(m);
     const corpo = {
       medidas: () => `${medidor('movel', a, medidas)}
         ${m.colunas.length ? `<label class="x3d-tg"><input type="checkbox" data-campo="tampo" ${a} data-k="tampo"${m.tampo ? ' checked' : ''}> Tampo de bancada por cima</label>` : ''}`,
-      posicao: () => `${mapaDeParedes('mt-parede', livre ? 'livre' : String(m.parede), a, { solto: true })}
+      posicao: () => (base ? noApoio() : `${mapaDeParedes('mt-parede', livre ? 'livre' : String(m.parede), a, { solto: true })}
         ${posicao}
         ${livre ? `<button type="button" class="mt-bt-texto" data-acao="girar" data-k="girar">Girar 90° (${m.rotacao}°)</button>` : ''}
-        <p class="mt-dica">Ou arraste o móvel no 3D para deslizar ${livre ? 'pelo chão' : 'ao longo da parede'}.</p>`,
+        <p class="mt-dica">Ou arraste o móvel no 3D para deslizar ${livre ? 'pelo chão' : 'ao longo da parede'}.</p>`),
       frentes: () => htmlFrentes(m),
-      cores: () => `<fieldset class="x3d-grupo"><legend>Cor do MDF</legend><div class="x3d-mdf">${amostras}</div>
-        <p class="x3d-mdf-nome">${mdfAtual ? esc(mdfAtual.nome + (mdfAtual.marca ? ` · ${mdfAtual.marca}` : '')) : ''}</p></fieldset>
+      cores: () => `${corDoItem()}${ehPlanejado(m) || d.cor?.includes('madeira') ? `<fieldset class="x3d-grupo"><legend>${ehPlanejado(m) ? 'Cor do MDF' : 'Cor da madeira'}</legend><div class="x3d-mdf">${amostras}</div>
+        <p class="x3d-mdf-nome">${mdfAtual ? esc(mdfAtual.nome + (mdfAtual.marca ? ` · ${mdfAtual.marca}` : '')) : ''}</p></fieldset>` : ''}
         ${m.colunas.length ? `<fieldset class="x3d-grupo"><legend>Puxador</legend><div class="x3d-chips">${chips}</div></fieldset>` : ''}
-        ${c.moveis.length > 1 ? '<button type="button" class="mt-bt-texto mt-largo" data-acao="cor-em-todos" data-k="cor-em-todos">Usar em todos os móveis do cômodo</button>' : ''}`,
+        ${c.moveis.some((x) => x !== m && mesmaCor(m, x)) ? `<button type="button" class="mt-bt-texto mt-largo" data-acao="cor-em-todos" data-k="cor-em-todos">${ehPlanejado(m) ? 'Usar em todos os móveis do cômodo' : 'Usar em todos os itens parecidos'}</button>` : ''}`,
     }[secao]();
     return `<div class="mt-secao" data-k="corpo-${secao}">${corpo}</div>`;
   }
@@ -905,9 +925,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const p = estado.projeto;
     const a = 'data-alvo="projeto"';
     const nc = p.comodos.length;
-    const nm = p.comodos.reduce((t, c) => t + c.moveis.length, 0);
+    const itens = contarItens(p.comodos.flatMap((c) => c.moveis), catalogo);
     return `<h2 class="mt-titulo">Enviar para a marcenaria</h2>
-      <p class="mt-dica">Seu projeto tem ${nc} ${nc === 1 ? 'cômodo' : 'cômodos'} e ${nm} ${nm === 1 ? 'móvel' : 'móveis'}. Os campos abaixo são opcionais.</p>
+      <p class="mt-dica">Seu projeto tem ${nc} ${nc === 1 ? 'cômodo' : 'cômodos'}: ${itens}. Os campos abaixo são opcionais.</p>
       <div class="mt-dupla"><div class="mt-campo"><label for="mt-p-nome">Seu nome</label><input id="mt-p-nome" type="text" maxlength="60" autocomplete="name" value="${esc(p.nome)}" data-campo="nome" ${a} data-k="p-nome"></div>
       <div class="mt-campo"><label for="mt-p-cidade">Cidade</label><input id="mt-p-cidade" type="text" maxlength="60" autocomplete="address-level2" value="${esc(p.cidade)}" data-campo="cidade" ${a} data-k="p-cidade"></div></div>
       <div class="mt-campo"><label for="mt-p-obs">Observações</label><textarea id="mt-p-obs" rows="2" maxlength="2000" data-campo="observacoes" ${a} data-k="p-obs">${esc(p.observacoes)}</textarea></div>
@@ -1032,6 +1052,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (m) {
       marcar(secoesEl, 'secao', secaoDe(m));
       secoesEl.querySelector('[data-secao="frentes"]').hidden = !m.colunas.length;
+      secoesEl.querySelector('[data-secao="cores"]').hidden = !temCores(m);
     }
     const corpo = { comodo: abaComodo, moveis: abaMoveis, editar: abaEditar, planta: abaPlanta, enviar: abaEnviar }[estado.aba](comodo);
     conteudo.setAttribute('aria-labelledby', m ? `mt-secao-${secaoDe(m)}` : `mt-aba-${estado.aba}`);
@@ -1085,14 +1106,16 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     b.focus();
   }));
 
-  function adicionarMovel(tipo) {
+  function adicionarMovel(tipo, modelo = null) {
     const comodo = comodoDe(estado);
     if (comodo.moveis.length >= MAX_MOVEIS) return;
-    const base = criarMovel(tipo, catalogo);
-    const lugar = lugarParaNovo(comodo, base);
-    const r = limitarMovel(criarMovel(tipo, catalogo, lugar), catalogo, comodo);
-    atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis.push(r.movel); return c; }), sel: r.movel.id, aba: 'editar', secao: 'medidas', peca: null, ajustadas: {}, origem: null, avisos: r.avisos, nota: null }));
+    const r = acrescentar(copiar(comodo), tipo, catalogo, modelo);
+    if (r.moveis.length > MAX_MOVEIS) { avisar(`Cada cômodo aceita até ${MAX_MOVEIS} itens.`); return; }
+    const secao = estado.secao === 'frentes' || !modelo ? 'medidas' : estado.secao;
+    verFrente = true;
+    atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis = r.moveis; return c; }), sel: r.movel.id, aba: 'editar', secao, peca: null, ajustadas: {}, origem: null, avisos: r.avisos, nota: null }));
     conteudo.scrollTop = 0;
+    if (r.recado) avisarComDesfazer(r.recado);
   }
 
   // Mudança na divisão do móvel: as medidas já acertadas deixam de valer e a escolha acompanha a peça.
@@ -1130,6 +1153,19 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       case 'add-movel': adicionarMovel(d.tipo); break;
       case 'selecionar': editar(d.id); break;
       case 'passo': darPasso(bt); break;
+      case 'grupo': atualizar((s) => ({ ...s, grupo: d.grupo || null })); break;
+      case 'ver-tudo':
+        atualizar((s) => ({ ...s, verTudo: !s.verTudo, grupo: null }));
+        conteudo.querySelector('.mt-filtro')?.scrollIntoView({ block: 'nearest' });
+        break;
+      case 'tipo-comodo':
+        atualizar((s) => ({ ...comComodo(s, (c) => {
+          // nome ainda genérico acompanha a escolha; um nome dado pela pessoa fica
+          if (/^cômodo( \d+)?$/i.test(c.nome) || Object.values(catalogo.ambientes).includes(c.nome)) c.nome = catalogo.ambientes[d.tipoComodo];
+          c.tipo = d.tipoComodo;
+          return c;
+        }), grupo: null, verTudo: false }));
+        break;
       case 'medida': atualizar((s) => ({ ...s, medida: { ...s.medida, [d.grupo]: d.qual } })); break;
       case 'abrir-obst': atualizar((s) => ({ ...s, obst: s.obst === fi ? -1 : fi })); break;
       case 'desfazer': desfazer(); break;
@@ -1170,24 +1206,33 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       }
       case 'encostar': editarMovel(estado.sel, (m) => ({ ...m, posicao: Number(d.pos) })); break;
       case 'cor-em-todos':
-        atualizar((s) => comComodo(s, (c) => { const { mdf, puxador } = movelAtual(); c.moveis.forEach((m) => { m.mdf = mdf; m.puxador = puxador; }); return c; }));
-        avisarComDesfazer('Todos os móveis ficaram iguais.');
+        atualizar((s) => comComodo(s, (c) => {
+          const m = movelAtual();
+          c.moveis.filter((x) => mesmaCor(m, x)).forEach((x) => { if (ehPlanejado(m)) { x.mdf = m.mdf; x.puxador = m.puxador; } else x.cor = m.cor; });
+          return c;
+        }));
+        avisarComDesfazer('Todos ficaram com a mesma cor.');
         break;
       case 'girar': editarMovel(estado.sel, (m) => ({ ...m, rotacao: (m.rotacao + 90) % 360 })); break;
       case 'duplicar': {
         const c = comodoDe(estado);
         const m = c.moveis.find((x) => x.id === estado.sel);
         if (!m || c.moveis.length >= MAX_MOVEIS) break;
+        // o que se apoia ou fica em volta de outro móvel acha o próprio lugar; os planejados vão para o lado
+        if (!ehPlanejado(m)) { adicionarMovel(m.tipo, m); break; }
         const novo = { ...copiar(m), id: novoId('m') };
         if (novo.parede === null) { novo.x += 0.1; novo.z += 0.1; } else novo.posicao += novo.largura;
         const r = limitarMovel(novo, catalogo, c);
         atualizar((s) => ({ ...comComodo(s, (cc) => { cc.moveis.push(r.movel); return cc; }), sel: r.movel.id, peca: null, ajustadas: {}, origem: null, avisos: r.avisos }));
         break;
       }
-      case 'excluir':
-        atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis = c.moveis.filter((m) => m.id !== s.sel); return c; }), sel: null, aba: 'moveis', peca: null, avisos: [] }));
-        avisarComDesfazer('Móvel excluído.');
+      case 'excluir': {
+        const alvo = movelAtual();
+        const saida = retirar(comodoDe(estado), alvo.id, catalogo);
+        atualizar((s) => ({ ...comComodo(s, (c) => { c.moveis = saida.moveis; return c; }), sel: null, aba: 'moveis', peca: null, avisos: [] }));
+        avisarComDesfazer(`${ehPlanejado(alvo) ? 'Móvel' : 'Item'} excluído${saida.levou ? ', com o que estava nele' : ''}.`);
         break;
+      }
       case 'add-obst':
         atualizar((s) => ({ ...comComodo(s, (c) => { c.obstaculos.push(novoObstaculo(d.tipo, c)); return c; }), obst: comodoDe(s).obstaculos.length, avisos: [] }));
         conteudo.scrollTop += (conteudo.querySelector('.mt-obst')?.getBoundingClientRect().top ?? 0) - conteudo.getBoundingClientRect().top - 8;
@@ -1264,9 +1309,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
               const cx = caixaPlanta(m, comodoDe(estado));
               return { ...m, rotacao: m.parede * 90, parede: null, x: cx.x0, z: cx.z0 };
             }
-            return { ...m, parede: Number(valor), posicao: m.parede === Number(valor) ? m.posicao : 0 };
+            return { ...m, parede: Number(valor), posicao: m.parede === Number(valor) ? m.posicao : 0, recuo: m.parede === Number(valor) ? m.recuo : undefined };
           }
-          case 'mdf': case 'puxador': return { ...m, [campo]: String(valor) };
+          case 'mdf': case 'puxador': case 'cor': return { ...m, [campo]: String(valor) };
           case 'tampo': return { ...m, tampo: Boolean(valor) };
           case 'peca-altura': return mudarAltura(m, ci, fi, n, catalogo, antes);
           case 'peca-largura': return mudarLargura(m, ci, n, catalogo, antes);

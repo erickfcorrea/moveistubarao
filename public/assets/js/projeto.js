@@ -1,6 +1,6 @@
 // Página do projeto enviado (/projeto/<id>): a marcenaria abre o link que chegou pelo WhatsApp.
 // Lê o pacote em /api/projetos/<id> e mostra resumo, planta, as 3 vistas e a tabela de cada cômodo.
-import { tabelaMoveis } from './monte/modelo.js';
+import { tabelaMoveis, contarItens } from './monte/modelo.js';
 import { nomesAcabamento, textoAcabamento } from './monte/apoio.js';
 
 const raiz = document.querySelector('.pj');
@@ -28,9 +28,9 @@ function htmlComodo(c, i, arquivos, base, catalogo, nomes) {
     .map(([v, rot]) => `<figure><img src="${arq(`c${i}-${v}.jpg`)}" alt="${esc(c.nome)}: vista ${rot.toLowerCase()}" width="1600" height="1000" loading="lazy"><figcaption>${rot}</figcaption></figure>`)
     .join('');
   // Catálogo mudou depois do envio: mostra a lista pelo tipo em vez de esconder o projeto inteiro.
-  let tabela;
-  try { tabela = tabelaMoveis(c, catalogo); } catch { tabela = (c.moveis || []).map((m) => ({ nome: String(m.tipo), medidas: [m.largura, m.altura, m.profundidade].map((v) => Number(v).toFixed(2).replace('.', ',')).join(' × '), frentes: '', mdf: m.mdf, puxador: m.puxador, posicao: '' })); }
-  const linhas = tabela.map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>${esc(textoAcabamento(nomes, m))}</td><td>${esc(m.posicao)}</td></tr>`).join('');
+  let lista;
+  try { lista = tabelaMoveis(c, catalogo); } catch { lista = (c.moveis || []).map((m) => ({ nome: String(m.tipo), medidas: [m.largura, m.altura, m.profundidade].map((v) => Number(v).toFixed(2).replace('.', ',')).join(' × '), frentes: '', mdf: m.mdf, puxador: m.puxador, posicao: '' })); }
+  const linhas = lista.map((m) => `<tr><th scope="row">${esc(m.nome)}</th><td>${esc(m.medidas)}</td><td>${esc(m.frentes)}</td><td>${esc(textoAcabamento(nomes, m))}</td><td>${esc(m.posicao)}</td></tr>`).join('');
   const tabela = linhas
     ? `<div class="pj-tabela"><table><caption>Móveis de ${esc(c.nome)}</caption><thead><tr><th scope="col">Móvel</th><th scope="col">Medidas</th><th scope="col">Frentes</th><th scope="col">Acabamento</th><th scope="col">Posição</th></tr></thead><tbody>${linhas}</tbody></table></div>`
     : '<p>Nenhum móvel neste cômodo.</p>';
@@ -77,9 +77,8 @@ async function mostrar(registro, catalogo, base) {
   raiz.querySelector('#pj-h1').textContent = titulo;
   raiz.querySelector('[data-meta]').textContent = [p.cidade, data && `enviado em ${data}`].filter(Boolean).join(' · ');
 
-  const totalMoveis = p.comodos.reduce((s, c) => s + c.moveis.length, 0);
   const resumo = raiz.querySelector('[data-resumo]');
-  resumo.innerHTML = `<p><strong>${p.comodos.length} ${p.comodos.length === 1 ? 'cômodo' : 'cômodos'}, ${totalMoveis} ${totalMoveis === 1 ? 'móvel' : 'móveis'}.</strong></p>`
+  resumo.innerHTML = `<p><strong>${p.comodos.length} ${p.comodos.length === 1 ? 'cômodo' : 'cômodos'}, ${contarItens(p.comodos.flatMap((c) => c.moveis), catalogo)}.</strong></p>`
     + (p.observacoes ? `<p class="pj-obs"><strong>Observações:</strong> ${esc(p.observacoes)}</p>` : '');
   resumo.hidden = false;
 

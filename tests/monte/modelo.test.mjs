@@ -214,12 +214,13 @@ test('validar_rejeita_movel_fora_dos_limites', () => {
 
 test('validar_aceita_projeto_criado_e_limitado', () => {
   const p = criarProjeto();
-  const c = criarComodo({ nome: 'Teste', largura: 3, profundidade: 3, altura: 2.7 });
-  for (const t of Object.keys(cat.modulos)) {
-    const { movel } = limitarMovel(criarMovel(t, cat, { posicao: 0 }), cat, c);
-    c.moveis.push(movel);
+  const tipos = Object.keys(cat.modulos);
+  // 40 móveis por cômodo é o limite: o catálogo inteiro ocupa mais de um
+  for (let i = 0; i < tipos.length; i += 40) {
+    const c = criarComodo({ nome: 'Teste', largura: 3, profundidade: 3, altura: 2.7 });
+    c.moveis = tipos.slice(i, i + 40).map((t) => limitarMovel(criarMovel(t, cat, { posicao: 0 }), cat, c).movel);
+    p.comodos.push(c);
   }
-  p.comodos.push(c);
   const r = validarProjeto(p, cat);
   assert.deepEqual(r.erros, []);
 });
@@ -255,9 +256,9 @@ test('tabela_moveis', () => {
   const [a, g] = tabelaMoveis(c, cat);
   assert.equal(a.nome, 'Balcão');
   assert.equal(a.medidas, '0,80 × 0,87 × 0,58');
-  assert.equal(a.frentes, '2 portas (esq./dir.)');
+  assert.equal(a.frentes, '2 portas (esq./dir.) de 40 × 74 cm');
   assert.equal(a.mdf, 'carvalho-nordico');
-  assert.equal(g.frentes, '3 gavetas');
+  assert.match(g.frentes, /^3 gavetas de 50 × [\d,]+ cm$/);
   assert.match(g.posicao, /direita.*0,50 m/);
 });
 

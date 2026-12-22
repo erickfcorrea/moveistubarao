@@ -54,6 +54,7 @@ function validarComodo(c, i, catalogo, erro) {
   if (!objeto(c)) return erro(`${p}: formato inválido.`);
   if (typeof c.id !== 'string' || !ID_TEXTO.test(c.id)) erro(`${p}: identificador inválido.`);
   if (typeof c.nome !== 'string' || c.nome.length > 60) erro(`${p}: nome inválido (texto de até 60 caracteres).`);
+  if (c.tipo !== undefined && !Object.hasOwn(catalogo.ambientes, c.tipo)) erro(`${p}: tipo de cômodo desconhecido.`);
   const lim = catalogo.comodo;
   if (!naFaixa(c.largura, lim.ladoMin, lim.ladoMax)) erro(`${p}: largura deve ser um número entre ${fmt(lim.ladoMin)} e ${fmt(lim.ladoMax)} m.`);
   if (!naFaixa(c.profundidade, lim.ladoMin, lim.ladoMax)) erro(`${p}: profundidade deve ser um número entre ${fmt(lim.ladoMin)} e ${fmt(lim.ladoMax)} m.`);
@@ -103,6 +104,8 @@ function validarMovel(m, p, catalogo, erro) {
   for (const campo of ['mdf', 'puxador']) {
     if (typeof m[campo] !== 'string' || !ID_ACABAMENTO.test(m[campo])) erro(`${p}: "${campo}" inválido.`);
   }
+  if (m.cor !== undefined && (typeof m.cor !== 'string' || !ID_ACABAMENTO.test(m.cor))) erro(`${p}: cor inválida.`);
+  if (m.recuo !== undefined && !naFaixa(m.recuo, 0, 20)) erro(`${p}: distância da parede inválida.`);
   if (typeof m.tampo !== 'boolean') erro(`${p}: "tampo" deve ser verdadeiro ou falso.`);
 
   if (!Array.isArray(m.colunas)) return erro(`${p}: lista de colunas inválida.`);
