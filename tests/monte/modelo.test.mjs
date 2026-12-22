@@ -227,14 +227,14 @@ test('validar_aceita_projeto_criado_e_limitado', () => {
 
 test('modelos_validos', () => {
   const arquivos = fs.readdirSync('src/dados/modelos-monte').filter((f) => f.endsWith('.json'));
-  assert.deepEqual(arquivos.sort(), ['cozinha.json', 'lavanderia.json', 'quarto.json', 'vazio.json']);
+  assert.deepEqual(arquivos.sort(), ['banheiro.json', 'cozinha.json', 'escritorio.json', 'lavanderia.json', 'quarto.json', 'sala.json', 'vazio.json']);
   for (const f of arquivos) {
     const p = JSON.parse(fs.readFileSync(`src/dados/modelos-monte/${f}`, 'utf8'));
     const r = validarProjeto(p, cat);
     assert.deepEqual(r.erros, [], f);
     assert.ok(r.ok, f);
     for (const c of p.comodos) {
-      assert.deepEqual(sobreposicoes(c), [], `${f}: sobreposição`);
+      assert.deepEqual(sobreposicoes(c, cat), [], `${f}: sobreposição`);
       for (const m of c.moveis) assert.deepEqual(limitarMovel(m, cat, c).avisos, [], `${f}: ${m.id}`);
     }
   }

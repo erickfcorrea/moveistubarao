@@ -1,8 +1,9 @@
 // Miniaturas do catálogo do "Monte seu projeto": fotografa cada item com o mesmo 3D do editor.
-// Rode de novo quando um item mudar de forma ou entrar no catálogo.
-// Uso: node scripts/miniaturas-monte.mjs [tipo ...]   (precisa do playwright instalado)
+// Também fotografa os modelos prontos da tela inicial (modelo-<nome>.webp).
+// Rode de novo quando um item ou um modelo mudar de forma ou entrar no catálogo.
+// Uso: node scripts/miniaturas-monte.mjs [tipo ... | modelos]   (precisa do playwright instalado)
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
 
@@ -10,7 +11,9 @@ const PASTA = 'public/assets/img/monte';
 const catalogo = JSON.parse(readFileSync('src/dados/modulos.json', 'utf8'));
 const acabamentos = JSON.parse(readFileSync('src/dados/acabamentos.json', 'utf8'));
 const pedidos = process.argv.slice(2);
-const tipos = pedidos.length ? pedidos : Object.keys(catalogo.modulos);
+const modelos = !pedidos.length || pedidos.includes('modelos')
+  ? readdirSync('src/dados/modelos-monte').map((f) => f.replace('.json', '')).filter((n) => n !== 'vazio') : [];
+const tipos = pedidos.length ? pedidos.filter((t) => t !== 'modelos') : Object.keys(catalogo.modulos);
 const TIPO = { '.js': 'text/javascript', '.html': 'text/html' };
 
 const servidor = createServer((req, res) => {
@@ -94,5 +97,30 @@ for (const tipo of tipos) {
   total += bytes.length;
 }
 console.log(`${tipos.length} miniaturas, ${Math.round(total / 1024)} KB`);
+
+await p.evaluate(async ({ cat, acab }) => {
+  const THREE = await import('/assets/vendor/three/three.module.min.js');
+  const { OrbitControls } = await import('/assets/vendor/three/addons/controls/OrbitControls.js');
+  const { RoomEnvironment } = await import('/assets/vendor/three/addons/environments/RoomEnvironment.js');
+  const { criarCena } = await import('/assets/js/monte/cena.js');
+  const canvas = document.body.appendChild(document.createElement('canvas'));
+  canvas.style.cssText = 'display:block;width:480px;height:300px';
+  const cena = criarCena(canvas, THREE, { THREE, OrbitControls, RoomEnvironment, catalogo: cat, acabamentos: acab }, {});
+  window.fotografarModelo = async (projeto) => {
+    cena.desenhar(projeto, projeto.comodos[0].id);
+    const b = await createImageBitmap(await cena.renderizarPara(1440, 900, 'perspectiva', { qualidade: 0.95 }));
+    const s = document.createElement('canvas');
+    [s.width, s.height] = [440, 400];
+    const g = s.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(b, 215, 0, 990, 900, 0, 0, 440, 400); // só o cômodo, sem a sobra dos lados
+    return s.toDataURL('image/webp', 0.8).split(',')[1];
+  };
+}, { cat: catalogo, acab: acabamentos });
+for (const nome of modelos) {
+  const projeto = JSON.parse(readFileSync(`src/dados/modelos-monte/${nome}.json`, 'utf8'));
+  writeFileSync(join(PASTA, `modelo-${nome}.webp`), Buffer.from(await p.evaluate((x) => window.fotografarModelo(x), projeto), 'base64'));
+}
+console.log(`${modelos.length} modelos`);
 await navegador.close();
 servidor.close();
