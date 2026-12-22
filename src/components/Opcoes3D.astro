@@ -1,0 +1,24 @@
+---
+// Os dois caminhos do 3D: montar com as próprias medidas ou passear pelos ambientes prontos (home e projeto-3d.html).
+import Foto from './Foto.astro';
+interface Props { titulo: 'h2' | 'h3'; adiar?: boolean }
+const { titulo: Titulo, adiar = false } = Astro.props;
+const opcoes = [
+  { href: 'monte-seu-projeto.html', foto: '3d/quarto-render', nome: 'Criar do meu jeito', botao: 'Começar a montar', classe: 'btn-primary',
+    texto: 'Coloque as medidas da sua casa, escolha móveis, portas, gavetas e cores e envie para orçar.' },
+  { href: 'explorar-3d.html', foto: '3d/cozinha-render', nome: 'Ambientes prontos', botao: 'Explorar', classe: 'btn-outline',
+    texto: 'Entre na cozinha, na sala, no quarto e em outros três. Abra portas e gavetas e troque o MDF.' },
+];
+---
+<div class="hub-3d-opcoes">
+  {opcoes.map((o, i) => (
+    <a class="hub-3d-card" href={o.href}>
+      <Foto caminho={o.foto} alt="" i={adiar ? 9 : i} sizes="(max-width: 700px) 100vw, 50vw" />
+      <div class="hub-3d-texto">
+        <Titulo>{o.nome}</Titulo>
+        <p>{o.texto}</p>
+        <span class={`btn ${o.classe}`}>{o.botao}</span>
+      </div>
+    </a>
+  ))}
+</div>
