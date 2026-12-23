@@ -64,7 +64,7 @@ export function parcial(nome, campos = {}) {
   if (!existsSync(arq)) return '';
   const numero = C.telefone_link.replace(/^\+/, '');
   // whatsapp_editor_teste (site.json) desvia só os envios do editor 3D; apague a linha para voltar ao número da empresa
-  const globais = { WHATSAPP_NUMERO: numero, WHATSAPP_EDITOR: C.whatsapp_editor_teste || numero, WHATSAPP_URL: C.whatsapp, INSTAGRAM_URL: C.instagram,
+  const globais = { TUTORIAL_VIDEO: versao('assets/video/tutorial-monte.mp4'), TUTORIAL_CAPA: versao('assets/video/tutorial-monte.webp'), WHATSAPP_NUMERO: numero, WHATSAPP_EDITOR: C.whatsapp_editor_teste || numero, WHATSAPP_URL: C.whatsapp, INSTAGRAM_URL: C.instagram,
     TELEFONE: C.telefone, SITE_URL: DADOS.url, SITE_NOME: esc(DADOS.nome) };
   let texto = readFileSync(arq, 'utf8');
   for (const [k, v] of Object.entries({ ...globais, ...campos })) texto = texto.split(`{{${k}}}`).join(v);
