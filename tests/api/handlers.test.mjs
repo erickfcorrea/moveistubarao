@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { POST } from '../../api/projetos.js';
+import { POST, GET as acordar } from '../../api/projetos.js';
 import { GET } from '../../api/projetos/[id].js';
 
 test('post_sem_content_length', async () => {
@@ -15,6 +15,11 @@ test('post_content_length_grande', async () => {
     method: 'POST', body: 'x', headers: { 'content-length': String(5 * 1024 * 1024) },
   }));
   assert.equal(r.status, 413);
+});
+
+test('get_projetos_so_acorda', async () => {
+  const r = await acordar();
+  assert.equal(r.status, 204);
 });
 
 test('get_percent_malformado', async () => {

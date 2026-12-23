@@ -159,7 +159,7 @@ test('limpa_gravacao_parcial', async () => {
   } finally {
     console.error = erroOriginal;
   }
-  assert.equal(gravados.length, 1);
+  assert.equal(gravados.length, 3); // os outros três, gravados ao mesmo tempo
   assert.deepEqual(removidos, gravados);
 });
 

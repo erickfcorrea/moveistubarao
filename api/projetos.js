@@ -12,6 +12,9 @@ const armazenar = (caminho, bytes, contentType) =>
 
 const remover = (caminhos) => del(caminhos);
 
+// O editor chama ao abrir a aba Enviar, para a função já estar ligada quando a pessoa tocar no botão.
+export const GET = () => new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+
 export async function POST(request) {
   // Sem content-length (corpo chunked) o formData() leria tudo antes de qualquer checagem: recusa.
   const tamanho = request.headers.get('content-length');

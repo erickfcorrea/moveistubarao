@@ -17,7 +17,7 @@ import { plantaSVG } from './planta.js';
 import { pendencias } from './conferir.js';
 import { validarProjeto } from './validar.js';
 import {
-  gerarPacote, baixarPDF, tirarFoto, prepararFoto, MAX_FOTOS, enviar, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO,
+  gerarPacote, baixarPDF, tirarFoto, prepararFoto, MAX_FOTOS, enviar, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO, LIMITE_ENVIO,
 } from './exportar.js';
 
 export const CHAVE_SALVO = 'monte-projeto-v1';
@@ -76,12 +76,13 @@ export function renovarIds(comodo) {
 function igualar(de, para) {
   for (const a of [...de.attributes]) if (!para.hasAttribute(a.name)) de.removeAttribute(a.name);
   for (const a of para.attributes) if (de.getAttribute(a.name) !== a.value) de.setAttribute(a.name, a.value);
+  const valor = para.value; // antes: igualarFilhos pode tirar o texto de dentro do textarea novo
   igualarFilhos(de, para);
   if (de.localName === 'input') {
     if (de.type === 'checkbox' || de.type === 'radio') de.checked = para.hasAttribute('checked');
-    else if (de.value !== para.value) de.value = para.value;
+    else if (de.value !== valor) de.value = valor;
   } else if (de.localName === 'textarea' || de.localName === 'select') {
-    if (de.value !== para.value) de.value = para.value;
+    if (de.value !== valor) de.value = valor;
   }
 }
 function igualarFilhos(de, para) {
@@ -1047,7 +1048,39 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   }
   // Fotografa os cômodos para a conferência, só quando o projeto mudou desde a última vez.
   let previaPronta = Promise.resolve(); // o envio espera a conferência soltar a cena
-  function fazerPrevia() { previaPronta = previaPronta.then(fotografarComodos); }
+  function fazerPrevia() {
+    previaPronta = previaPronta.then(fotografarComodos);
+    agendarPacote();
+  }
+  // Adianta as imagens e o PDF enquanto a pessoa confere o projeto: ao tocar em enviar, só falta mandar.
+  // Nada sai do aparelho antes do toque.
+  let pacotePronto = { chave: null, pacote: null };
+  const imagensProntas = {};
+  let timerPacote = 0;
+  let servidorAvisado = 0;
+  const chavePacote = () => JSON.stringify(estado.projeto);
+  function agendarPacote() {
+    if (Date.now() - servidorAvisado > 4 * 60000) {
+      servidorAvisado = Date.now();
+      fetch('/api/projetos').catch(() => {}); // só acorda o servidor
+    }
+    clearTimeout(timerPacote);
+    timerPacote = setTimeout(() => { previaPronta = previaPronta.then(adiantarPacote); }, 400);
+  }
+  async function adiantarPacote() {
+    const chave = chavePacote();
+    const pode = () => estado.aba === 'enviar' && !editor.hidden;
+    if (envio.fase === 'trabalhando' || exportando || pacotePronto.chave === chave || !pode() || !validarProjeto(estado.projeto, catalogo).ok) return;
+    const c = await garantirCena();
+    if (exportando || !pode()) return;
+    exportando = true;
+    try {
+      pacotePronto = { chave, pacote: await gerarPacote(estado.projeto, c ?? null, catalogo, { imagens: imagensProntas, continuar: pode }) };
+    } catch { /* interrompido ou sem espaço: o envio gera de novo e mostra o erro, se houver */ } finally {
+      exportando = false;
+      sincronizarCena();
+    }
+  }
   async function fotografarComodos() {
     const chave = JSON.stringify(estado.projeto.comodos);
     if (previa.chave === chave || exportando) return;
@@ -1100,8 +1133,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         <a class="btn btn-outline" href="${esc(linkWhatsApp(raiz.dataset.whatsapp, mensagemWhatsApp(estado.projeto, catalogo)))}" rel="noopener">Enviar só o texto pelo WhatsApp</a>
         <button type="button" class="btn btn-outline" data-acao="baixar-pdf"${ocupado}>Baixar meu projeto (PDF)</button>
       </div>`;
-    return `<button type="button" class="btn btn-primary mt-enviar" data-acao="enviar"${ocupado}>Enviar para a marcenaria</button>
-      <p class="mt-dica">Montamos as imagens e o PDF, salvamos o projeto e abrimos o WhatsApp com o link para a marcenaria.</p>
+    const enviando = ocupado && envio.acao === 'enviar';
+    return `<button type="button" class="btn btn-primary mt-enviar${enviando ? ' mt-enviando' : ''}" data-acao="enviar"${ocupado}>${enviando ? '<span class="mt-giro" aria-hidden="true"></span>Enviando…' : 'Enviar para a marcenaria'}</button>
+      <p class="mt-dica">Salvamos o projeto com as imagens e o PDF e abrimos o WhatsApp com o link para a marcenaria.</p>
       <div role="status" aria-live="polite">${status}</div>${reserva}
       <div class="mt-acoes">
         ${reserva ? '' : `<button type="button" class="btn btn-outline" data-acao="baixar-pdf"${ocupado}>Baixar meu projeto (PDF)</button>`}
@@ -1109,8 +1143,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       </div>`;
   }
 
-  function mostrarEnvio(fase, msg) {
-    envio = { fase, msg };
+  function mostrarEnvio(fase, msg, acao = envio.acao) {
+    envio = { fase, msg, acao };
     const alvo = conteudo.querySelector('[data-envio]');
     if (alvo) alvo.innerHTML = htmlEnvio();
   }
@@ -1121,9 +1155,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   }
 
   // Gera imagens/PDF trocando o cômodo da cena; no fim devolve a cena ao cômodo da tela.
-  async function exportar(tarefa) {
+  async function exportar(tarefa, acao) {
     if (envio.fase === 'trabalhando') return;
-    mostrarEnvio('trabalhando', 'Preparando…');
+    mostrarEnvio('trabalhando', acao === 'enviar' ? 'Salvando o projeto. O WhatsApp já vai abrir.' : 'Preparando…', acao);
     const c = await garantirCena();
     await previaPronta;
     exportando = true;
@@ -1142,8 +1176,11 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     const isca = conteudo.querySelector('[data-isca]')?.value ?? '';
     try {
       await exportar(async (c) => {
-        const pacote = await gerarPacote(estado.projeto, c, catalogo, {
-          reservado: fotos.reduce((s, f) => s + f.blob.size, 0),
+        const reservado = fotos.reduce((s, f) => s + f.blob.size, 0);
+        const adiantado = pacotePronto.chave === chavePacote() && pacotePronto.pacote.total + reservado <= LIMITE_ENVIO;
+        const pacote = adiantado ? pacotePronto.pacote : await gerarPacote(estado.projeto, c, catalogo, {
+          reservado,
+          imagens: imagensProntas,
           aoProgresso: (f) => mostrarProgresso(`Montando as imagens e o PDF… ${Math.round(f * 100)}%`),
         });
         const tempo = () => tempoDeMontagem(Date.now(), inicioSalvo(), inicioPagina);
@@ -1151,7 +1188,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
           mostrarProgresso('Aguarde alguns segundos…');
           await new Promise((ok) => { setTimeout(ok, (TEMPO_MINIMO - tempo()) * 1000 + 300); });
         }
-        mostrarProgresso('Enviando o projeto…');
+        mostrarProgresso('Salvando o projeto. O WhatsApp já vai abrir.');
         await enviar(estado.projeto, pacote, {
           fotos: fotos.map((f) => f.blob),
           tempoMontagem: tempo(),
@@ -1159,7 +1196,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
           catalogo,
           site: isca,
         });
-      });
+      }, 'enviar');
       mostrarEnvio('enviado', 'Projeto salvo. Abrindo o WhatsApp…');
     } catch (e) {
       console.warn('[monte]', e);
@@ -1458,7 +1495,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (inp.hasAttribute('data-numero') && n === null) { renderizar(); return; }
 
     if (d.alvo === 'projeto') {
-      atualizar((s) => ({ ...s, projeto: { ...s.projeto, [campo]: String(valor) } }));
+      atualizar((s) => ({ ...s, projeto: { ...s.projeto, [campo]: String(valor) } }), `projeto|${campo}`);
     } else if (d.alvo === 'comodo') {
       atualizar((s) => {
         let avisos = [];
@@ -1531,7 +1568,10 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (bt.dataset.acao === 'passo' && repetiu) { repetiu = false; return; }
     acao(bt);
   });
+  let timerTexto = 0;
   conteudo.addEventListener('input', (e) => {
+    // nome, cidade e observações já entram no PDF adiantado numa pausa da digitação
+    if (e.target.matches('[data-alvo="projeto"]')) { clearTimeout(timerTexto); timerTexto = setTimeout(() => { if (e.target.isConnected && !e.isComposing) aplicarCampo(e.target); }, 500); }
     if (e.target.matches('[data-busca]')) { const busca = e.target.value; atualizar((s) => ({ ...s, busca })); }
     if (e.target.matches('[data-regua]')) aplicarCampo(e.target, arred(Number(e.target.value) / 100));
   });
