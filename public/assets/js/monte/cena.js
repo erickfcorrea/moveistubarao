@@ -2,7 +2,7 @@
 // arraste no chão (ao longo da parede ou livre em x/z), abrir/fechar frentes e renderização
 // para imagens. Renderiza só sob demanda. Não importa o Three.js: recebe THREE e as libs.
 import { criarMateriais, construirMovel, construirComodo, posicionarMovel } from './geometria.js';
-import { texturaMadeira } from './textura.js';
+import { texturaMadeira, texturaPlacas } from './textura.js';
 import { enquadrarFrente } from './frentes.js';
 import { apoiadosEm, furosDe, suporteDe } from './encaixe.js';
 
@@ -209,22 +209,51 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
   }
 
   // Piso de madeira, paredes em tons quentes e rodapé
-  const pisoTex = texturaMadeira(THREE, '#b48a5e', '#7d5a3a', 31);
-  texturas.push(pisoTex);
-  const matPiso = new THREE.MeshStandardMaterial({ map: pisoTex, roughness: 0.7 });
-  const matsParede = ['#efe6d8', '#ebe1d1', '#f2eadf', '#ebe1d1'].map((cor) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.95 }));
+  const pisos = acabamentos?.pisos ?? [];
+  const paredes = acabamentos?.paredes ?? [];
+  const PISO_PADRAO = { id: '', tipo: 'madeira', base: '#b48a5e', veio: '#7d5a3a' };
+  const matsPiso = new Map();
+  function materialPiso(id) {
+    const info = pisos.find((x) => x.id === id) ?? pisos[0] ?? PISO_PADRAO;
+    if (!matsPiso.has(info.id)) {
+      const map = info.tipo === 'placa' ? texturaPlacas(THREE, info.base, info.veio) : texturaMadeira(THREE, info.base, info.veio, 31);
+      texturas.push(map);
+      const m = new THREE.MeshStandardMaterial({ map, roughness: info.tipo === 'placa' ? 0.45 : 0.7 });
+      m.userData.placa = info.tipo === 'placa';
+      matsPiso.set(info.id, m);
+    }
+    return matsPiso.get(info.id);
+  }
+  // cada parede num tom um pouco diferente, para os cantos aparecerem
+  const matsParede = new Map();
+  function materiaisParede(id) {
+    const cor = (paredes.find((x) => x.id === id) ?? paredes[0])?.cor ?? '#efe6d8';
+    if (!matsParede.has(cor)) {
+      matsParede.set(cor, [1, 0.955, 1.02, 0.955].map((k) => {
+        const m = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.95 });
+        m.color.multiplyScalar(k);
+        return m;
+      }));
+    }
+    return matsParede.get(cor);
+  }
   const matRodape = new THREE.MeshStandardMaterial({ color: '#f8f5ef', roughness: 0.6 });
   function vestirComodo(g, comodo) {
     const { largura: L, profundidade: P } = comodo;
+    const matPiso = materialPiso(comodo.piso);
+    const matParede = materiaisParede(comodo.corParede);
     g.traverse((o) => {
       if (o.name === 'piso') {
         o.material = matPiso;
-        // tábuas de ~20 cm por 1,2 m: a textura gira para o veio seguir a largura
+        // placas de 60 cm, ou tábuas de ~20 cm por 1,2 m: a textura gira para o veio seguir a largura
         const uv = o.geometry.attributes.uv;
-        for (let k = 0; k < uv.count; k += 1) uv.setXY(k, uv.getY(k) * (P / 0.8), uv.getX(k) * (L / 2.4));
+        for (let k = 0; k < uv.count; k += 1) {
+          if (matPiso.userData.placa) uv.setXY(k, uv.getX(k) * (L / 1.2), uv.getY(k) * (P / 1.2));
+          else uv.setXY(k, uv.getY(k) * (P / 0.8), uv.getX(k) * (L / 2.4));
+        }
         uv.needsUpdate = true;
       } else if (/^parede_\d$/.test(o.name)) {
-        o.material = matsParede[Number(o.name.slice(7))];
+        o.material = matParede[Number(o.name.slice(7))];
       }
     });
     const RH = 0.07;
@@ -418,7 +447,7 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
     if (!comodo) return;
     const trocouComodo = !comodoAtual || comodoAtual.id !== comodo.id;
     comodoAtual = comodo;
-    const chave = JSON.stringify([comodo.id, comodo.largura, comodo.profundidade, comodo.altura, comodo.obstaculos]);
+    const chave = JSON.stringify([comodo.id, comodo.largura, comodo.profundidade, comodo.altura, comodo.obstaculos, comodo.corParede, comodo.piso]);
     if (chave !== chaveComodo) {
       if (grupoComodo) { cena.remove(grupoComodo); descartarObjeto(grupoComodo); }
       grupoComodo = construirComodo(THREE, comodo, base);

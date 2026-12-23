@@ -159,7 +159,13 @@ await naCena(() => { scrollTo(0, 120); });
 for (let i = 0; i < 2; i += 1) await tocar('[data-soma="0.1"][data-de="largura"]', 0, i ? 0.1 : 0.6);
 for (let i = 0; i < 6; i += 1) await tocar('[data-soma="-0.1"][data-de="profundidade"]', 0, i ? 0.08 : 0.5);
 await parar(0.5);
-await tocar('.mt-vazio [type="submit"]', 0);
+await tocar('.mt-vazio [type="submit"]', 0.4);
+
+passo('Marque a porta e a janela', 'Toque na parede. Assim nenhum móvel fica na frente.');
+await tocar('.mt-parede-2 span', 0.5);
+await tocar('[data-ab-alvo="janela"]', 0.4, 0.5);
+await tocar('.mt-parede-3 span', 0.6, 0.5);
+await tocar('[data-comecar]', 0);
 await esperar(() => naCena(() => Boolean(window.monte.cena())));
 await p.clock.runFor(1500);
 await animar(0.3);

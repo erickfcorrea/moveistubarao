@@ -4,7 +4,7 @@
 import { resumoTexto, tabelaMoveis, serializar } from './modelo.js';
 import { pecasDe } from './frentes.js';
 import { plantaSVG } from './planta.js';
-import { nomesAcabamento, textoAcabamento, contatoDaPagina } from './apoio.js';
+import { nomesAcabamento, textoAcabamento, textoDoComodo, contatoDaPagina } from './apoio.js';
 
 const MB = 1024 * 1024;
 const cm = (m) => String(Math.round(m * 1000) / 10).replace('.', ',');
@@ -331,6 +331,8 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
       legenda(NOMES_VISTA.perspectiva, y + 3);
       await imagem(v.perspectiva, 'JPEG', M, y + 6, util, H - y - 30);
     }
+    const cores = textoDoComodo(nomes, c);
+    if (cores) { doc.setFontSize(9); doc.text(t(cores), M, H - 18); }
     rodape();
 
     // página 2: frente + de cima
@@ -485,6 +487,23 @@ export async function tirarFoto(cena) {
   const png = await cena.fotoAtual();
   baixar(png, `foto-${dataArquivo()}.png`);
   return png;
+}
+
+/** Guarda uma cópia do projeto e devolve o link que a abre no editor, em qualquer aparelho. */
+export async function criarLink(projeto, site = '') {
+  const fd = new FormData();
+  fd.append('projeto', serializar(projeto));
+  fd.append('site', site);
+  fd.append('copia', '1');
+  let resp;
+  try {
+    resp = await fetch('/api/projetos', { method: 'POST', body: fd });
+  } catch {
+    throw new Error('Não foi possível criar o link agora. Confira a conexão e tente de novo.');
+  }
+  const corpo = await resp.json().catch(() => null);
+  if (!resp.ok || !corpo?.id) throw new Error(corpo?.erro ? `Não foi possível criar o link: ${corpo.erro}` : 'Não foi possível criar o link agora. Tente de novo em instantes.');
+  return `${location.origin}/monte-seu-projeto.html?projeto=${corpo.id}`;
 }
 
 /**

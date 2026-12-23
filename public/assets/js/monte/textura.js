@@ -36,3 +36,24 @@ export function texturaMadeira(THREE, base, veio, semente) {
   t.anisotropy = 4;
   return t;
 }
+
+// Piso de placas (porcelanato): 2 × 2 placas com rejunte e um leve tom diferente em cada uma.
+export function texturaPlacas(THREE, base, rejunte) {
+  const T = 512;
+  const c = document.createElement('canvas');
+  c.width = T; c.height = T;
+  const g = c.getContext('2d');
+  g.fillStyle = base;
+  g.fillRect(0, 0, T, T);
+  [0.03, 0, 0.015, 0.04].forEach((escuro, i) => {
+    g.fillStyle = `rgba(0, 0, 0, ${escuro})`;
+    g.fillRect((i % 2) * (T / 2), Math.floor(i / 2) * (T / 2), T / 2, T / 2);
+  });
+  g.fillStyle = rejunte;
+  for (const p of [0, T / 2]) { g.fillRect(p, 0, 3, T); g.fillRect(0, p, T, 3); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
