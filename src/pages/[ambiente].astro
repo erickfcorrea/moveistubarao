@@ -18,7 +18,7 @@ const t = TEXTOS[a.pasta];
   <main class="gallery-section" id="conteudo">
     <header class="page-head">
       <h1>{t.nome} em Tubarão</h1>
-      <p>{a.fotos.length} fotos de projetos entregues</p>
+      <p>{a.fotos.length} fotos de projetos entregues. Toque no coração para guardar as que você gostar.</p>
       <nav class="filter-bar amb-abas" aria-label="Ambientes">
         {amb.map((o) => [<a class="filter-chip" href={o.arquivo} aria-current={o === a ? 'page' : undefined}>{o.menu}</a>, '\n'])}
       </nav>

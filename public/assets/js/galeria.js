@@ -137,7 +137,10 @@
     <div class="visor-palco"><img alt="" draggable="false"></div>
     <div class="visor-topo">
       <p class="visor-titulo"><strong></strong> <span aria-live="polite"></span></p>
-      <button class="visor-bt visor-fechar" type="button" aria-label="Fechar">${icon('M6 6l12 12M18 6L6 18')}</button>
+      <div class="visor-botoes">
+        <button class="visor-bt visor-fav" type="button" aria-label="Favoritar esta foto">${window.favoritas?.CORACAO ?? ''}</button>
+        <button class="visor-bt visor-fechar" type="button" aria-label="Fechar">${icon('M6 6l12 12M18 6L6 18')}</button>
+      </div>
     </div>
     <div class="visor-base">
       <p class="visor-legenda"></p>
@@ -176,10 +179,17 @@
     visor.classList.toggle('is-zoom', zoom.s > 1);
   };
 
+  const favBt = visor.querySelector('.visor-fav');
+  favBt.hidden = !window.favoritas;
+  const pintarFav = () => { if (aberto) window.favoritas?.pintar(favBt, lista[index].dataset.foto); };
+  favBt.addEventListener('click', () => window.favoritas.alternar(lista[index]));
+  document.addEventListener('favoritas', pintarFav);
+
   const mostrar = (i, sentido = 0) => {
     index = (i + lista.length) % lista.length;
     const item = lista[index];
     const mini = item.querySelector('img');
+    pintarFav();
     zoom = { s: 1, x: 0, y: 0 };
     aplicarZoom(false);
     foto.src = mini.currentSrc || mini.src; // já está na tela: aparece na hora, e a versão grande entra por cima
@@ -221,13 +231,13 @@
     fundo().forEach((el) => { el.inert = false; });
     document.documentElement.style.overflow = '';
     // volta para a última foto vista, não para a primeira que foi aberta
-    const item = origem || lista[index];
+    const item = origem || lista[index].querySelector('.gallery-abrir');
     requestAnimationFrame(() => { item.focus({ preventScroll: true }); item.scrollIntoView({ block: 'nearest', behavior: 'instant' }); });
   });
 
   containers.forEach((c) => c.addEventListener('click', (e) => {
-    const item = e.target.closest('.gallery-item');
-    if (item) abrir(item);
+    const bt = e.target.closest('.gallery-abrir');
+    if (bt) abrir(bt.closest('.gallery-item'));
   }));
   visor.querySelector('.visor-fechar').addEventListener('click', fechar);
   visor.querySelector('.visor-ant').addEventListener('click', () => mostrar(index - 1, -1));

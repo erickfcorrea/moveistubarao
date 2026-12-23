@@ -18,7 +18,7 @@
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   box-shadow: 0 14px 30px -26px rgba(31, 45, 58, .55);
 }
-.mt-vazio { padding: 1.1rem; display: grid; gap: .8rem; border-top: 4px solid var(--wood); }
+.mt-vazio { scroll-margin-top: calc(var(--nav-h) + .5rem); padding: 1.1rem; display: grid; gap: .8rem; border-top: 4px solid var(--wood); }
 .mt-etapa { display: grid; gap: .8rem; }
 .mt-etapa > p { color: var(--ink-soft); margin: -.3rem 0 0; font-size: .95rem; }
 .mt-etapa > .mt-etapa-n { margin: 0 0 -.6rem; font-size: .88rem; }
@@ -112,7 +112,7 @@
   background: var(--surface);
 }
 .mt-topo {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: .25rem;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px 40px; align-items: center; gap: .15rem;
   padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); background: var(--surface); border-bottom: 1px solid var(--line);
 }
 .mt-topo-bt { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
@@ -194,6 +194,21 @@
 .mt-mapa { border: 0; margin: 0 0 .8rem; min-width: 0; }
 .mt-mapa legend { margin-bottom: .4rem; font-size: 1rem; }
 .mt-mapa legend span { color: var(--ink-soft); font-size: .85rem; }
+.mt-ab { display: grid; gap: .6rem; }
+.mt-ab-abas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mt-ab .mt-mapa { margin: 0; }
+.mt-ab .mt-mapa-grade { grid-template-rows: 44px 124px 44px; grid-template-columns: 76px minmax(0, 1fr) 76px; max-width: 380px; }
+.mt-ab-desenho { grid-area: c; display: grid; place-items: center; }
+.mt-ab-desenho svg { width: 100%; height: 100%; }
+.mt-ab-piso { fill: #f4e9dc; stroke: var(--ink); stroke-width: 3; }
+.mt-ab-movel { fill: #dcc09a; stroke: #b08a5c; }
+.mt-ab-porta { fill: var(--wood); }
+.mt-ab-janela { fill: #3f7fb0; }
+.mt-ab .mt-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 44px; margin: 0; }
+.mt-ab [data-ab-nao] { grid-column: 1 / -1; justify-self: center; }
+.mt-ab .mt-chip { min-height: 44px; padding: 0 .4rem; font-size: .92rem; border-style: solid; border-radius: 999px; }
+.mt-ab [data-ab-nao] { padding: 0 1rem; }
+.mt-ab .mt-dica { margin: 0; text-align: center; }
 .mt-mapa-grade {
   display: grid; grid-template: "n n n" 44px "o c l" 52px "s s s" 44px / minmax(76px, 1fr) minmax(0, 1.2fr) minmax(76px, 1fr); gap: 4px;
   max-width: 340px; margin: 0 auto;
@@ -394,6 +409,9 @@
 .mt-anexar input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .mt-anexar:focus-within { outline: 3px solid var(--wood); outline-offset: 2px; }
 .mt-envio { margin-top: 1rem; }
+.mt-levar { margin-top: 1.5rem; padding-top: .2rem; border-top: 1px dashed var(--line); }
+.mt-levar .btn { width: 100%; justify-content: center; }
+.mt-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: .6rem; }
 .mt-enviar { width: 100%; justify-content: center; }
 /* o botão continua com cara de ativo enquanto envia: é a resposta ao toque */
 .mt-enviar.mt-enviando { gap: .6rem; opacity: 1; cursor: progress; }
@@ -510,6 +528,10 @@ body:has(.mt-editor:not([hidden])) .whatsapp-float { display: none; }
   .mt-tut-passos { display: grid; align-content: start; gap: .35rem; overflow: auto; }
   .mt-tut-passos button { min-height: 48px; padding: .4rem .8rem; }
 }
+/* projeto aberto por link num aparelho que já tem outro */
+.mt-escolha { width: min(420px, calc(100vw - 1.25rem)); padding: 1.1rem 1rem 1rem; }
+.mt-escolha[open] { grid-template-rows: none; gap: .7rem; }
+.mt-escolha h2 { font-size: 1.3rem; line-height: 1.2; }
 /* celular deitado: vídeo de um lado, passos do outro */
 @media (max-height: 520px) and (orientation: landscape) {
   .mt-tut-corpo { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }

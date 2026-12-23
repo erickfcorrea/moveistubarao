@@ -21,5 +21,23 @@
     { "id": "dourado", "nome": "Alça dourado escovado", "frase": "alça em dourado escovado" },
     { "id": "inox", "nome": "Alça inox escovado", "frase": "alça em inox escovado" },
     { "id": "push", "nome": "Sem puxador (toque)", "frase": "portas sem puxador, com sistema de toque" }
+  ],
+  "paredes": [
+    { "id": "creme", "nome": "Creme", "cor": "#efe6d8" },
+    { "id": "branco", "nome": "Branco", "cor": "#f7f6f2" },
+    { "id": "cinza-claro", "nome": "Cinza-claro", "cor": "#cfd1d1" },
+    { "id": "bege", "nome": "Bege", "cor": "#d9c4a5" },
+    { "id": "verde-salvia", "nome": "Verde-sálvia", "cor": "#aab89f" },
+    { "id": "azul-claro", "nome": "Azul-claro", "cor": "#b3c7d6" },
+    { "id": "terracota", "nome": "Terracota", "cor": "#c07a5a" },
+    { "id": "grafite", "nome": "Grafite", "cor": "#5b6067" }
+  ],
+  "pisos": [
+    { "id": "madeira", "nome": "Madeira média", "tipo": "madeira", "base": "#b48a5e", "veio": "#7d5a3a" },
+    { "id": "madeira-clara", "nome": "Madeira clara", "tipo": "madeira", "base": "#d8bd95", "veio": "#ad8a60" },
+    { "id": "madeira-escura", "nome": "Madeira escura", "tipo": "madeira", "base": "#70492f", "veio": "#43291a" },
+    { "id": "porcelanato-branco", "nome": "Porcelanato branco", "tipo": "placa", "base": "#ecebe7", "veio": "#c2c0ba" },
+    { "id": "porcelanato-bege", "nome": "Porcelanato bege", "tipo": "placa", "base": "#dccbb0", "veio": "#b5a387" },
+    { "id": "porcelanato-cinza", "nome": "Porcelanato cinza", "tipo": "placa", "base": "#a3a5a6", "veio": "#7d7f80" }
   ]
 }

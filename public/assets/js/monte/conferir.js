@@ -18,7 +18,7 @@ export function pendencias(projeto, catalogo) {
     if (alto) lista.push({ comodo: c.id, aba: 'editar', movel: alto.id, texto: `${nome}: ${catalogo.modulos[alto.tipo].nome} passa da altura do cômodo.`, acao: 'Arrumar' });
     const tem = (tipo) => c.obstaculos.some((o) => o.tipo === tipo);
     if (!tem('porta')) lista.push({ comodo: c.id, aba: 'comodo', texto: `${nome}: você não marcou onde fica a porta.`, acao: 'Marcar' });
-    if (!tem('janela')) lista.push({ comodo: c.id, aba: 'comodo', texto: `${nome}: se tiver janela, marque também.`, acao: 'Marcar' });
+    if (!tem('janela') && !c.semJanela) lista.push({ comodo: c.id, aba: 'comodo', texto: `${nome}: se tiver janela, marque também.`, acao: 'Marcar' });
   }
   return lista;
 }

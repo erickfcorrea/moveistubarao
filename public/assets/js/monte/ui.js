@@ -15,9 +15,10 @@ import {
 } from './frentes.js';
 import { plantaSVG } from './planta.js';
 import { pendencias } from './conferir.js';
+import { comAberturas } from './aberturas.js';
 import { validarProjeto } from './validar.js';
 import {
-  gerarPacote, baixarPDF, tirarFoto, prepararFoto, MAX_FOTOS, enviar, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO, LIMITE_ENVIO,
+  gerarPacote, baixarPDF, tirarFoto, prepararFoto, MAX_FOTOS, enviar, criarLink, mensagemWhatsApp, linkWhatsApp, tempoDeMontagem, TEMPO_MINIMO, LIMITE_ENVIO,
 } from './exportar.js';
 
 export const CHAVE_SALVO = 'monte-projeto-v1';
@@ -152,6 +153,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   const alca = el('[data-alca]');
   const btSair = el('[data-acao="sair"]');
   const btDesfazer = el('[data-acao="desfazer"]');
+  const btRefazer = el('[data-acao="refazer"]');
   const toast = el('[data-toast]');
   const avisosEl = el('[data-avisos]');
   const telaPequena = matchMedia('(max-width: 999px)');
@@ -179,6 +181,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     nota: inicial.aviso ?? null,
   };
   const historico = [];
+  const futuro = []; // o que foi desfeito e ainda pode voltar
   let ultima = { chave: null, em: 0 };
   let cena = null;
   let carregando = null;
@@ -221,7 +224,9 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       if (continua) {
         ultima.em = agora;
       } else if (JSON.stringify(antes) !== JSON.stringify(estado.projeto)) {
-        historico.push(antes);
+        futuro.length = 0;
+        // o primeiro cômodo não se desfaz: o botão levaria para a tela inicial, sem como refazer
+        if (antes.comodos.length) historico.push(antes); else historico.length = 0;
         if (historico.length > MAX_DESFAZER) historico.shift();
         ultima = { chave, em: agora };
       }
@@ -232,9 +237,13 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   }
   addEventListener('pagehide', () => { if (timerSalvar) salvar(); });
 
-  function desfazer() {
-    const projeto = historico.pop();
+  const desfazer = () => andar(historico, futuro);
+  const refazer = () => andar(futuro, historico);
+  // Tira um projeto de uma pilha e guarda o atual na outra.
+  function andar(de, para) {
+    const projeto = de.pop();
     if (!projeto) return;
+    para.push(estado.projeto);
     ultima = { chave: null, em: 0 };
     const comodo = projeto.comodos.find((c) => c.id === estado.comodoId) ?? projeto.comodos[0] ?? null;
     const sel = comodo?.moveis.some((m) => m.id === estado.sel) ? estado.sel : null;
@@ -502,7 +511,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         const dados = await r.json();
         const c = dados.comodos?.[0];
         if (!c || !validarProjeto({ ...dados, comodos: [c] }, catalogo).ok) throw new Error('modelo inválido');
-        adicionarComodo(renovarIds(c));
+        abrirCamada(() => focarEtapa('comodo'));
+        perguntarAberturas(renovarIds(c), `Modelo: ${bt.querySelector('.mt-modelo-nome').textContent}`);
       } catch (e) {
         console.warn('[monte]', e);
         avisoInicio.textContent = 'Não foi possível carregar esse modelo. Tente de novo ou comece com o cômodo vazio.';
@@ -521,6 +531,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
   }
   formVazio.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (formVazio.querySelector('[data-etapa="medidas"]').hidden) return;
     const f = new FormData(formVazio);
     const lim = catalogo.comodo;
     const largura = lerMedida(f.get('largura'), lim.ladoMin, lim.ladoMax);
@@ -541,20 +552,78 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     }
     avisoInicio.hidden = true;
     const nome = String(f.get('nome') || '').trim().slice(0, 60) || 'Cômodo';
-    adicionarComodo(criarComodo({ nome, largura, profundidade, altura }, catalogo));
+    // o Voltar do celular volta uma tela de cada vez: aberturas, medidas, cômodo
+    const voltarAsMedidas = () => { focarEtapa('medidas'); abrirCamada(() => focarEtapa('comodo')); };
+    if (pilha.length) pilha[pilha.length - 1] = voltarAsMedidas; else abrirCamada(voltarAsMedidas);
+    perguntarAberturas(criarComodo({ nome, largura, profundidade, altura }, catalogo), `Passo 3 de 3: ${nome}`);
   });
   btVoltar.addEventListener('click', entrarNoEditor);
 
-  // Começo em duas telas curtas: que cômodo é e quanto mede. O Voltar do celular volta uma tela.
+  // ---------- porta e janela, antes dos móveis ----------
+  let novo = null; // { comodo, alvo: 'porta' | 'janela', porta, janela }: ainda fora do projeto
+  const alvoAberturas = formVazio.querySelector('[data-aberturas]');
+  // Como os lugares aparecem no desenho visto de cima: de lado a lado, ou do fundo para a frente
+  const LUGARES = [['inicio', 'À esquerda', 'Ao fundo'], ['meio', 'No meio', 'No meio'], ['fim', 'À direita', 'À frente']];
+  function perguntarAberturas(comodo, titulo) {
+    novo = { comodo, alvo: 'porta', porta: null, janela: null };
+    formVazio.querySelector('[data-ab-passo]').textContent = titulo;
+    desenharAberturas();
+    focarEtapa('aberturas');
+  }
+  function desenharAberturas() {
+    const { comodo, alvo } = novo;
+    const escolha = novo[alvo];
+    const pronto = comAberturas(comodo, novo);
+    const nome = { porta: 'Porta', janela: 'Janela' };
+    const resumo = (e) => (e === 'nao' ? 'não tem' : e ? NOMES_PAREDE[e.parede].toLowerCase() : 'escolha a parede');
+    const abas = ['porta', 'janela'].map((t) => `<button type="button" class="mt-med-aba" data-ab-alvo="${t}" data-k="ab-${t}" aria-pressed="${t === alvo}"><strong>${nome[t]}</strong><span>${resumo(novo[t])}</span></button>`).join('');
+    const k = Math.min(200 / comodo.largura, 104 / comodo.profundidade);
+    const n = (v) => Math.round(v * k * 10) / 10;
+    const [w, h] = [n(comodo.largura), n(comodo.profundidade)];
+    const caixas = comodo.moveis.map((m) => caixaPlanta(m, comodo)).map((b) => `<rect x="${n(b.x0)}" y="${n(b.z0)}" width="${n(b.x1 - b.x0)}" height="${n(b.z1 - b.z0)}" class="mt-ab-movel"/>`).join('');
+    const vaos = pronto.obstaculos.map((o) => {
+      const deitado = o.parede % 2 === 0;
+      const [x, y] = [n(o.x) + (o.parede === 1 ? n(o.largura) : 0), n(o.y) + (o.parede === 2 ? n(o.profundidade) : 0)];
+      return `<rect x="${deitado ? x : x - 4}" y="${deitado ? y - 4 : y}" width="${deitado ? n(o.largura) : 8}" height="${deitado ? 8 : n(o.profundidade)}" rx="2" class="mt-ab-${o.tipo}"/>`;
+    }).join('');
+    const paredes = NOMES_PAREDE.map((t, i) => `<label class="mt-parede mt-parede-${i}"><input type="radio" name="mt-ab-parede" value="${i}" data-k="ab-p${i}"${escolha?.parede === i ? ' checked' : ''}><span>${t}</span></label>`).join('');
+    const lugares = escolha && escolha !== 'nao' ? LUGARES.map(([id, deitada, emPe]) => `<button type="button" class="mt-chip" data-ab-onde="${id}" data-k="ab-o-${id}" aria-pressed="${escolha.onde === id}">${escolha.parede % 2 ? emPe : deitada}</button>`).join('') : '';
+    const semJanela = alvo === 'janela' && !lugares ? `<button type="button" class="mt-chip" data-ab-nao data-k="ab-nao" aria-pressed="${escolha === 'nao'}">Não tem janela</button>` : '';
+    const naFrente = sobreposicoes(pronto, catalogo).filter((par) => par.some((id) => id.startsWith('o_'))).flat().filter((id) => !id.startsWith('o_'));
+    const nomes = [...new Set(naFrente.map((id) => nomeMovel(comodo.moveis.find((m) => m.id === id))))];
+    const dica = nomes.length ? `Nesse lugar já tem ${nomes.slice(0, 2).join(' e ').toLowerCase()}${nomes.length > 2 ? ' e outros itens' : ''}. Você pode mudar no editor.` : 'Se não souber ainda, comece assim mesmo e marque depois.';
+    trocarHtml(alvoAberturas, `<div class="mt-med-abas mt-ab-abas" role="group" aria-label="O que marcar">${abas}</div>
+      <fieldset class="mt-mapa"><legend class="mt-sr">Em qual parede fica a ${alvo}?</legend><div class="mt-mapa-grade">${paredes}
+        <div class="mt-ab-desenho"><svg viewBox="-6 -6 ${w + 12} ${h + 12}" aria-hidden="true" focusable="false"><rect width="${w}" height="${h}" class="mt-ab-piso"/>${caixas}${vaos}</svg></div></div></fieldset>
+      <div class="mt-chips" data-k="ab-lugares">${lugares}${semJanela}</div>
+      <p class="mt-dica" role="status">${esc(dica)}</p>`);
+  }
+  alvoAberturas.addEventListener('change', (e) => {
+    if (e.target.name !== 'mt-ab-parede') return;
+    novo[novo.alvo] = { parede: Number(e.target.value), onde: novo[novo.alvo]?.onde ?? (novo.alvo === 'porta' ? 'fim' : 'meio') };
+    desenharAberturas();
+  });
+  alvoAberturas.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.abAlvo) novo.alvo = b.dataset.abAlvo;
+    else if (b.dataset.abOnde) novo[novo.alvo] = { ...novo[novo.alvo], onde: b.dataset.abOnde };
+    else novo.janela = novo.janela === 'nao' ? null : 'nao';
+    desenharAberturas();
+  });
+  formVazio.querySelector('[data-comecar]').addEventListener('click', () => adicionarComodo(comAberturas(novo.comodo, novo)));
+  formVazio.querySelector('[data-ab-voltar]').addEventListener('click', () => fecharCamada(() => focarEtapa('comodo')));
+
+  // Começo em telas curtas: que cômodo é, quanto mede e onde ficam a porta e a janela.
   function mostrarEtapa(nome) {
     formVazio.querySelectorAll('[data-etapa]').forEach((e) => { e.hidden = e.dataset.etapa !== nome; });
     el('[data-modelos]').hidden = nome !== 'comodo';
-    el('[data-partidas]').classList.toggle('mt-so-medidas', nome === 'medidas');
+    el('[data-partidas]').classList.toggle('mt-so-medidas', nome !== 'comodo');
     formVazio.querySelector('[data-nome-escolhido]').textContent = campoVazio('nome').value;
   }
   function focarEtapa(nome) {
     mostrarEtapa(nome);
-    formVazio.scrollIntoView({ block: 'nearest' });
+    formVazio.scrollIntoView({ block: telaPequena.matches && nome !== 'comodo' ? 'start' : 'nearest' });
     formVazio.querySelector(`[data-etapa="${nome}"] h2`).focus({ preventScroll: true });
   }
   formVazio.querySelector('[data-continuar]').addEventListener('click', () => {
@@ -731,6 +800,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         { campo: 'profundidade', rotulo: 'Profundidade', valor: c.profundidade, min: lim.ladoMin, max: lado(c.profundidade) },
         { campo: 'altura', rotulo: 'Pé-direito', valor: c.altura, min: lim.peDireitoMin, max: lim.peDireitoMax },
       ])}
+      ${htmlCores(c)}
       <h3 class="mt-sub">Portas, janelas e colunas</h3>
       <p class="mt-dica">Marque o que os móveis precisam respeitar.</p>
       ${obst ? `<ul class="mt-lista mt-itens">${obst}</ul>` : ''}
@@ -738,6 +808,19 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       <div class="mt-rodape-aba">
         <div class="mt-campo"><label for="mt-comodo-nome">Nome do cômodo</label><input id="mt-comodo-nome" type="text" maxlength="60" enterkeyhint="done" value="${esc(c.nome)}" data-campo="nome" ${a} data-k="comodo-nome"></div>
         <button type="button" class="mt-bt-texto mt-perigo" data-acao="excluir-comodo" data-k="excluir-comodo">Excluir este cômodo</button></div>`;
+  }
+
+  // Cor da parede e piso: só para ver se o móvel combina com a casa.
+  function htmlCores(c) {
+    const lista = (campo, titulo, opcoes, fundo) => {
+      if (!opcoes?.length) return '';
+      const atual = opcoes.find((x) => x.id === c[campo]) ?? opcoes[0];
+      return `<fieldset class="x3d-grupo" data-k="g-${campo}"><legend>${titulo}</legend><div class="x3d-mdf">${opcoes.map((x) => `<label class="x3d-amostra" title="${esc(x.nome)}"><input type="radio" name="mt-${campo}" value="${esc(x.id)}" data-campo="${campo}" data-alvo="comodo" data-k="${campo}-${esc(x.id)}"${x === atual ? ' checked' : ''} aria-label="${esc(x.nome)}"><span class="x3d-amostra-cor" style="background:${esc(fundo(x))}"></span></label>`).join('')}</div>
+        <p class="x3d-mdf-nome">${esc(atual.nome)}</p></fieldset>`;
+    };
+    const piso = (x) => (x.tipo === 'placa' ? `conic-gradient(${x.base} 25%,${x.veio} 0 26%,${x.base} 0 50%,${x.veio} 0 51%,${x.base} 0 75%,${x.veio} 0 76%,${x.base} 0 99%,${x.veio} 0)`
+      : `repeating-linear-gradient(90deg,${x.base} 0 5px,${x.veio} 5px 6px,${x.base} 6px 11px)`);
+    return lista('corParede', 'Cor da parede', acabamentos.paredes, (x) => x.cor) + lista('piso', 'Piso', acabamentos.pisos, piso);
   }
 
   // Que cômodo é: decide o que o catálogo mostra.
@@ -1028,7 +1111,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       <div class="mt-campo"><label for="mt-p-cidade">Cidade</label><input id="mt-p-cidade" type="text" maxlength="60" autocomplete="address-level2" value="${esc(p.cidade)}" data-campo="cidade" ${a} data-k="p-cidade"></div></div>
       <div class="mt-campo"><label for="mt-p-obs">Observações</label><textarea id="mt-p-obs" rows="2" maxlength="2000" data-campo="observacoes" ${a} data-k="p-obs">${esc(p.observacoes)}</textarea></div>
       <div class="mt-isca" aria-hidden="true"><label for="mt-p-site">Deixe em branco</label><input id="mt-p-site" name="site" type="text" tabindex="-1" autocomplete="off" data-isca></div>
-      <div class="mt-envio" data-envio>${htmlEnvio()}</div>`;
+      <div class="mt-envio" data-envio>${htmlEnvio()}</div>
+      ${htmlLevar()}`;
   }
 
   // Conferência: imagem e itens de cada cômodo e o que pode ter sido esquecido.
@@ -1123,6 +1207,47 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     }
     recadoFotos = falhou || (arquivos.length > cabem.length ? `Ficaram as primeiras ${MAX_FOTOS} fotos.` : '');
     renderizar();
+  }
+
+  // Link para abrir uma cópia do projeto em outro aparelho. Só é criado quando a pessoa pede.
+  let copia = { chave: null, url: '', msg: '', criando: false };
+  function htmlLevar() {
+    const valido = copia.url && copia.chave === serializar(estado.projeto);
+    const link = valido ? `<div class="mt-link"><input type="text" readonly value="${esc(copia.url)}" aria-label="Link do projeto" data-link data-k="link">
+        <button type="button" class="mt-bt-texto" data-acao="copiar-link" data-k="copiar-link">Copiar</button></div>` : '';
+    const bt = copia.criando ? 'Criando o link…' : navigator.share && dedo.matches ? 'Compartilhar o link' : 'Copiar o link';
+    return `<div class="mt-levar" data-k="levar"><h3 class="mt-sub">Continuar em outro aparelho</h3>
+      <p class="mt-dica">Crie um link para abrir este projeto no computador ou mostrar para a família. Quem abre recebe uma cópia: as mudanças de um não aparecem para o outro. As fotos do lugar não vão junto.</p>
+      <button type="button" class="btn btn-outline" data-acao="levar" data-k="bt-levar"${copia.criando ? ' disabled' : ''}>${bt}</button>${link}
+      <p class="mt-dica" role="status">${esc(copia.msg)}</p></div>`;
+  }
+  async function copiarLink() {
+    try {
+      await navigator.clipboard.writeText(copia.url);
+      copia.msg = 'Link copiado. Agora é só colar onde quiser.';
+    } catch {
+      copia.msg = 'Toque no link acima e escolha copiar.';
+    }
+    renderizar();
+    if (!copia.msg.startsWith('Link')) conteudo.querySelector('[data-link]')?.select();
+  }
+  async function levar() {
+    if (copia.criando) return;
+    const chave = serializar(estado.projeto);
+    if (copia.chave !== chave || !copia.url) {
+      copia = { chave, url: '', msg: '', criando: true };
+      renderizar();
+      try {
+        copia.url = await criarLink(estado.projeto, conteudo.querySelector('[data-isca]')?.value ?? '');
+      } catch (e) { copia.msg = e.message; }
+      copia.criando = false;
+      renderizar();
+      if (!copia.url) return;
+    }
+    if (navigator.share && dedo.matches) {
+      try { await navigator.share({ title: 'Meu projeto de móveis', url: copia.url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    await copiarLink();
   }
 
   function htmlEnvio() {
@@ -1240,6 +1365,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     abasEl.hidden = Boolean(m);
     secoesEl.hidden = !m;
     btDesfazer.disabled = !historico.length;
+    btRefazer.disabled = !futuro.length;
     const marcar = (lista, attr, atual) => lista.querySelectorAll('[role="tab"]').forEach((b) => {
       const ativo = b.dataset[attr] === atual;
       b.setAttribute('aria-selected', String(ativo));
@@ -1346,6 +1472,8 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       case 'sair': if (estado.aba === 'editar') sairDaEdicao(); else sairDoEditor(); break;
       case 'novo-comodo': sairDoEditor(); break;
       case 'enviar': acaoEnviar(); break;
+      case 'levar': levar(); break;
+      case 'copiar-link': copiarLink(); break;
       case 'baixar-pdf': acaoBaixar('pdf'); break;
       case 'tirar-foto': acaoBaixar('foto'); break;
       case 'add-movel': adicionarMovel(d.tipo); break;
@@ -1392,6 +1520,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
       case 'medida': atualizar((s) => ({ ...s, medida: { ...s.medida, [d.grupo]: d.qual } })); break;
       case 'abrir-obst': atualizar((s) => ({ ...s, obst: s.obst === fi ? -1 : fi })); break;
       case 'desfazer': desfazer(); break;
+      case 'refazer': refazer(); break;
       case 'colunas': mudarFrentes((m) => definirColunas(m, m.colunas.length + Number(d.delta), catalogo)); break;
       case 'arranjo': mudarFrentes((m) => ({ ...m, colunas: modelosDeFrente(m, catalogo).find((x) => x.id === d.arranjo)?.colunas ?? m.colunas })); break;
       case 'peca': escolherPeca({ c: ci, i: fi }); break;
@@ -1501,6 +1630,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
         let avisos = [];
         const novo = comComodo(s, (c) => {
           if (campo === 'nome') { c.nome = String(valor).slice(0, 60); return c; }
+          if (campo === 'corParede' || campo === 'piso') { c[campo] = String(valor); return c; }
           const lim = catalogo.comodo;
           const [min, max] = campo === 'altura' ? [lim.peDireitoMin, lim.peDireitoMax] : [lim.ladoMin, lim.ladoMax];
           const antes = { ...c };
@@ -1544,6 +1674,15 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     }
   }
 
+  // Ctrl+Z e Ctrl+Shift+Z (ou Ctrl+Y); dentro de um campo de texto valem para o texto
+  addEventListener('keydown', (e) => {
+    if (editor.hidden || !(e.ctrlKey || e.metaKey) || e.altKey || e.target.closest?.('input[type="text"], textarea, dialog')) return;
+    const tecla = e.key.toLowerCase();
+    if (tecla !== 'z' && tecla !== 'y') return;
+    e.preventDefault();
+    if (tecla === 'y' || e.shiftKey) refazer(); else desfazer();
+  });
+
   // Segurar o + ou o − repete o passo
   let espera = 0;
   let repete = 0;
@@ -1581,7 +1720,7 @@ export function iniciarUI(raiz, { estado: inicial, catalogo, acabamentos, cena: 
     if (!inp) return;
     if (!inp.matches('[data-regua]')) aplicarCampo(inp);
     // cômodo com outro tamanho: a câmera volta a mostrar tudo
-    if ((inp.dataset.alvo === 'comodo' && inp.dataset.campo !== 'nome') || inp.dataset.alvo === 'movel') reenquadrar();
+    if ((inp.dataset.alvo === 'comodo' && ['largura', 'profundidade', 'altura'].includes(inp.dataset.campo)) || inp.dataset.alvo === 'movel') reenquadrar();
   });
   // Enter aplica sem esperar sair do campo; no celular também fecha o teclado
   conteudo.addEventListener('keydown', (e) => {
