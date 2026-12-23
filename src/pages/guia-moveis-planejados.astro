@@ -1,0 +1,96 @@
+---
+// Guia para quem está pesquisando antes de comprar. Só orientações gerais: nada de preço, prazo ou garantia da empresa sem confirmação.
+import Base from '../layouts/Base.astro';
+import Foto from '../components/Foto.astro';
+import FormularioOrcamento from '../components/FormularioOrcamento.astro';
+import { DADOS, DESCRICOES, trilha } from '../lib/site.mjs';
+const titulo = 'Guia de móveis planejados: diferenças, MDF e medidas';
+const descricao = 'Entenda a diferença entre móvel planejado, sob medida e modulado, MDF ou MDP, o que muda o preço e como medir o ambiente para pedir orçamento.';
+const partes = [['diferencas', 'Planejado, sob medida ou modulado?'], ['mdf-mdp', 'MDF ou MDP?'], ['preco', 'O que muda o preço?'], ['medir', 'Como medir o ambiente'], ['cozinha', 'Armário de cozinha: o que decidir antes'], ['guarda-roupa', 'Guarda-roupa: porta de correr ou de abrir?'], ['orcamento-lista', 'O que mandar para pedir orçamento']];
+---
+<Base titulo={titulo} descricao={descricao} arquivo="guia-moveis-planejados.html" orcamento="#orcamento" og="cozinhas/23"
+  extra={`<script type="application/ld+json">${trilha([['Guia de móveis planejados', 'guia-moveis-planejados.html']])}</script>`}>
+  <main class="gallery-section guia" id="conteudo">
+    <header class="page-head">
+      <h1>Guia de móveis planejados</h1>
+      <p>O que saber antes de pedir um orçamento.</p>
+    </header>
+    <nav class="guia-indice" aria-label="Neste guia">
+      <ul>{partes.map(([id, nome]) => [<li><a href={`#${id}`}>{nome}</a></li>, '\n'])}</ul>
+    </nav>
+
+    <section id="diferencas" aria-labelledby="t-diferencas">
+      <h2 id="t-diferencas">{partes[0][1]}</h2>
+      <p><strong>Planejado ou sob medida:</strong> o móvel é desenhado para o seu ambiente e fabricado com as medidas dele. Aproveita cantos, vigas e a altura toda da parede. No dia a dia, as duas palavras são usadas para a mesma coisa.</p>
+      <p><strong>Modulado:</strong> são peças prontas, em tamanhos fixos, que você combina. Costuma custar menos e dá para levar em uma mudança, mas podem sobrar vãos, porque a parede raramente tem a medida exata dos módulos.</p>
+    </section>
+
+    <section id="mdf-mdp" aria-labelledby="t-mdf">
+      <h2 id="t-mdf">{partes[1][1]}</h2>
+      <p><strong>MDF</strong> é feito de fibras de madeira. A chapa é uniforme e aceita cortes e desenhos, por isso é usada em porta com moldura, puxador cavado e painel ripado.</p>
+      <p><strong>MDP</strong> é feito de partículas de madeira em camadas. Vai bem em peças retas, como prateleiras e laterais, e costuma ser mais econômico.</p>
+      <p>Nenhum dos dois gosta de água parada. Seque respingos na hora e capriche na vedação perto da pia. Para ver tons de MDF, <a href="index.html#simulador">teste as cores no nosso simulador</a>.</p>
+    </section>
+
+    <section id="preco" aria-labelledby="t-preco">
+      <h2 id="t-preco">{partes[2][1]}</h2>
+      <p>Não existe um preço único, porque cada móvel é diferente. O que mais pesa é:</p>
+      <ul>
+        <li>o tamanho e a quantidade de armários;</li>
+        <li>o número de gavetas, que levam mais ferragem do que as portas;</li>
+        <li>o acabamento: MDF liso, madeirado, com moldura, vidro ou espelho;</li>
+        <li>puxadores, corrediças, dobradiças e iluminação de LED;</li>
+        <li>cantos, vigas e recortes, que dão mais trabalho.</li>
+      </ul>
+      <p>Para gastar menos, troque algumas gavetas por portas e deixe o acabamento especial só onde aparece mais.</p>
+    </section>
+
+    <section id="medir" aria-labelledby="t-medir">
+      <h2 id="t-medir">{partes[3][1]}</h2>
+      <p>Para o primeiro orçamento, medidas aproximadas já servem. Você precisa de uma trena, papel e uns minutos.</p>
+      <ol>
+        <li>Desenhe o cômodo visto de cima, mesmo que torto.</li>
+        <li>Meça cada parede de ponta a ponta, perto do chão e na altura da bancada. Se der diferença, anote a menor.</li>
+        <li>Meça do piso ao teto.</li>
+        <li>Marque portas e janelas: largura, altura e distância até o canto. Anote para que lado a porta abre.</li>
+        <li>Marque tomadas, água, esgoto, gás e vigas.</li>
+        <li>Anote largura, altura e profundidade dos aparelhos que vão ficar, como geladeira, fogão e TV.</li>
+        <li>Tire uma foto de cada parede.</li>
+      </ol>
+      <p>Com isso você também consegue <a href="monte-seu-projeto.html">montar o ambiente em 3D aqui no site</a> e enviar para a gente orçar.</p>
+    </section>
+
+    <section id="cozinha" aria-labelledby="t-cozinha">
+      <h2 id="t-cozinha">{partes[4][1]}</h2>
+      <div class="guia-foto"><Foto caminho="cozinhas/23" alt={DESCRICOES['cozinhas/23']} i={9} sizes="(max-width: 780px) 100vw, 46rem" /></div>
+      <ul>
+        <li><strong>Eletrodomésticos:</strong> escolha antes do projeto. A geladeira e o forno pedem folga para ventilar, e a medida está no manual.</li>
+        <li><strong>Forno:</strong> na torre, fica na altura dos olhos. Embaixo do cooktop, economiza espaço.</li>
+        <li><strong>Gavetas:</strong> perto do fogão e da pia elas ajudam mais do que portas, porque você vê tudo de cima.</li>
+        <li><strong>Luz:</strong> a fita de LED embaixo do armário de cima ilumina a bancada sem fazer sombra.</li>
+      </ul>
+      <p>Veja <a href="cozinhas.html">cozinhas planejadas que já entregamos</a> e exemplos de <a href="cozinha-com-ilha.html">cozinha com ilha ou balcão</a>.</p>
+    </section>
+
+    <section id="guarda-roupa" aria-labelledby="t-guarda-roupa">
+      <h2 id="t-guarda-roupa">{partes[5][1]}</h2>
+      <div class="guia-foto"><Foto caminho="quartos/26" alt={DESCRICOES['quartos/26']} i={9} sizes="(max-width: 780px) 100vw, 46rem" /></div>
+      <p><strong>De correr:</strong> não ocupa espaço para abrir, então é boa quando a cama fica perto. Em troca, você vê uma parte do armário por vez.</p>
+      <p><strong>De abrir:</strong> mostra tudo de uma vez e permite usar a parte de dentro da porta. Precisa de espaço livre na frente.</p>
+      <p>Conte quanto você tem de roupa pendurada, dobrada e de sapatos. É isso que define o interior. Veja <a href="guarda-roupa-planejado.html">guarda-roupas planejados</a> e <a href="quartos.html">quartos completos</a>.</p>
+    </section>
+
+    <section id="orcamento-lista" aria-labelledby="t-lista">
+      <h2 id="t-lista">{partes[6][1]}</h2>
+      <ul>
+        <li>qual é o ambiente e a cidade;</li>
+        <li>as medidas, mesmo aproximadas;</li>
+        <li>fotos do espaço;</li>
+        <li>o que você precisa guardar;</li>
+        <li>fotos de móveis de que você gostou.</li>
+      </ul>
+      <p>Nas <a href="index.html#ambientes">nossas galerias</a>, toque no coração das fotos que gostar e mande todas juntas pelo WhatsApp.</p>
+    </section>
+  </main>
+  <FormularioOrcamento titulo="Pronto para pedir o seu?" />
+</Base>

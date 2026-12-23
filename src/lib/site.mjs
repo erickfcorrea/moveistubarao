@@ -14,6 +14,8 @@ export const DESCRICOES = JSON.parse(ler('src/dados/descricoes.json'));
 export const IMG = 'assets/img';
 /** Textos de cada ambiente: título para a busca, resumo, explicação e fotos de exemplo. */
 export const TEXTOS = JSON.parse(ler('src/dados/textos.json'));
+/** Páginas de um móvel só (guarda-roupa, painel de TV...), com fotos que também estão na página do ambiente. */
+export const PRODUTOS = JSON.parse(ler('src/dados/produtos.json'));
 export const TOTAL_FOTOS = DADOS.ambientes.reduce((n, a) => n + a.fotos.length, 0);
 export const NOMES_MDF = new Intl.ListFormat('pt-BR').format(JSON.parse(ler('src/dados/acabamentos.json')).mdf.map((m) => m.nome));
 
@@ -95,12 +97,10 @@ export function dadosEstruturados() {
     ],
   });
 }
-export const trilha = (a) => jsonLd({
+/** Caminho da página para o Google: [[nome, arquivo], ...] depois de "Início". */
+export const trilha = (niveis) => jsonLd({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Início', item: DADOS.url + '/' },
-    { '@type': 'ListItem', position: 2, name: a.menu, item: `${DADOS.url}/${a.arquivo}` },
-  ],
+  itemListElement: [['Início', ''], ...niveis].map(([name, arquivo], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${DADOS.url}/${arquivo}` })),
 });
 
 /** Padrões SVG e opções do simulador a partir de src/dados/acabamentos.json. */
