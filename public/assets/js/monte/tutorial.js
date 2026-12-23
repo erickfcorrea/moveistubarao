@@ -4,7 +4,6 @@
 import { PASSOS } from './tutorial-passos.js';
 
 const CHAVE_VISTO = 'monte-tutorial-v1';
-const VIDEO = 'assets/video/tutorial-monte.mp4';
 
 export function iniciarTutorial(raiz, { abrirSozinho = false } = {}) {
   const janela = raiz.querySelector('[data-tutorial]');
@@ -42,7 +41,7 @@ export function iniciarTutorial(raiz, { abrirSozinho = false } = {}) {
   });
 
   function abrir() {
-    if (!video.src) video.src = VIDEO;
+    if (!video.src) video.src = video.dataset.video; // endereço com hash: vídeo regravado nunca sai da cópia guardada no celular
     janela.showModal();
     video.currentTime = 0;
     atual = -1;
