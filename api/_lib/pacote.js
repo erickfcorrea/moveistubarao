@@ -121,17 +121,20 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
   const base = `${prefixo(env)}projetos/${id}/`;
   const gravados = [];
   try {
-    for (const { nome, bytes } of conteudos) {
-      await armazenar(base + nome, bytes, contentTypeDe(nome));
-      gravados.push(base + nome);
-    }
     const registro = {
       id,
       criadoEm: new Date(agora).toISOString(),
       arquivos: conteudos.map((c) => c.nome),
       projeto,
     };
-    await armazenar(base + 'projeto.json', new TextEncoder().encode(JSON.stringify(registro)), 'application/json');
+    // Grava tudo ao mesmo tempo: o cliente está esperando o WhatsApp abrir.
+    const itens = [...conteudos, { nome: 'projeto.json', bytes: new TextEncoder().encode(JSON.stringify(registro)) }];
+    const resultados = await Promise.allSettled(itens.map(async ({ nome, bytes }) => {
+      await armazenar(base + nome, bytes, contentTypeDe(nome));
+      gravados.push(base + nome);
+    }));
+    const falha = resultados.find((r) => r.status === 'rejected');
+    if (falha) throw falha.reason;
   } catch (e) {
     // Melhor esforço: apaga o que já foi gravado deste id; falha na limpeza só é registrada.
     if (remover && gravados.length) {

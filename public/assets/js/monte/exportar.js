@@ -137,13 +137,14 @@ function tamanhoImagem(blob) {
 }
 
 /** Renderiza as 3 vistas de cada cômodo (portas fechadas). Sem cena (3D indisponível), devolve []. */
-async function renderizarComodos(projeto, cena, { largura, altura, qualidade }, aoPasso) {
+async function renderizarComodos(projeto, cena, { largura, altura, qualidade }, aoPasso, continuar) {
   const saida = [];
   if (!cena) return saida;
   for (const comodo of projeto.comodos) {
     cena.desenhar(projeto, comodo.id);
     const vistas = {};
     for (const v of VISTAS) {
+      if (continuar && !continuar()) throw new Error('Preparo interrompido.');
       vistas[v] = await cena.renderizarPara(largura, altura, v, { portasFechadas: true, qualidade });
       aoPasso?.();
     }
@@ -391,9 +392,17 @@ async function montarPDF(projeto, catalogo, plantas, vistas, contato) {
 }
 
 // Renderiza uma etapa: vistas + plantas + PDF com as mesmas imagens.
-async function gerarEtapa(projeto, cena, catalogo, etapa, contato, aoPasso) {
-  const plantas = await plantasPNG(projeto, catalogo, etapa.planta);
-  const vistas = await renderizarComodos(projeto, cena, etapa, aoPasso);
+// `imagens` guarda as imagens dos cômodos como estão agora, por etapa: mudar só o nome ou a observação refaz apenas o PDF.
+async function gerarEtapa(projeto, cena, catalogo, etapa, contato, aoPasso, { imagens, continuar }) {
+  const chave = JSON.stringify([Boolean(cena), projeto.comodos]);
+  if (imagens && imagens.chave !== chave) Object.assign(imagens, { chave, etapas: new Map() });
+  let prontas = imagens?.etapas.get(etapa);
+  if (!prontas) {
+    const plantas = await plantasPNG(projeto, catalogo, etapa.planta);
+    prontas = { plantas, vistas: await renderizarComodos(projeto, cena, etapa, aoPasso, continuar) };
+    imagens?.etapas.set(etapa, prontas);
+  }
+  const { plantas, vistas } = prontas;
   const pdf = await montarPDF(projeto, catalogo, plantas, vistas, contato);
   return { arquivos: montarArquivos(vistas, plantas), pdf };
 }
@@ -403,7 +412,7 @@ async function gerarEtapa(projeto, cena, catalogo, etapa, contato, aoPasso) {
  * `reservado`: bytes das fotos do cliente, que vão no mesmo envio.
  * Baixa a qualidade por etapas até o pacote (com o JSON) caber no limite do envio.
  */
-export async function gerarPacote(projeto, cena, catalogo, { aoProgresso, reservado = 0 } = {}) {
+export async function gerarPacote(projeto, cena, catalogo, { aoProgresso, reservado = 0, imagens, continuar } = {}) {
   const contato = contatoDaPagina();
   const tamanhoJson = new Blob([serializar(projeto)]).size;
   const porEtapa = (cena ? projeto.comodos.length * VISTAS.length : 0) + 1;
@@ -412,13 +421,13 @@ export async function gerarPacote(projeto, cena, catalogo, { aoProgresso, reserv
   const passo = () => { feitos += 1; aoProgresso?.(Math.min(0.99, feitos / total)); };
   const r = await gerarDentroDoLimite(async (etapa) => {
     if (etapa !== ETAPAS[0]) total += porEtapa;
-    const g = await gerarEtapa(projeto, cena, catalogo, etapa, contato, passo);
+    const g = await gerarEtapa(projeto, cena, catalogo, etapa, contato, passo, { imagens, continuar });
     passo();
     return { ...g, total: totalDoPacote(g.arquivos, g.pdf, tamanhoJson) };
   }, ETAPAS, LIMITE_ENVIO - reservado);
   if (!r) throw new Error('O projeto ficou grande demais para enviar. Tente com menos cômodos ou menos móveis.');
   aoProgresso?.(1);
-  return { arquivos: r.arquivos, pdf: r.pdf };
+  return { arquivos: r.arquivos, pdf: r.pdf, total: r.total };
 }
 
 function baixar(blob, nome) {
