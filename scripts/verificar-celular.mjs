@@ -11,7 +11,7 @@ const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 // ('busca' e 'meus' são as duas listas da aba Móveis; 'item' e 'apoio' abrem um cooktop do catálogo, que fica em cima do balcão)
 const secoes = ['medidas', 'frentes', 'peca', 'posicao', 'cores'];
 const abas = ['comodo', 'moveis', 'planta', 'enviar', ...secoes, 'item', 'apoio', 'busca', 'meus'];
-const paginas = ['index.html', 'cozinhas.html', 'cozinhas.html#foto-5', 'projeto.html', 'quartos.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', 'monte-seu-projeto.html#medidas', 'monte-seu-projeto.html#aberturas', 'monte-seu-projeto.html#tutorial', '404.html', ...abas.map((a) => `monte:${a}`)];
+const paginas = ['index.html', 'cozinhas.html', 'cozinhas.html#foto-5', 'projeto.html', 'quartos.html', 'painel-de-tv-planejado.html', 'guia-moveis-planejados.html', 'projeto-3d.html', 'explorar-3d.html', 'monte-seu-projeto.html', 'monte-seu-projeto.html#medidas', 'monte-seu-projeto.html#aberturas', 'monte-seu-projeto.html#tutorial', '404.html', ...abas.map((a) => `monte:${a}`)];
 const telas = [{ width: 320, height: 640, celular: true }, { width: 390, height: 844, celular: true }, { width: 1280, height: 800 }];
 const falhas = [];
 const navegador = await chromium.launch();

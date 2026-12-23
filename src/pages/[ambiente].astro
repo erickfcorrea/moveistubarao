@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Galeria from '../components/Galeria.astro';
 import FormularioOrcamento from '../components/FormularioOrcamento.astro';
-import { DADOS, descricaoFoto, trilha, TEXTOS } from '../lib/site.mjs';
+import { DADOS, descricaoFoto, trilha, TEXTOS, PRODUTOS } from '../lib/site.mjs';
 export function getStaticPaths() {
   return DADOS.ambientes.map((a, i) => ({ params: { ambiente: a.arquivo.replace(/\.html$/, '') }, props: { a, i } }));
 }
@@ -11,10 +11,11 @@ const amb = DADOS.ambientes;
 const ant = amb.at(i - 1), prox = amb[(i + 1) % amb.length];
 const fotos = a.fotos.map((n, j) => [`${a.pasta}/${n}`, descricaoFoto(a, j, n)]);
 const t = TEXTOS[a.pasta];
+const produtos = PRODUTOS.filter((p) => p.pai === a.pasta);
 ---
 <Base titulo={`${t.nome} em Tubarão, SC - ${DADOS.nome}`} descricao={`${t.resumo} Veja ${a.fotos.length} fotos de projetos entregues e peça seu orçamento pelo WhatsApp.`} arquivo={a.arquivo} orcamento="#orcamento"
   mensagem={`Olá! Vi as fotos de ${a.nome_mensagem ?? a.menu.toLowerCase()} no site e gostaria de um orçamento.`}
-  og={`${a.pasta}/${a.fotos[0]}`} extra={`<script type="application/ld+json">${trilha(a)}</script>`}>
+  og={`${a.pasta}/${a.fotos[0]}`} extra={`<script type="application/ld+json">${trilha([[t.nome, a.arquivo]])}</script>`}>
   <main class="gallery-section" id="conteudo">
     <header class="page-head">
       <h1>{t.nome} em Tubarão</h1>
@@ -29,6 +30,8 @@ const t = TEXTOS[a.pasta];
     <section class="amb-texto" aria-labelledby="amb-texto-titulo">
       <h2 id="amb-texto-titulo">{t.titulo}</h2>
       {t.paragrafos.map((p) => [<p>{p}</p>, '\n'])}
+      {produtos.map((p) => <p>Veja só <a href={p.arquivo}>{p.nome.toLowerCase().replace('tv', 'TV')}</a>, com {p.fotos.length} fotos.</p>)}
+      <p>Quer entender materiais e medidas? Leia o <a href="guia-moveis-planejados.html">guia de móveis planejados</a>.</p>
       <h3>Procurando uma ideia?</h3>
       <ul class="amb-ideias">
         {t.ideias.map(([nome, foto]) => [<li><a class="filter-chip" href={`${a.arquivo}#foto-${foto}`} data-abre-foto={`${a.pasta}/${foto}`}>{nome}</a></li>, '\n'])}

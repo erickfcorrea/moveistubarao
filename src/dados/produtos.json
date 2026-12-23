@@ -1,0 +1,41 @@
+[
+  {
+    "arquivo": "guarda-roupa-planejado.html", "pai": "quartos", "nome": "Guarda-roupas planejados", "link": "Guarda-roupas",
+    "resumo": "Guarda-roupa planejado sob medida em Tubarão e região: porta de correr, porta de abrir, espelhado, de canto e até o teto.",
+    "mensagem": "guarda-roupa planejado",
+    "titulo": "Porta de correr, de abrir ou espelhada",
+    "paragrafos": [
+      "O guarda-roupa planejado, ou roupeiro, ocupa a parede de ponta a ponta e pode ir até o teto, sem aquele vão que só junta pó. Por dentro, as prateleiras, gavetas e cabideiros seguem o que você precisa guardar.",
+      "A porta de correr é boa para quarto estreito, porque não abre para cima da cama. A porta de abrir mostra o armário inteiro de uma vez. O espelho na porta ajuda a clarear o quarto e dispensa um espelho separado.",
+      "Em canto de parede, o armário pode fazer a curva em L. Os nichos iluminados no fim do guarda-roupa aproveitam a lateral para livros e enfeites."
+    ],
+    "fotos": ["quartos/26", "quartos/14", "quartos/24", "quartos/10", "quartos/31", "quartos/30", "quartos/9", "quartos/29", "quartos/21", "quartos/7", "quartos/20", "quartos/16", "quartos/4"],
+    "ideias": [["Guarda-roupa de canto", "quartos/26"], ["Porta de correr", "quartos/10"], ["Guarda-roupa espelhado", "quartos/14"], ["Guarda-roupa infantil", "quartos/24"], ["Com nichos iluminados", "quartos/31"]]
+  },
+  {
+    "arquivo": "painel-de-tv-planejado.html", "pai": "salas", "nome": "Painéis de TV planejados", "link": "Painéis de TV",
+    "resumo": "Painel de TV planejado sob medida em Tubarão e região: ripado, com LED, em madeira ou com acabamento de mármore, para sala e quarto.",
+    "mensagem": "painel de TV planejado",
+    "titulo": "Ripado, com LED ou com acabamento de mármore",
+    "paragrafos": [
+      "O painel de TV planejado cobre a parede na medida certa e esconde fios, tomadas e aparelhos. O rack pode ser suspenso, o que facilita a limpeza, ou apoiado no chão, com mais espaço para guardar.",
+      "O painel ripado dá textura à parede e combina com madeira clara ou escura. A fita de LED atrás do painel ou nos nichos deixa uma luz suave para ver TV à noite.",
+      "Antes de fazer, vale saber o tamanho da TV, a altura do sofá e onde ficam as tomadas. Assim o painel já nasce com a passagem dos fios no lugar certo."
+    ],
+    "fotos": ["salas/17", "salas/20", "salas/8", "salas/5", "salas/24", "salas/14", "salas/21", "salas/6", "salas/15", "salas/11", "salas/2", "salas/19", "salas/18", "salas/9", "salas/10", "quartos/5", "quartos/19", "quartos/11", "salas/1"],
+    "ideias": [["Painel ripado", "salas/8"], ["Painel com LED", "salas/20"], ["Painel de madeira", "salas/17"], ["Acabamento de mármore", "salas/5"], ["Com nichos iluminados", "salas/24"], ["Painel de TV para quarto", "quartos/5"], ["Embaixo da escada", "salas/1"]]
+  },
+  {
+    "arquivo": "cozinha-com-ilha.html", "pai": "cozinhas", "nome": "Cozinhas com ilha ou balcão", "link": "Cozinhas com ilha",
+    "resumo": "Cozinha planejada com ilha, península ou balcão em Tubarão e região, com bancada para cozinhar, comer e receber.",
+    "mensagem": "cozinha com ilha ou balcão",
+    "titulo": "Ilha ou balcão: qual cabe na sua cozinha?",
+    "paragrafos": [
+      "A ilha fica solta no meio da cozinha, com passagem dos quatro lados. Ela pode levar a pia, o cooktop ou só a bancada, com armários e gavetas embaixo.",
+      "O balcão, ou península, encosta em uma parede ou no armário. Precisa de menos espaço e separa a cozinha da sala sem fechar o ambiente, no estilo da cozinha americana.",
+      "O ponto que decide é a circulação: tem que sobrar espaço para passar e para abrir as gavetas, o forno e a geladeira. Pia ou cooktop na ilha também pedem água, esgoto, gás ou energia no meio do piso, e isso é melhor resolver antes do revestimento."
+    ],
+    "fotos": ["cozinhas/21", "cozinhas/10", "cozinhas/16", "cozinhas/12", "cozinhas/20", "cozinhas/3", "cozinhas/2", "cozinhas/19", "cozinhas/9"],
+    "ideias": [["Ilha com cooktop", "cozinhas/21"], ["Ilha com banquetas", "cozinhas/10"], ["Ilha com pia", "cozinhas/20"], ["Balcão americano", "cozinhas/3"], ["Balcão para espaço pequeno", "cozinhas/9"]]
+  }
+]
