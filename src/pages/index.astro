@@ -24,8 +24,8 @@ const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
   <main id="conteudo">
     <section class="rooms" id="ambientes" aria-labelledby="ambientes-titulo">
       <header class="section-head">
-        <h2 id="ambientes-titulo">Ambientes</h2>
-        <p>Escolha um ambiente para ver os projetos que já entregamos.</p>
+        <h2 id="ambientes-titulo">Móveis planejados para cada ambiente</h2>
+        <p>Tudo sob medida, do projeto à montagem. Escolha um ambiente para ver o que já entregamos.</p>
       </header>
       <ul class="room-cards">
         {cartoes.map(({ a, i, caminho, ph, n }) => [(

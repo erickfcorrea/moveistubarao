@@ -1,5 +1,5 @@
 ---
-import { DADOS, C, IMG, ICONE, versao } from '../lib/site.mjs';
+import { DADOS, PRODUTOS, C, IMG, ICONE, versao } from '../lib/site.mjs';
 import MapaRodape from './MapaRodape.astro';
 interface Props { mensagem?: string }
 const { mensagem = 'Olá! Vim pelo site e gostaria de um orçamento.' } = Astro.props;
@@ -19,6 +19,8 @@ const whats = `${C.whatsapp}?text=${encodeURIComponent(mensagem)}`;
       <h2 class="footer-titulo">Projetos</h2>
       <ul>
         {DADOS.ambientes.map((a) => [<li><a href={a.arquivo}>{a.menu}</a></li>, '\n'])}
+        {PRODUTOS.map((p) => [<li><a href={p.arquivo}>{p.link}</a></li>, '\n'])}
+        <li><a href="guia-moveis-planejados.html">Guia de planejados</a></li>
         <li><a href="monte-seu-projeto.html">Criar em 3D</a></li>
         <li><a href="explorar-3d.html">Explorar em 3D</a></li>
       </ul>
