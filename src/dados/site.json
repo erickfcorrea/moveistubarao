@@ -35,17 +35,17 @@
     ]
   },
   "ambientes": [
-    { "arquivo": "cozinhas.html", "menu": "Cozinhas", "titulo": "Nossas Cozinhas", "pasta": "cozinhas", "alt": "Cozinha planejada",
+    { "arquivo": "cozinhas.html", "menu": "Cozinhas", "pasta": "cozinhas", "alt": "Cozinha planejada",
       "fotos": ["21", "16", "12", "17", "19", "18", "23", "22", "13", "5", "24", "11", "20", "14", "15", "2", "7", "9", "4", "10", "3"] },
-    { "arquivo": "quartos.html", "menu": "Quartos", "titulo": "Nossos Quartos", "pasta": "quartos", "alt": "Quarto planejado",
+    { "arquivo": "quartos.html", "menu": "Quartos", "pasta": "quartos", "alt": "Quarto planejado",
       "fotos": ["14", "27", "23", "9", "21", "15", "17", "4", "7", "19", "18", "13", "30", "5", "12", "29", "24", "31", "20", "11", "8", "22", "3", "28", "10", "26", "16", "1", "2", "25", "6"] },
-    { "arquivo": "sala.html", "menu": "Salas", "titulo": "Nossas Salas", "pasta": "salas", "alt": "Sala planejada",
+    { "arquivo": "sala.html", "menu": "Salas", "pasta": "salas", "alt": "Sala planejada",
       "fotos": ["14", "16", "12", "20", "7", "15", "17", "13", "5", "24", "21", "9", "8", "10", "11", "3", "6", "22", "19", "1", "18", "23", "4", "2"] },
-    { "arquivo": "banheiros.html", "menu": "Banheiros", "titulo": "Nossos Banheiros", "pasta": "banheiros", "alt": "Banheiro planejado",
+    { "arquivo": "banheiros.html", "menu": "Banheiros", "pasta": "banheiros", "alt": "Banheiro planejado",
       "fotos": ["15", "9", "14", "7", "6", "12", "18", "11", "10", "17", "16", "4", "3", "13", "5", "8", "1", "2"] },
-    { "arquivo": "escritorio.html", "menu": "Escritórios", "titulo": "Nossos Escritórios", "pasta": "escritorios", "alt": "Escritório planejado",
+    { "arquivo": "escritorio.html", "menu": "Escritórios", "pasta": "escritorios", "alt": "Escritório planejado",
       "fotos": ["2", "3", "1", "5", "4"] },
-    { "arquivo": "comercial.html", "menu": "Comerciais", "nome_mensagem": "móveis comerciais", "titulo": "Nossos Projetos Comerciais", "pasta": "comerciais", "alt": "Móvel comercial planejado",
+    { "arquivo": "comercial.html", "menu": "Comerciais", "nome_mensagem": "móveis comerciais", "pasta": "comerciais", "alt": "Móvel comercial planejado",
       "fotos": ["3", "1", "4", "2", "5"] }
   ],
   "redirecionamentos": { "cosinhas.html": "cozinhas.html" }

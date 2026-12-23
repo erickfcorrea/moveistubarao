@@ -1,0 +1,74 @@
+{
+  "cozinhas": {
+    "nome": "Cozinhas planejadas",
+    "resumo": "Cozinhas planejadas sob medida em Tubarão e região: em L, lineares, compactas e com ilha.",
+    "titulo": "Uma cozinha para cada espaço",
+    "paragrafos": [
+      "Cada cozinha é desenhada para o lugar onde vai ficar. Nas fotos há desde uma cozinha pequena com churrasqueira até ambientes amplos com ilha, cooktop e coifa.",
+      "Os armários vão das portas lisas às de moldura, em branco, bege, cinza, grafite, preto e azul-marinho. Forno, micro-ondas e geladeira ganham lugar próprio, e a luz de LED pode entrar embaixo dos armários ou no teto."
+    ],
+    "ideias": [
+      ["Cozinha com ilha", "21"], ["Cozinha em L", "23"], ["Cozinha compacta", "14"], ["Cozinha com churrasqueira", "9"],
+      ["Cozinha com balcão americano", "3"], ["Armários de moldura", "13"], ["Torre para forno", "22"], ["LED sob os armários", "15"], ["Painel ripado", "4"]
+    ]
+  },
+  "quartos": {
+    "nome": "Quartos planejados",
+    "resumo": "Quartos planejados sob medida em Tubarão e região: guarda-roupa, cabeceira, painel de TV e penteadeira.",
+    "titulo": "Do guarda-roupa à cabeceira",
+    "paragrafos": [
+      "Um quarto planejado aproveita a parede inteira: guarda-roupa até o teto, cabeceira, criados-mudos, painel de TV e penteadeira pensados juntos.",
+      "As fotos mostram quartos de casal, infantis e de bebê, com guarda-roupa de porta de correr ou espelhada, armário de canto, cabeceira estofada, painel ripado e nichos iluminados."
+    ],
+    "ideias": [
+      ["Guarda-roupa espelhado", "14"], ["Porta de correr", "10"], ["Guarda-roupa de canto", "26"], ["Penteadeira iluminada", "23"],
+      ["Quarto infantil", "24"], ["Cama casinha", "2"], ["Quarto de bebê", "13"], ["Painel ripado", "27"], ["Quarto com escrivaninha", "18"]
+    ]
+  },
+  "salas": {
+    "nome": "Salas planejadas",
+    "resumo": "Salas planejadas sob medida em Tubarão e região: painel de TV, rack, estante, home theater e cristaleira.",
+    "titulo": "Painel, rack e estante sob medida",
+    "paragrafos": [
+      "O painel de TV esconde os fios e dá o tom da sala. Junto dele entram rack, aparador, estante, cristaleira e adega, na medida da parede.",
+      "Há projetos com painel ripado, espelhado, em madeira e com acabamento de mármore, quase sempre com nichos e fita de LED. Um deles aproveita o espaço embaixo da escada."
+    ],
+    "ideias": [
+      ["Painel de TV com LED", "20"], ["Painel ripado", "8"], ["Painel espelhado", "12"], ["Home theater", "15"],
+      ["Sala de jantar com cristaleira", "7"], ["Adega e cervejeira", "13"], ["Estante sob a escada", "1"], ["Rack suspenso", "5"]
+    ]
+  },
+  "banheiros": {
+    "nome": "Banheiros planejados",
+    "resumo": "Banheiros e lavabos planejados em Tubarão e região: gabinete, espelheira e nichos sob medida.",
+    "titulo": "Gabinete, espelheira e nichos",
+    "paragrafos": [
+      "No banheiro, cada centímetro conta. O gabinete é feito na medida da bancada, e a espelheira e os nichos guardam o que ficaria à vista.",
+      "Nas fotos há gabinetes em branco, bege, cinza, grafite, preto, verde e madeira, com gavetas ou portas de moldura, além de lavabos com bancada iluminada."
+    ],
+    "ideias": [
+      ["Gabinete com gavetas", "9"], ["Gabinete de moldura", "14"], ["Gabinete verde", "17"], ["Gabinete preto", "7"],
+      ["Espelheira com nichos", "18"], ["Espelho com LED", "11"], ["Lavabo", "10"]
+    ]
+  },
+  "escritorios": {
+    "nome": "Escritórios planejados",
+    "resumo": "Escritórios e home offices planejados em Tubarão e região: bancada, escrivaninha, gavetas e armários sob medida.",
+    "titulo": "Um lugar para trabalhar em casa",
+    "paragrafos": [
+      "O home office cabe em um quarto, em um canto da sala ou em um cômodo só dele. A bancada segue o tamanho da parede, com gavetas e armários para o que precisa ficar guardado.",
+      "As fotos mostram bancadas longas para mais de uma pessoa, escrivaninhas com gavetas e armários altos."
+    ],
+    "ideias": [["Bancada longa", "2"], ["Escrivaninha com nicho iluminado", "3"], ["Escrivaninha com painel de TV", "1"], ["Armário alto", "5"]]
+  },
+  "comerciais": {
+    "nome": "Móveis comerciais",
+    "resumo": "Móveis comerciais sob medida em Tubarão e região: balcões, prateleiras e bancadas para lojas, lanchonetes e escritórios.",
+    "titulo": "Móveis para o seu negócio",
+    "paragrafos": [
+      "Também fazemos móveis para lojas, lanchonetes e salas comerciais: balcão de atendimento, prateleiras, araras e bancadas de trabalho.",
+      "Nas fotos há um quiosque de shopping, uma adega, uma lanchonete, uma loja de roupas e uma sala comercial."
+    ],
+    "ideias": [["Balcão de atendimento", "3"], ["Adega", "1"], ["Lanchonete", "2"], ["Loja de roupas", "5"], ["Sala comercial", "4"]]
+  }
+}

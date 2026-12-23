@@ -200,7 +200,9 @@
     [1, -1].forEach((d) => { const v = lista[(index + d + lista.length) % lista.length]; new Image().src = fonte(v.querySelector('img'), larguraTela()); });
   };
 
-  const abrir = (item) => {
+  let origem = null; // link que abriu a foto, para devolver a pessoa ao mesmo ponto
+  const abrir = (item, link = null) => {
+    origem = link;
     lista = visiveis(item.closest('.gallery-container'));
     aberto = true;
     // o "voltar" do celular fecha a foto em vez de sair da página
@@ -219,7 +221,7 @@
     fundo().forEach((el) => { el.inert = false; });
     document.documentElement.style.overflow = '';
     // volta para a última foto vista, não para a primeira que foi aberta
-    const item = lista[index];
+    const item = origem || lista[index];
     requestAnimationFrame(() => { item.focus({ preventScroll: true }); item.scrollIntoView({ block: 'nearest', behavior: 'instant' }); });
   });
 
@@ -319,6 +321,14 @@
   };
   palco.addEventListener('pointerup', soltar);
   palco.addEventListener('pointercancel', soltar);
+
+  // "Procurando uma ideia?": cada ideia abre a foto dela sem recarregar a página
+  document.querySelectorAll('[data-abre-foto]').forEach((link) => link.addEventListener('click', (e) => {
+    const item = document.querySelector(`.gallery-item[data-foto="${link.dataset.abreFoto}"]`);
+    if (!item || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    abrir(item, link);
+  }));
 
   // Endereço com #foto-21 (o que vai na mensagem do WhatsApp) abre direto naquela foto
   const pedida = /^#foto-(\w+)$/.exec(location.hash);
