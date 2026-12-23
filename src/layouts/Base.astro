@@ -35,7 +35,7 @@ const imagem = await imagemOg(og);
   <link rel="preload" href="assets/fonts/itim-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/bona-nova-sc-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href={versao('assets/css/site.css')} />
-  <Fragment set:html={recursos('mosaico', 'galeria') + extra} />
+  <Fragment set:html={recursos('mosaico', 'favoritas', 'galeria') + extra} />
   <script is:inline type="application/ld+json" set:html={dadosEstruturados()} />
 </head>
 <body>

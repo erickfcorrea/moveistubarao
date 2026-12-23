@@ -12,7 +12,9 @@ const estilo = (ph: string, i: number) => [`--ph:${ph}`, ...vaos.map((v, k) => `
 const tamanho = (i: number) => (vaos.length ? vaos[0][i][0] === 2 : i === 0) ? '(max-width: 699px) 100vw, 50vw' : undefined;
 ---
 {itens.map(({ caminho, alt, ph }, i) => [(
-  <button class="gallery-item" type="button" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={estilo(ph, i)} aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
-    <Foto caminho={caminho} alt={alt} i={abertura ? i : 9} urgente={abertura && i === 0} sizes={tamanho(i)} />
-  </button>
+  <div class="gallery-item" data-ambiente={caminho.split('/')[0]} data-foto={caminho} data-pagina={pagina(caminho)} style={estilo(ph, i)}>
+    <button class="gallery-abrir" type="button" aria-label={`Ampliar foto ${i + 1}: ${alt}`}>
+      <Foto caminho={caminho} alt={alt} i={abertura ? i : 9} urgente={abertura && i === 0} sizes={tamanho(i)} />
+    </button>
+  </div>
 ), '\n'])}
