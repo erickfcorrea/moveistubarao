@@ -11,7 +11,10 @@ const LIMITE_PDF = 2.5 * MB;
 const TEMPO_MINIMO = 20; // segundos
 const ENVIOS_POR_HORA = 5;
 const HORA = 60 * 60 * 1000;
-const CAMPOS_TEXTO = ['projeto', 'site', 'tempoMontagem'];
+const CAMPOS_TEXTO = ['projeto', 'site', 'tempoMontagem', 'copia'];
+// Link para continuar em outro aparelho: só o projeto, sem arquivos, com cota separada da dos envios.
+const COPIAS_POR_HORA = 20;
+const LIMITE_COPIA = 400 * 1024;
 const BASE62 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 const NOME = /^(c[0-5]-(frente|cima|perspectiva)\.jpg|c[0-5]-planta\.png|foto-[1-4]\.jpg|projeto\.pdf)$/;
 const ID = /^[A-Za-z0-9]{22}$/;
@@ -52,10 +55,10 @@ export const contentTypeDe = (nome) => (nome.endsWith('.json') ? 'application/js
 
 const erro = (status, mensagem) => ({ status, corpo: { erro: mensagem } });
 
-function excedeLimiteIp(ip, agora) {
+function excedeLimiteIp(ip, agora, maximo = ENVIOS_POR_HORA) {
   const chave = ip || 'desconhecido';
   const recentes = (enviosPorIp.get(chave) || []).filter((t) => agora - t < HORA);
-  if (recentes.length >= ENVIOS_POR_HORA) {
+  if (recentes.length >= maximo) {
     enviosPorIp.set(chave, recentes);
     return true;
   }
@@ -74,7 +77,9 @@ function registrarEnvio(ip, agora) {
 }
 
 export async function processarEnvio(formData, { ip, agora = Date.now(), armazenar, remover, env = process.env }) {
-  if (excedeLimiteIp(ip, agora)) return erro(429, 'Muitos envios. Tente novamente em uma hora.');
+  const copia = formData.get('copia') === '1';
+  const quem = copia ? `copia ${ip}` : ip;
+  if (excedeLimiteIp(quem, agora, copia ? COPIAS_POR_HORA : ENVIOS_POR_HORA)) return erro(429, `Muitos ${copia ? 'links' : 'envios'}. Tente novamente em uma hora.`);
 
   const textos = {};
   const arquivos = [];
@@ -92,8 +97,9 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
   if (total > LIMITE_TOTAL) return erro(413, 'O envio passou de 4 MB.');
 
   if (textos.site) return erro(400, 'Envio recusado.');
+  if (copia && (arquivos.length || total > LIMITE_COPIA)) return erro(400, 'O link guarda só o projeto.');
   const tempo = Number(textos.tempoMontagem);
-  if (!Number.isFinite(tempo) || tempo < TEMPO_MINIMO) return erro(400, 'Envio rápido demais. Aguarde alguns segundos e envie de novo.');
+  if (!copia && (!Number.isFinite(tempo) || tempo < TEMPO_MINIMO)) return erro(400, 'Envio rápido demais. Aguarde alguns segundos e envie de novo.');
 
   let projeto;
   try {
@@ -124,6 +130,7 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
     const registro = {
       id,
       criadoEm: new Date(agora).toISOString(),
+      ...(copia ? { copia: true } : {}),
       arquivos: conteudos.map((c) => c.nome),
       projeto,
     };
@@ -146,6 +153,6 @@ export async function processarEnvio(formData, { ip, agora = Date.now(), armazen
     }
     throw e;
   }
-  registrarEnvio(ip, agora);
+  registrarEnvio(quem, agora);
   return { status: 201, corpo: { id, url: `/projeto/${id}` } };
 }

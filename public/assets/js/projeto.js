@@ -92,6 +92,9 @@ async function mostrar(registro, catalogo, base) {
     pdf.download = 'projeto.pdf';
     pdf.hidden = false;
   }
+  const editar = raiz.querySelector('[data-editar]');
+  editar.href = `/monte-seu-projeto.html?projeto=${base.split('/').pop()}`;
+  editar.hidden = false;
   raiz.querySelector('[data-acoes]').hidden = false;
   const fotos = arquivos.filter((n) => /^foto-[1-4]\.jpg$/.test(n));
   const htmlFotos = fotos.length ? `<section class="pj-comodo" aria-labelledby="pj-fotos"><h2 id="pj-fotos">Fotos do lugar</h2>

@@ -173,3 +173,30 @@ test('aceita_ate_quatro_fotos_do_lugar', async () => {
   }
   assert.equal((await enviar(pacote({ arquivos: { 'foto-1.jpg': PNG } }), armazem())).status, 400);
 });
+
+function copia(projeto = projetoValido(), extra = {}) {
+  const fd = new FormData();
+  fd.append('projeto', JSON.stringify(projeto));
+  fd.append('site', '');
+  fd.append('copia', '1');
+  for (const [k, v] of Object.entries(extra)) fd.append(k, v);
+  return fd;
+}
+
+test('copia_guarda_so_o_projeto_e_nao_gasta_a_cota_dos_envios', async () => {
+  const a = armazem();
+  const ip = novoIp();
+  for (let i = 0; i < 20; i += 1) assert.equal((await enviar(copia(), a, ip)).status, 201);
+  assert.equal((await enviar(copia(), a, ip)).status, 429);
+  assert.equal((await enviar(pacote(), a, ip)).status, 201);
+  assert.ok(a.chamadas[0].caminho.endsWith('/projeto.json'));
+  assert.equal(JSON.parse(new TextDecoder().decode(a.chamadas[0].bytes)).copia, true);
+});
+
+test('copia_recusa_arquivos_isca_e_projeto_invalido', async () => {
+  const a = armazem();
+  assert.equal((await enviar(copia(projetoValido(), { 'projeto.pdf': new Blob([PDF]) }), a)).status, 400);
+  assert.equal((await enviar(copia({ versao: 1 }), a)).status, 400);
+  assert.equal((await enviar(copia({ ...projetoValido(), lixo: 'x'.repeat(500000) }), a)).status, 400);
+  assert.equal(a.chamadas.length, 0);
+});

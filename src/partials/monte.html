@@ -14,7 +14,7 @@
                 <div class="mt-partidas" data-partidas>
                     <form class="mt-cartao mt-vazio" data-form-vazio novalidate>
                         <div class="mt-etapa" data-etapa="comodo">
-                        <p class="mt-etapa-n">Passo 1 de 2</p>
+                        <p class="mt-etapa-n">Passo 1 de 3</p>
                         <h2 tabindex="-1">Que cômodo é?</h2>
                         <input name="nome" type="hidden" value="Cômodo">
                         <div class="mt-nomes" role="group" aria-label="Que cômodo é?">
@@ -28,7 +28,7 @@
                         <button type="button" class="btn btn-primary" data-continuar>Continuar</button>
                         </div>
                         <div class="mt-etapa" data-etapa="medidas" hidden>
-                        <p class="mt-etapa-n">Passo 2 de 2: <span data-nome-escolhido></span></p>
+                        <p class="mt-etapa-n">Passo 2 de 3: <span data-nome-escolhido></span></p>
                         <h2 tabindex="-1">Quanto mede?</h2>
                         <p id="mt-novo-un">De parede a parede, em centímetros.</p>
                         <div class="mt-croqui" data-croqui></div>
@@ -59,8 +59,16 @@
                             </div>
                         </div>
                         <p class="mt-erro-medidas" id="mt-novo-erro" role="alert" data-erro-medidas hidden></p>
-                        <button type="submit" class="btn btn-primary">Começar com estas medidas</button>
+                        <button type="submit" class="btn btn-primary">Continuar</button>
                         <button type="button" class="mt-bt-texto" data-trocar-comodo>Trocar o cômodo</button>
+                        </div>
+                        <div class="mt-etapa" data-etapa="aberturas" hidden>
+                        <p class="mt-etapa-n" data-ab-passo></p>
+                        <h2 tabindex="-1">Onde ficam a porta e a janela?</h2>
+                        <p>Assim nenhum móvel fica na frente. Toque na parede, no cômodo visto de cima.</p>
+                        <div class="mt-ab" data-aberturas></div>
+                        <button type="button" class="btn btn-primary" data-comecar>Começar a montar</button>
+                        <button type="button" class="mt-bt-texto" data-ab-voltar>Voltar</button>
                         </div>
                     </form>
                     <div class="mt-modelos" data-modelos>
@@ -105,6 +113,7 @@
                     <button type="button" class="mt-topo-bt" data-acao="sair" aria-label="Sair do editor"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
                     <div class="mt-comodos" role="group" aria-label="Cômodo ou móvel aberto" data-comodos></div>
                     <button type="button" class="mt-topo-bt" data-acao="desfazer" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2" transform="translate(0 -2.5)"/></svg></button>
+                    <button type="button" class="mt-topo-bt" data-acao="refazer" aria-label="Refazer" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2" transform="translate(0 -2.5)"/></svg></button>
                 </div>
                 <div class="mt-palco">
                     <canvas class="mt-canvas" role="img" aria-label="Cômodo em 3D. Toque num móvel para editar; as mesmas opções estão no painel."></canvas>
@@ -154,6 +163,12 @@
                     <ol class="mt-tut-passos" data-passos></ol>
                 </div>
                 <button type="button" class="btn btn-primary" data-fechar-tutorial>Começar</button>
+            </dialog>
+            <dialog class="mt-tutorial mt-escolha" aria-labelledby="mt-esc-t" data-escolha>
+                <h2 id="mt-esc-t">Abrir o projeto do link?</h2>
+                <p>Este aparelho já tem um projeto guardado. O projeto do link vai ficar no lugar dele.</p>
+                <button type="button" class="btn btn-primary" data-abrir-link>Abrir o do link</button>
+                <button type="button" class="btn btn-outline" data-ficar>Continuar com o deste aparelho</button>
             </dialog>
             <noscript><p class="mt-dica">O editor precisa de JavaScript ativado.</p></noscript>
         </section>

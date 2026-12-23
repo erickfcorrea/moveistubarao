@@ -3,7 +3,7 @@
 // Nomes legíveis do MDF e do puxador (o projeto guarda só os ids).
 export function mapaAcabamentos(acabamentos) {
   const mapa = (lista) => new Map((lista ?? []).map((x) => [x.id, x.nome]));
-  return { mdf: mapa(acabamentos?.mdf), puxador: mapa(acabamentos?.puxadores) };
+  return { mdf: mapa(acabamentos?.mdf), puxador: mapa(acabamentos?.puxadores), parede: mapa(acabamentos?.paredes), piso: mapa(acabamentos?.pisos) };
 }
 
 let carregando = null;
@@ -18,6 +18,12 @@ export function textoAcabamento(nomes, linha) {
   const mdf = `MDF ${nomes.mdf.get(linha.mdf) ?? linha.mdf}`;
   if (linha.planejado === false) return [linha.cor, linha.madeira && mdf].filter(Boolean).join('; ') || '—';
   return `${mdf}; puxador ${nomes.puxador.get(linha.puxador) ?? linha.puxador}`;
+}
+
+/** "Parede Verde-sálvia; piso Porcelanato branco", só com o que a pessoa escolheu ('' se nada). */
+export function textoDoComodo(nomes, c) {
+  return [c.corParede && `Parede ${nomes.parede.get(c.corParede) ?? c.corParede}`, c.piso && `piso ${nomes.piso.get(c.piso) ?? c.piso}`]
+    .filter(Boolean).join('; ').replace(/^p/, 'P');
 }
 
 /** Contato da marcenaria, gravado pelo build em data-* da seção do editor. */
