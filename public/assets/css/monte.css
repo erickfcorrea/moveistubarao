@@ -395,6 +395,10 @@
 .mt-anexar:focus-within { outline: 3px solid var(--wood); outline-offset: 2px; }
 .mt-envio { margin-top: 1rem; }
 .mt-enviar { width: 100%; justify-content: center; }
+/* o botão continua com cara de ativo enquanto envia: é a resposta ao toque */
+.mt-enviar.mt-enviando { gap: .6rem; opacity: 1; cursor: progress; }
+.mt-giro { width: 1.1em; height: 1.1em; border: 3px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: mt-gira .7s linear infinite; }
+@keyframes mt-gira { to { transform: rotate(1turn); } }
 .mt-envio-status { margin: .5rem 0 0; font-size: .92rem; line-height: 1.4; min-height: 1.3em; }
 .mt-envio-erro { padding: .55rem .8rem; border-radius: var(--radius); background: #fbeaea; border-left: 4px solid #b3261e; }
 .mt-envio-reserva { display: grid; gap: .5rem; margin-top: .6rem; }
@@ -461,6 +465,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mt-carga span, .mt-pecas { animation: none; }
+  .mt-giro { animation-duration: 2.5s; }
   .mt-modelo, .mt-modulo { transition: none; }
 }
 

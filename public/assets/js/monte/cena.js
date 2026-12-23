@@ -544,7 +544,9 @@ export function criarCena(canvas, THREE, libs, { aoSelecionar = () => {}, aoMove
       controles.update();
     }
     esconderParedes(camera);
-    // mudar o tamanho limpa o canvas: desenha já, para não piscar enquanto o painel sobe e desce
+    // mudar o tamanho limpa o canvas: desenha já, para não piscar enquanto o painel sobe e desce.
+    // Sem o mapa de sombras pronto, o piso e as paredes não seriam desenhados.
+    if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
     renderer.render(cena, camera);
     pedir();
   }
