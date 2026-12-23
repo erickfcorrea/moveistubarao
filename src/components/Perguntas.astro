@@ -1,0 +1,33 @@
+---
+// Perguntas que o cliente (e quem pesquisa no Google ou em uma IA) costuma fazer. Só com informações que a empresa confirmou.
+import { DADOS, C, TOTAL_FOTOS, NOMES_MDF, TEXTOS } from '../lib/site.mjs';
+const [rua] = C.endereco.split(' - ');
+const e = DADOS.empresa.endereco;
+---
+<section class="perguntas" id="perguntas" aria-labelledby="perguntas-titulo">
+  <header class="section-head"><h2 id="perguntas-titulo">Perguntas frequentes</h2></header>
+  <div class="perguntas-lista">
+    <details>
+      <summary>Onde fica a {DADOS.nome} e que região atende?</summary>
+      <p>Na {rua}, bairro São Martinho, em {e.addressLocality}, Santa Catarina. Atendemos Tubarão e região. <a href={C.mapa} target="_blank" rel="noopener">Ver como chegar</a></p>
+    </details>
+    <details>
+      <summary>Que móveis planejados vocês fazem?</summary>
+      <p>Fazemos sob medida, do projeto à montagem:</p>
+      <ul>{DADOS.ambientes.map((a) => [<li><a href={a.arquivo}>{TEXTOS[a.pasta].nome}</a></li>, '\n'])}</ul>
+      <p>No site há {TOTAL_FOTOS} fotos de projetos entregues.</p>
+    </details>
+    <details>
+      <summary>Quais cores e padrões de MDF posso escolher?</summary>
+      <p>Padrões da Guararapes e da Duratex, como {NOMES_MDF}. Levamos as amostras na visita, e você já pode <a href="#simulador">testar as cores aqui</a>.</p>
+    </details>
+    <details>
+      <summary>Dá para ver o móvel em 3D antes de fazer?</summary>
+      <p>Dá. Você pode <a href="monte-seu-projeto.html">montar o seu cômodo com as medidas da sua casa</a> e enviar para orçar, ou <a href="explorar-3d.html">entrar em ambientes prontos</a> e trocar as cores.</p>
+    </details>
+    <details>
+      <summary>Como peço um orçamento?</summary>
+      <p>Pelo <a href="#orcamento">formulário desta página</a> ou pelo WhatsApp {C.telefone}. Diga qual é o ambiente e o que você imagina. Se tiver as medidas, mesmo aproximadas, já ajuda.</p>
+    </details>
+  </div>
+</section>

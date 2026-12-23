@@ -4,7 +4,8 @@ import Foto from '../components/Foto.astro';
 import Opcoes3D from '../components/Opcoes3D.astro';
 import Galeria from '../components/Galeria.astro';
 import FormularioOrcamento from '../components/FormularioOrcamento.astro';
-import { DADOS, IMG, recursos, parcial, fotoHtml, retrato, cor, simuladorCampos, descricaoFoto } from '../lib/site.mjs';
+import Perguntas from '../components/Perguntas.astro';
+import { DADOS, TOTAL_FOTOS, IMG, recursos, parcial, fotoHtml, retrato, cor, simuladorCampos, descricaoFoto } from '../lib/site.mjs';
 const h = DADOS.home;
 const b = `${IMG}/${h.banner}`;
 const preload = `<link rel="preload" as="image" href="${await retrato(h.banner)}" media="(max-width: 760px)" fetchpriority="high">\n`
@@ -18,7 +19,7 @@ const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
   return { a, i, caminho, ph: await cor(caminho), n: a.fotos.length };
 }));
 ---
-<Base titulo={DADOS.nome} descricao={DADOS.descricao} arquivo="index.html" orcamento="#orcamento" extra={preload}>
+<Base titulo={`Móveis planejados em Tubarão, SC - ${DADOS.nome}`} descricao={`Cozinhas, quartos, salas, banheiros, escritórios e móveis comerciais sob medida em Tubarão e região. Veja ${TOTAL_FOTOS} fotos, monte o seu em 3D e peça orçamento.`} arquivo="index.html" orcamento="#orcamento" extra={preload}>
   <Fragment set:html={hero} />
   <main id="conteudo">
     <section class="rooms" id="ambientes" aria-labelledby="ambientes-titulo">
@@ -58,6 +59,7 @@ const cartoes = await Promise.all(DADOS.ambientes.map(async (a, i) => {
     </section>
     <Fragment set:html={parcial('simulador', simuladorCampos())} />
     <Fragment set:html={parcial('quiz')} />
+    <Perguntas />
   </main>
   <FormularioOrcamento />
 </Base>

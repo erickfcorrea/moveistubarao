@@ -405,6 +405,25 @@ a { color: inherit; }
 /* ---------- 3D (home) ---------- */
 .home-3d { max-width: 1180px; margin: 0 auto; padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 2rem) 0; }
 
+/* ---------- Texto do ambiente e perguntas ---------- */
+.amb-texto { max-width: 46rem; margin: clamp(2.5rem, 6vw, 4rem) auto 0; }
+.amb-texto p { margin: 0 0 1rem; color: var(--ink-soft); font-size: 1.08rem; line-height: 1.65; }
+.amb-texto h2 { margin-bottom: 1.5rem; text-align: center; font-size: clamp(1.7rem, 4vw, 2.3rem); }
+.amb-texto h3 { margin: 1.75rem 0 .9rem; font-size: 1.3rem; }
+.amb-ideias { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.amb-ideias a { display: inline-flex; align-items: center; text-decoration: none; }
+
+.perguntas { max-width: 46rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) clamp(3.5rem, 8vw, 6rem); }
+.perguntas details { border-bottom: 1px solid var(--line); }
+.perguntas summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: .8rem 0; cursor: pointer; list-style: none; font-size: 1.12rem; line-height: 1.35; color: var(--ink); }
+.perguntas summary::-webkit-details-marker { display: none; }
+.perguntas summary::after { content: '+'; flex: none; font-size: 1.6rem; line-height: 1; color: var(--wood-dark); }
+.perguntas details[open] summary::after { content: '\2212'; }
+.perguntas details > p, .perguntas details > ul { margin: 0 0 1rem; color: var(--ink-soft); line-height: 1.65; }
+.perguntas ul { padding-left: 1.2rem; }
+.perguntas li a { display: inline-flex; align-items: center; min-height: 44px; }
+.perguntas a { color: var(--wood-dark); }
+
 /* ---------- Anterior / próximo ambiente ---------- */
 .room-nav {
   max-width: 1320px;
