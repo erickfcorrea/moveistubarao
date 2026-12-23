@@ -12,6 +12,10 @@ export const DADOS = JSON.parse(ler('src/dados/site.json'));
 export const C = DADOS.contato;
 export const DESCRICOES = JSON.parse(ler('src/dados/descricoes.json'));
 export const IMG = 'assets/img';
+/** Textos de cada ambiente: título para a busca, resumo, explicação e fotos de exemplo. */
+export const TEXTOS = JSON.parse(ler('src/dados/textos.json'));
+export const TOTAL_FOTOS = DADOS.ambientes.reduce((n, a) => n + a.fotos.length, 0);
+export const NOMES_MDF = new Intl.ListFormat('pt-BR').format(JSON.parse(ler('src/dados/acabamentos.json')).mdf.map((m) => m.nome));
 
 /** Endereço com hash do conteúdo (CRLF normalizado, igual no Windows e no CI). */
 export function versao(caminho) {
@@ -72,13 +76,23 @@ export function parcial(nome, campos = {}) {
 }
 
 const jsonLd = (d) => JSON.stringify(d).replace(/<\//g, '<\\/');
+/** Quem é a empresa, onde fica e o que faz, no formato que o Google e outros buscadores leem. */
 export function dadosEstruturados() {
-  const e = DADOS.empresa;
+  const e = DADOS.empresa, site = `${DADOS.url}/`;
   return jsonLd({
-    '@context': 'https://schema.org', '@type': 'FurnitureStore', name: DADOS.nome, description: DADOS.descricao, url: DADOS.url + '/',
-    image: `${DADOS.url}/${IMG}/marca/og.jpg`, logo: `${DADOS.url}/${IMG}/marca/logo.png`, telephone: C.telefone_link, email: C.email,
-    address: { '@type': 'PostalAddress', ...e.endereco, addressCountry: 'BR' }, geo: { '@type': 'GeoCoordinates', ...e.geo },
-    areaServed: e.area_atendida, hasMap: C.mapa, sameAs: [C.instagram, C.facebook],
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'FurnitureStore', '@id': `${site}#empresa`, name: DADOS.nome, description: DADOS.descricao, url: site,
+        image: `${DADOS.url}/${IMG}/marca/og.jpg`, logo: `${DADOS.url}/${IMG}/marca/logo.png`, telephone: C.telefone_link, email: C.email,
+        address: { '@type': 'PostalAddress', ...e.endereco, addressCountry: 'BR' }, geo: { '@type': 'GeoCoordinates', ...e.geo },
+        areaServed: e.area_atendida, hasMap: C.mapa, sameAs: [C.instagram, C.facebook],
+        makesOffer: DADOS.ambientes.map((a) => ({
+          '@type': 'Offer', itemOffered: { '@type': 'Service', name: TEXTOS[a.pasta].nome, description: TEXTOS[a.pasta].resumo, url: site + a.arquivo },
+        })),
+      },
+      { '@type': 'WebSite', '@id': `${site}#site`, name: DADOS.nome, url: site, inLanguage: 'pt-BR', publisher: { '@id': `${site}#empresa` } },
+    ],
   });
 }
 export const trilha = (a) => jsonLd({
