@@ -424,6 +424,28 @@ a { color: inherit; }
 .perguntas li a { display: inline-flex; align-items: center; min-height: 44px; }
 .perguntas a { color: var(--wood-dark); }
 
+.amb-texto p a, .guia a { color: var(--wood-dark); }
+.caminho { margin-bottom: .5rem; }
+.caminho a { display: inline-flex; align-items: center; min-height: 44px; color: var(--wood-dark); }
+.caminho a::before { content: '‹' / ''; margin-right: .5rem; font-size: 1.3em; line-height: 1; }
+
+/* ---------- Guia ---------- */
+.guia { max-width: 50rem; }
+.guia section { margin-top: clamp(2.25rem, 5vw, 3.25rem); scroll-margin-top: calc(var(--nav-h) + 1rem); }
+.guia section h2 { margin-bottom: 1rem; font-size: clamp(1.5rem, 3.6vw, 2rem); }
+.guia section h2::after { margin-inline: 0; margin-top: .75rem; }
+.guia section p, .guia section li { color: var(--ink-soft); font-size: 1.08rem; line-height: 1.65; }
+.guia section p { margin: 0 0 1rem; }
+.guia section ul, .guia section ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.guia section li { margin-bottom: .5rem; }
+.guia strong { color: var(--ink); }
+.guia-indice { padding: .5rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.guia-indice ul { margin: 0; padding: 0; list-style: none; }
+.guia-indice li + li { border-top: 1px solid var(--line); }
+.guia-indice a { display: flex; align-items: center; min-height: 48px; line-height: 1.35; text-decoration: none; }
+.guia-foto { margin-bottom: 1rem; }
+.guia-foto img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: cover; border-radius: var(--radius); }
+
 /* ---------- Anterior / próximo ambiente ---------- */
 .room-nav {
   max-width: 1320px;

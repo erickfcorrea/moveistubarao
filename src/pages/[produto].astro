@@ -1,0 +1,43 @@
+---
+// Página de um móvel só: reúne as fotos dele que estão espalhadas pelos ambientes.
+import Base from '../layouts/Base.astro';
+import Galeria from '../components/Galeria.astro';
+import FormularioOrcamento from '../components/FormularioOrcamento.astro';
+import { DADOS, DESCRICOES, PRODUTOS, TEXTOS, trilha } from '../lib/site.mjs';
+export function getStaticPaths() {
+  return PRODUTOS.map((p) => ({ params: { produto: p.arquivo.replace(/\.html$/, '') }, props: { p } }));
+}
+const { p } = Astro.props;
+const pai = DADOS.ambientes.find((a) => a.pasta === p.pai);
+const paginaDe = (foto) => DADOS.ambientes.find((a) => a.pasta === foto.split('/')[0]).arquivo;
+const fotos = p.fotos.map((f) => [f, DESCRICOES[f]]);
+---
+<Base titulo={`${p.nome} em Tubarão, SC - ${DADOS.nome}`} descricao={`${p.resumo} Veja ${fotos.length} fotos.`} arquivo={p.arquivo} orcamento="#orcamento"
+  mensagem={`Olá! Vi as fotos de ${p.mensagem} no site e gostaria de um orçamento.`}
+  og={p.fotos[0]} extra={`<script type="application/ld+json">${trilha([[TEXTOS[p.pai].nome, pai.arquivo], [p.nome, p.arquivo]])}</script>`}>
+  <main class="gallery-section" id="conteudo">
+    <header class="page-head">
+      <nav class="caminho" aria-label="Você está em"><a href={pai.arquivo}>{TEXTOS[p.pai].nome}</a></nav>
+      <h1>{p.nome} em Tubarão</h1>
+      <p>{fotos.length} fotos de projetos entregues. Toque no coração para guardar as que você gostar.</p>
+    </header>
+    <div class="gallery-container">
+      <Galeria fotos={fotos} abertura />
+    </div>
+    <section class="amb-texto" aria-labelledby="amb-texto-titulo">
+      <h2 id="amb-texto-titulo">{p.titulo}</h2>
+      {p.paragrafos.map((t) => [<p>{t}</p>, '\n'])}
+      <p>Quer entender materiais e medidas? Leia o <a href="guia-moveis-planejados.html">guia de móveis planejados</a>.</p>
+      <h3>Procurando uma ideia?</h3>
+      <ul class="amb-ideias">
+        {p.ideias.map(([nome, foto]) => [<li><a class="filter-chip" href={`${paginaDe(foto)}#foto-${foto.split('/')[1]}`} data-abre-foto={foto}>{nome}</a></li>, '\n'])}
+      </ul>
+      <h3>Veja também</h3>
+      <ul class="amb-ideias">
+        <li><a class="filter-chip" href={pai.arquivo}>{TEXTOS[p.pai].nome}</a></li>
+        {PRODUTOS.filter((o) => o !== p).map((o) => [<li><a class="filter-chip" href={o.arquivo}>{o.nome}</a></li>, '\n'])}
+      </ul>
+    </section>
+  </main>
+  <FormularioOrcamento titulo="Gostou? Fazemos o seu" ambiente={pai.menu} />
+</Base>
