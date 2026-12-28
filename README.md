@@ -1,8 +1,35 @@
+<p align="center"><a href="https://moveistubarao.vercel.app"><img src="docs/readme/banner.webp" alt="Móveis Planejados Tubarão: fotos dos projetos, simulador de cores e editor 3D" width="100%"></a></p>
+
+<p align="center">
+  <a href="https://moveistubarao.vercel.app"><img src="https://img.shields.io/badge/Visitar%20o%20site-9a6a3a?style=for-the-badge" alt="Visitar o site"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Astro-1f2b38?style=flat-square&logo=astro" alt="Astro">
+  <img src="https://img.shields.io/badge/Three.js-3D-1f2b38?style=flat-square&logo=threedotjs" alt="Three.js">
+  <img src="https://img.shields.io/badge/Node.js-22-1f2b38?style=flat-square&logo=nodedotjs" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/deploy-Vercel-1f2b38?style=flat-square&logo=vercel" alt="Deploy na Vercel">
+</p>
+
 # Móveis Planejados Tubarão
 
-Site de portfólio da marcenaria Móveis Planejados Tubarão (Tubarão - SC).
+Site da marcenaria Móveis Planejados Tubarão, de Tubarão (SC). O cliente vê projetos entregues, testa cores, monta o próprio ambiente em 3D e pede o orçamento pelo WhatsApp ou por e-mail.
 
-**No ar:** https://moveistubarao.vercel.app
+## Como é
+
+| Projetos por ambiente | Galeria com favoritos |
+| :---: | :---: |
+| <img src="docs/readme/ambientes.webp" alt="Página inicial com as fotos de cozinhas, quartos, salas e banheiros"> | <img src="docs/readme/cozinhas.webp" alt="Galeria de cozinhas, com um coração para guardar cada foto"> |
+
+<p align="center"><img src="docs/readme/editor.webp" alt="Editor 3D com uma cozinha montada e a lista de móveis para adicionar" width="70%"></p>
+
+| Para o cliente | Onde |
+| --- | --- |
+| Ver as fotos de cada ambiente e guardar as preferidas | `cozinhas.html`, `quartos.html` e as demais |
+| Trocar o MDF e o puxador no simulador de cores | página inicial |
+| Descobrir o próprio estilo em um quiz | página inicial |
+| Andar por ambientes prontos em 3D | `explorar-3d.html` |
+| Montar o cômodo com as próprias medidas e enviar para orçar | `monte-seu-projeto.html` |
 
 ## Como o projeto é organizado
 
